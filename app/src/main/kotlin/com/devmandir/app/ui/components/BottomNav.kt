@@ -2,6 +2,7 @@ package com.devmandir.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,7 @@ fun BottomNav(selected: Tab?, onSelect: (Tab) -> Unit) {
             for (tab in Tab.values()) {
                 val on = tab == selected
                 val col = if (on) c.hl else c.mut
-                Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(tab) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxHeight().testTag("nav_" + tab.id).clickable { onSelect(tab) }, contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                             DmIcon(tab.icon, tint = col, size = if (tab == Tab.Chat) 24.dp else 22.dp,

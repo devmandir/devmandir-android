@@ -178,6 +178,10 @@ fun SheetHost(app: AppState) {
                     }
                 }
                 is Sheet.Event -> EventDetails(app, sheet.event)
+                is Sheet.Custom -> {
+                    sheet.title?.let { Tx(it, Dm.t.s20, color = c.hd, bold = true); Spacer(Modifier.height(10.dp)) }
+                    sheet.body(app)
+                }
             }
         }
     }

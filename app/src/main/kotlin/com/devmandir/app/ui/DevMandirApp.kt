@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,17 +23,9 @@ import com.devmandir.app.ui.components.BottomNav
 import com.devmandir.app.ui.components.DmHeader
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.LocalDmImages
-import com.devmandir.app.ui.screens.ChatScreen
-import com.devmandir.app.ui.screens.CityPickerScreen
+import com.devmandir.app.ui.components.ToastHost
 import com.devmandir.app.ui.screens.Drawer
-import com.devmandir.app.ui.screens.FestivalsScreen
-import com.devmandir.app.ui.screens.HomeScreen
-import com.devmandir.app.ui.screens.MandirScreen
-import com.devmandir.app.ui.screens.PanchangScreen
-import com.devmandir.app.ui.screens.SettingsScreen
 import com.devmandir.app.ui.screens.SheetHost
-import com.devmandir.app.ui.screens.StatePickerScreen
-import com.devmandir.app.ui.screens.StatusScreen
 import com.devmandir.app.ui.theme.Dm
 import com.devmandir.app.ui.theme.DmTheme
 import com.devmandir.app.ui.theme.DmZoom
@@ -71,20 +64,55 @@ object DevMandirBack {
     fun onBack(): Boolean = handler?.invoke() ?: false
 }
 
-enum class Tab(val title: String, val icon: Ic) {
-    Home(S.tabHome, Ic.Home),
-    Panchang(S.tabPanchang, Ic.Cal),
-    Chat(S.tabChat, Ic.Kundli),
-    Mandir(S.tabMandir, Ic.Mandir),
-    Status(S.tabStatus, Ic.Image),
+enum class Tab(val title: String, val icon: Ic, val id: String) {
+    Home(S.tabHome, Ic.Home, "home"),
+    Panchang(S.tabPanchang, Ic.Cal, "panchang"),
+    Chat(S.tabChat, Ic.Kundli, "aichat"),
+    Mandir(S.tabMandir, Ic.Mandir, "mandir"),
+    Status(S.tabStatus, Ic.Image, "status"),
 }
 
-/** Inner pages, opened over a tab. */
-sealed class Route {
-    object Festivals : Route()
-    object Settings : Route()
-    object CityPicker : Route()
-    object StatePicker : Route()
+/**
+ * An inner page opened over a tab. [id] is the prototype's page id (v-<id> / data-go="<id>"), e.g.
+ * "kundli", "jaap", "festivals". [arg] is an optional page argument (a temple id, a chapter, ...).
+ */
+data class Route(val id: String, val arg: String? = null) {
+    companion object {
+        val Festivals = Route("festivals")
+        val Settings = Route("settings")
+        val CityPicker = Route("city")
+        val StatePicker = Route("state")
+    }
+}
+
+/**
+ * One page of the app. Areas register their pages in [Pages] (see PageRegistry.kt), so adding a page
+ * never needs an edit here.
+ *  - [title]    header title for the route.
+ *  - [tab]      bottom-nav item shown as selected while the page is open (null = none).
+ *  - [back]     header shows a back arrow instead of the menu button.
+ *  - [header]   false = the page draws its own header (full-screen pages such as the AI chat view).
+ *  - [bottomNav] false = hide the bottom navigation.
+ */
+class PageDef(
+    val id: String,
+    val title: (Route) -> String,
+    val tab: Tab? = null,
+    val back: Boolean = false,
+    val header: Boolean = true,
+    val bottomNav: Boolean = true,
+    val content: @Composable (AppState, Route) -> Unit,
+)
+
+object Pages {
+    private val map = LinkedHashMap<String, PageDef>()
+    fun add(p: PageDef) { map[p.id] = p }
+    fun add(id: String, title: String, tab: Tab? = null, back: Boolean = false, header: Boolean = true,
+            bottomNav: Boolean = true, content: @Composable (AppState, Route) -> Unit) =
+        add(PageDef(id, { title }, tab, back, header, bottomNav, content))
+    operator fun get(id: String): PageDef? = map[id]
+    fun has(id: String) = map.containsKey(id)
+    val ids: Set<String> get() = map.keys
 }
 
 /** Bottom sheets. */
@@ -93,6 +121,8 @@ sealed class Sheet {
     data class Soon(val what: String) : Sheet()
     /** Details of one festival / vrat row (muhurat, parana, note). */
     data class Event(val event: CalendarEvent) : Sheet()
+    /** Any other sheet: [key] names it (for tests), [body] draws its content inside the standard sheet. */
+    class Custom(val key: String, val title: String? = null, val body: @Composable (AppState) -> Unit) : Sheet()
 }
 
 /** Panchang top tabs, in S.panchangTabs order. */
@@ -102,13 +132,42 @@ object PTab {
     const val GOCHAR = 10; const val ASK = 11
 }
 
+/** Result of one location request. */
+sealed class LocResult {
+    data class Ok(val lat: Double, val lon: Double) : LocResult()
+    /** The user said no this time (can ask again). */
+    object Denied : LocResult()
+    /** "Don't ask again" / denied twice: only the app's system settings can grant it now. */
+    object DeniedForever : LocResult()
+    /** Location services (GPS / location toggle) are off on the phone. */
+    object ServicesOff : LocResult()
+    /** Permission granted and services on, but no position came within the timeout. */
+    object NoFix : LocResult()
+}
+
+/** Phone actions the UI may ask for. Desktop preview / tests use [NoPlatform]. */
+interface Platform {
+    fun openLocationSettings() {}
+    fun openAppSettings() {}
+    /** System share sheet with plain text. */
+    fun share(text: String) {}
+    /** Opens a web/intent URL (e.g. Google Calendar template, WhatsApp). Returns false if nothing handles it. */
+    fun openUrl(url: String): Boolean = false
+    fun copy(text: String) {}
+    fun vibrate(ms: Long = 30) {}
+    /** Closes the app (prototype's exit dialog "हाँ"). */
+    fun exit() {}
+}
+object NoPlatform : Platform
+
 /** UI state shared by all screens. */
 class AppState(
     val repo: PanchangRepository,
-    private val prefs: Prefs,
+    val prefs: Prefs,
     val today: () -> LocalDate,
     val nowMinutes: () -> Int,
-    private val requestLocation: (onResult: (Pair<Double, Double>?) -> Unit) -> Unit,
+    private val requestLocation: (onResult: (LocResult) -> Unit) -> Unit,
+    val platform: Platform = NoPlatform,
 ) {
     var savedCityId by mutableStateOf(prefs.get(PrefKeys.CITY))
         private set
@@ -125,6 +184,15 @@ class AppState(
     val stack = mutableStateListOf<Route>()
     var drawerOpen by mutableStateOf(false)
     var sheet by mutableStateOf<Sheet?>(null)
+    /** Short message at the bottom, like the prototype's toast(); cleared automatically. */
+    var toastMsg by mutableStateOf<String?>(null)
+        private set
+    private var toastSeq = 0
+    var toastId by mutableStateOf(0)
+        private set
+    /** Resolved dark mode of the last frame (theme pref + system), for the platform's status bar. */
+    var isDark by mutableStateOf(false)
+        internal set
     var panchangTab by mutableStateOf(PTab.DAILY)
     var panchangDate by mutableStateOf(today())
     var calendarMonth by mutableStateOf(today().withDayOfMonth(1))
@@ -133,6 +201,8 @@ class AppState(
     var festPast by mutableStateOf(false)
     var locating by mutableStateOf(false)
     var locationFailed by mutableStateOf(false)
+    /** Why the last location request failed (null = it worked or none was made). */
+    var locationError by mutableStateOf<LocResult?>(null)
     /** Bumped by "फिर कोशिश करें" so screens load their data again. */
     var reload by mutableStateOf(0)
 
@@ -150,9 +220,25 @@ class AppState(
     fun setAmantaPref(v: Boolean) { amanta = v; prefs.put(PrefKeys.MASA, if (v) "amanta" else "purnimanta") }
 
     fun soon(what: String) { drawerOpen = false; sheet = Sheet.Soon(what) }
+    fun toast(msg: String) { toastMsg = msg; toastId = ++toastSeq }
+    fun clearToastPublic(id: Int) { if (id == toastId) toastMsg = null }
     fun push(r: Route) { drawerOpen = false; sheet = null; stack.add(r) }
     fun pop() { if (stack.isNotEmpty()) stack.removeAt(stack.size - 1) }
     fun goTab(t: Tab) { drawerOpen = false; sheet = null; stack.clear(); tab = t }
+
+    /**
+     * Opens a page by its prototype id: a tab id ("home", "panchang", "aichat", "mandir", "status"),
+     * "calendar" (monthly tab), "muhurat" (panchang daily), or any registered page. Unknown ids show the
+     * "जल्द आ रहा है" sheet so a button is never dead.
+     */
+    fun open(id: String, arg: String? = null) {
+        Tab.values().firstOrNull { it.id == id }?.let { goTab(it); return }
+        when (id) {
+            "calendar" -> { openMonth(); return }
+            "muhurat" -> { openPanchang(today()); return }
+        }
+        if (Pages.has(id)) push(Route(id, arg)) else soon(id)
+    }
     fun openPanchang(d: LocalDate, ptab: Int = PTab.DAILY) { panchangDate = d; panchangTab = ptab; goTab(Tab.Panchang) }
     fun openMonth(m: LocalDate = today()) { calendarMonth = m.withDayOfMonth(1); panchangTab = PTab.MONTH; goTab(Tab.Panchang) }
     fun openFestivals() { festMonth = today().withDayOfMonth(1); goTab(Tab.Home); push(Route.Festivals) }
@@ -165,18 +251,25 @@ class AppState(
         else -> false
     }
 
-    /** GPS -> nearest data city. On failure keeps/sets Delhi and reports it. */
+    /**
+     * Location -> nearest data city. On failure keeps/sets Delhi, records why in [locationError] and
+     * (if asked) opens the city picker, which explains the reason and offers the fix.
+     */
     fun locate(openPickerOnFail: Boolean) {
         locating = true
         locationFailed = false
+        locationError = null
         try {
-            requestLocation { pos ->
+            requestLocation { r ->
                 locating = false
-                val c = pos?.let { safe { repo.nearestCity(it.first, it.second) } }
+                val c = (r as? LocResult.Ok)?.let { safe { repo.nearestCity(it.lat, it.lon) } }
                 if (c != null) {
                     setCity(c)
+                    toast(S.locationFound(c.nameHi))
+                    if (stack.lastOrNull() == Route.CityPicker) pop()
                 } else {
                     locationFailed = true
+                    locationError = if (r is LocResult.Ok) LocResult.NoFix else r
                     if (savedCityId == null) {
                         savedCityId = PrefKeys.DEFAULT_CITY
                         prefs.put(PrefKeys.CITY, PrefKeys.DEFAULT_CITY)
@@ -187,6 +280,7 @@ class AppState(
         } catch (e: Exception) {
             locating = false
             locationFailed = true
+            locationError = LocResult.NoFix
         }
     }
 }
@@ -203,17 +297,19 @@ fun DevMandirApp(
     prefs: Prefs,
     today: () -> LocalDate,
     nowMinutes: () -> Int,                     // minutes since local midnight, for "current choghadiya/hora"
-    requestLocation: (onResult: (Pair<Double, Double>?) -> Unit) -> Unit,  // GPS; null if denied/unavailable
+    requestLocation: (onResult: (LocResult) -> Unit) -> Unit,
     systemDark: Boolean,
     images: ((String) -> ImageBitmap?)? = null,
+    platform: Platform = NoPlatform,
 ) {
-    val app = remember(repo, prefs) { AppState(repo, prefs, today, nowMinutes, requestLocation) }
+    val app = remember(repo, prefs) { AppState(repo, prefs, today, nowMinutes, requestLocation, platform) }
     DevMandirApp(app, systemDark, images)
 }
 
 /** Same app on a prepared [AppState] (used by the desktop preview to open a given page). */
 @Composable
 fun DevMandirApp(app: AppState, systemDark: Boolean, images: ((String) -> ImageBitmap?)? = null) {
+    registerAllPages()
     if (images != null) {
         CompositionLocalProvider(LocalDmImages provides images) { AppBody(app, systemDark) }
     } else AppBody(app, systemDark)
@@ -226,57 +322,42 @@ private fun AppBody(app: AppState, systemDark: Boolean) {
         if (app.savedCityId == null) app.locate(openPickerOnFail = true)
     }
     val dark = when (app.theme) { "light" -> false; "dark" -> true; else -> systemDark }
+    SideEffect { app.isDark = dark }
     DmTheme(dark, DmZoom.of(app.textSize)) {
         Box(Modifier.fillMaxSize().background(Dm.c.bg)) {
             Column(Modifier.fillMaxSize()) {
                 val route = app.stack.lastOrNull()
-                val picker = route == Route.CityPicker || route == Route.StatePicker
-                val title = when (route) {
-                    Route.Festivals -> S.titleFestivals
-                    Route.Settings -> S.titleSettings
-                    Route.CityPicker -> S.chooseCity
-                    Route.StatePicker -> S.chooseState
-                    null -> when (app.tab) {
-                        Tab.Home, Tab.Chat -> S.appName
-                        Tab.Panchang -> S.titlePanchang
-                        Tab.Mandir -> S.titleMandir
-                        Tab.Status -> S.titleStatus
-                    }
+                val def = route?.let { Pages[it.id] }
+                val tabDef = Pages[app.tab.id]
+                val page = def ?: tabDef
+                if (page?.header != false) {
+                    val title = page?.title?.invoke(route ?: Route(app.tab.id)) ?: S.appName
+                    val back = route != null && def?.back == true
+                    DmHeader(
+                        title = title,
+                        home = route == null && app.tab == Tab.Home,
+                        left = if (back) Ic.Back else Ic.Menu,
+                        onLeft = { if (back) app.pop() else app.drawerOpen = true },
+                        onSearch = { app.open("search") },
+                        onBell = { app.open("notif") },
+                        onProfile = { app.open("acct") },
+                    )
                 }
-                DmHeader(
-                    title = title,
-                    home = route == null && app.tab == Tab.Home,
-                    left = if (picker) Ic.Back else Ic.Menu,
-                    onLeft = { if (picker) app.pop() else app.drawerOpen = true },
-                    onSearch = { app.soon(S.search) },
-                    onBell = { app.soon(S.notifications) },
-                    onProfile = { app.soon(S.profile) },
-                )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when (route) {
-                        null -> when (app.tab) {
-                            Tab.Home -> HomeScreen(app)
-                            Tab.Panchang -> PanchangScreen(app)
-                            Tab.Chat -> ChatScreen(app)
-                            Tab.Mandir -> MandirScreen(app)
-                            Tab.Status -> StatusScreen(app)
-                        }
-                        Route.Festivals -> FestivalsScreen(app)
-                        Route.Settings -> SettingsScreen(app)
-                        Route.CityPicker -> CityPickerScreen(app)
-                        Route.StatePicker -> StatePickerScreen(app)
+                    when {
+                        route != null && def != null -> def.content(app, route)
+                        route != null -> LaunchedEffect(route) { app.pop(); app.soon(route.id) }
+                        else -> tabDef?.content?.invoke(app, Route(app.tab.id))
                     }
                 }
-                // As in the prototype: festivals and the calendar belong to पंचांग, settings to no tab.
-                val sel = when (route) {
-                    null -> app.tab
-                    Route.Festivals -> Tab.Panchang
-                    else -> null
+                if (page?.bottomNav != false) {
+                    val sel = if (route == null) app.tab else def?.tab
+                    BottomNav(selected = sel, onSelect = { app.goTab(it) })
                 }
-                BottomNav(selected = sel, onSelect = { app.goTab(it) })
             }
             if (app.drawerOpen) Drawer(app)
             SheetHost(app)
+            ToastHost(app)
         }
     }
 }

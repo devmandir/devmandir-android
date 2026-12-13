@@ -13,53 +13,81 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.devmandir.app.ui.LocResult
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * One coarse position for picking the nearest data city. Uses the platform LocationManager (no Google
- * Play services). Calls back on the main thread exactly once, with null if there is no permission, no
- * provider, or no fix within the timeout.
+ * One position for picking the nearest data city, with the platform LocationManager (no Google Play
+ * services needed). Coarse or fine permission is enough. Asks every enabled provider at once (fused on
+ * Android 12+, network, GPS) and takes the first fix; a last-known fix from the past 6 hours is used at once.
+ * Calls back on the main thread exactly once.
  */
 class LocationHelper(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
 
     fun hasPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION).any {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+
+    fun servicesOn(): Boolean {
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
+        return runCatching { LocationManagerCompat.isLocationEnabled(lm) }.getOrDefault(false)
+    }
 
     @SuppressLint("MissingPermission")
-    fun current(timeoutMs: Long = 10_000, onResult: (Pair<Double, Double>?) -> Unit) {
+    fun current(timeoutMs: Long = 20_000, onResult: (LocResult) -> Unit) {
         val done = AtomicBoolean(false)
-        fun finish(loc: Location?) {
-            if (done.compareAndSet(false, true)) main.post { onResult(loc?.let { it.latitude to it.longitude }) }
+        val cancels = ArrayList<() -> Unit>()
+        fun finish(r: LocResult) {
+            if (done.compareAndSet(false, true)) main.post { cancels.forEach { runCatching { it() } }; onResult(r) }
         }
-        if (!hasPermission()) { finish(null); return }
-        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: run { finish(null); return }
-        val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
-            .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        fun finishLoc(loc: Location?) { if (loc != null) finish(LocResult.Ok(loc.latitude, loc.longitude)) }
 
-        // A recent last-known fix is good enough: cities are hundreds of km apart.
+        if (!hasPermission()) { finish(LocResult.Denied); return }
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: run { finish(LocResult.NoFix); return }
+        if (!servicesOn()) { finish(LocResult.ServicesOff); return }
+
+        val candidates = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER); add(LocationManager.GPS_PROVIDER); add(LocationManager.PASSIVE_PROVIDER)
+        }
+        val providers = candidates.filter { p ->
+            runCatching { lm.allProviders.contains(p) && lm.isProviderEnabled(p) }.getOrDefault(false)
+        }
+
+        // A recent last-known fix is good enough: the data cities are far apart.
+        val sixHours = 6 * 3600_000L
         val last = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
-        if (last != null) { finish(last); return }
+        if (last != null && System.currentTimeMillis() - last.time < sixHours) { finishLoc(last); return }
 
-        val provider = providers.firstOrNull { it != LocationManager.PASSIVE_PROVIDER } ?: run { finish(null); return }
-        main.postDelayed({ finish(null) }, timeoutMs)
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                lm.getCurrentLocation(provider, CancellationSignal(), context.mainExecutor) { finish(it) }
-            } else {
-                @Suppress("DEPRECATION")
-                lm.requestSingleUpdate(provider, object : LocationListener {
-                    override fun onLocationChanged(location: Location) = finish(location)
-                    @Deprecated("Deprecated in Java")
-                    override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
-                    override fun onProviderEnabled(p: String) {}
-                    override fun onProviderDisabled(p: String) = finish(null)
-                }, Looper.getMainLooper())
-            }
-        } catch (_: Exception) {
-            finish(null)
+        val active = providers.filter { it != LocationManager.PASSIVE_PROVIDER }
+        if (active.isEmpty()) {
+            if (last != null) finishLoc(last) else finish(LocResult.ServicesOff)
+            return
+        }
+        main.postDelayed({ if (last != null) finishLoc(last) else finish(LocResult.NoFix) }, timeoutMs)
+        for (p in active) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val signal = CancellationSignal()
+                    cancels += { signal.cancel() }
+                    lm.getCurrentLocation(p, signal, context.mainExecutor) { finishLoc(it) }
+                } else {
+                    val listener = object : LocationListener {
+                        override fun onLocationChanged(location: Location) = finishLoc(location)
+                        @Deprecated("Deprecated in Java")
+                        override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
+                        override fun onProviderEnabled(p: String) {}
+                        override fun onProviderDisabled(p: String) {}
+                    }
+                    cancels += { lm.removeUpdates(listener) }
+                    @Suppress("DEPRECATION")
+                    lm.requestSingleUpdate(p, listener, Looper.getMainLooper())
+                }
+            } catch (_: Exception) { }
         }
     }
 }

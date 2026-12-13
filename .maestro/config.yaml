@@ -1,0 +1,10 @@
+# Maestro workspace: runs every flow in the area folders. Flows in common/ are sub-flows only.
+flows:
+  - "home/*"
+  - "panchang/*"
+  - "jyotish/*"
+  - "mandir/*"
+  - "tools/*"
+  - "location/*"
+executionOrder:
+  continueOnFailure: true

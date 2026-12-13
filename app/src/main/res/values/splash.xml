@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ SplashScreen API (core-splashscreen also backports it to older Android). -->
+    <style name="Theme.DevMandir.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dm_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item>
+        <item name="postSplashScreenTheme">@style/Theme.DevMandir</item>
+    </style>
+</resources>

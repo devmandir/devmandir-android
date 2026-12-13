@@ -7,20 +7,30 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.devmandir.app.R
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import com.devmandir.app.BuildConfig
+import com.devmandir.app.R
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.DevMandirApp
 import com.devmandir.app.ui.DevMandirBack
+import com.devmandir.app.ui.LocResult
 import com.devmandir.app.ui.PTab
 import com.devmandir.app.ui.PrefKeys
-import com.devmandir.app.ui.Route
 import com.devmandir.app.ui.Tab
+import com.devmandir.app.ui.registerAllPages
 import com.devmandir.app.ui.theme.LocalDmFont
 import java.time.LocalDate
 import java.time.LocalTime
@@ -32,12 +42,18 @@ private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
 class MainActivity : ComponentActivity() {
 
     private lateinit var location: LocationHelper
-    private var pendingLocation: ((Pair<Double, Double>?) -> Unit)? = null
+    private var pendingLocation: ((LocResult) -> Unit)? = null
 
-    private val askLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         val cb = pendingLocation ?: return@registerForActivityResult
         pendingLocation = null
-        if (granted) location.current(onResult = cb) else cb(null)
+        if (res.values.any { it } || location.hasPermission()) {
+            location.current(onResult = cb)
+        } else {
+            // Denied. If Android will no longer show the dialog, only the app settings can grant it.
+            val canAskAgain = shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)
+            cb(if (canAskAgain) LocResult.Denied else LocResult.DeniedForever)
+        }
     }
 
     private val notoSans = FontFamily(
@@ -45,14 +61,17 @@ class MainActivity : ComponentActivity() {
         Font(R.font.noto_sans_devanagari_bold, FontWeight.Bold),
     )
 
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         location = LocationHelper(this)
         val app = application as DevMandirApplication
         val prefs = AndroidPrefs(this)
         val images = AssetImages(assets)
-        // Debug builds only: the emulator smoke test presets the city/theme and opens one screen
-        // (adb shell am start ... --es dm_city delhi --es dm_theme dark --es dm_screen panchang).
+        val platform = AndroidPlatform(this)
+        // Debug builds only: tests preset the city/theme and open one page
+        // (adb shell am start ... --es dm_city delhi --es dm_theme dark --es dm_screen kundli).
         if (BuildConfig.DEBUG) {
             intent?.getStringExtra("dm_city")?.let { prefs.put(PrefKeys.CITY, it) }
             intent?.getStringExtra("dm_theme")?.let { prefs.put(PrefKeys.THEME, it) }
@@ -69,43 +88,57 @@ class MainActivity : ComponentActivity() {
             }
         })
 
-        setContent {
-            val requestLocation = remember {
-                { cb: (Pair<Double, Double>?) -> Unit ->
-                    if (location.hasPermission()) location.current(onResult = cb)
-                    else { pendingLocation = cb; askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
-                }
+        val requestLocation: (onResult: (LocResult) -> Unit) -> Unit = { cb ->
+            if (location.hasPermission()) location.current(onResult = cb)
+            else {
+                pendingLocation = cb
+                askLocation.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             }
+        }
+
+        setContent {
             val state = remember {
+                registerAllPages()
                 AppState(
                     repo = app.repo,
                     prefs = prefs,
                     today = { LocalDate.now(IST) },
                     nowMinutes = { LocalTime.now(IST).let { it.hour * 60 + it.minute } },
                     requestLocation = requestLocation,
+                    platform = platform,
                 ).also { if (BuildConfig.DEBUG) openDebugScreen(it, intent?.getStringExtra("dm_screen")) }
             }
+            // Status and navigation bars follow the app's theme (light, dark or system), not only the system.
+            LaunchedEffect(state.isDark) {
+                val dark = state.isDark
+                window.statusBarColor = if (dark) 0xFF16100A.toInt() else 0xFFFCF8EE.toInt()
+                window.navigationBarColor = if (dark) 0xFF20170F.toInt() else 0xFFFFFFFF.toInt()
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
             CompositionLocalProvider(LocalDmFont provides notoSans) {
-                DevMandirApp(state, systemDark = isSystemInDarkTheme(), images = images)
+                // Test tags become resource ids, so Maestro / UiAutomator can find buttons by id.
+                Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+                    DevMandirApp(state, systemDark = isSystemInDarkTheme(), images = images)
+                }
             }
         }
     }
 
-    /** Debug-only entry for the emulator smoke test: opens one screen by name. */
+    /** Debug-only entry for tests: opens one page by prototype id (or a panchang top tab / the menu). */
     private fun openDebugScreen(s: AppState, screen: String?) {
         when (screen) {
             null, "home" -> Unit
-            "panchang" -> s.goTab(Tab.Panchang)
-            "choghadiya" -> { s.goTab(Tab.Panchang); s.panchangTab = PTab.CHOGHADIYA }
-            "hora" -> { s.goTab(Tab.Panchang); s.panchangTab = PTab.HORA }
-            "lagna" -> { s.goTab(Tab.Panchang); s.panchangTab = PTab.LAGNA }
+            "choghadiya" -> s.openPanchang(s.today(), PTab.CHOGHADIYA)
+            "hora" -> s.openPanchang(s.today(), PTab.HORA)
+            "lagna" -> s.openPanchang(s.today(), PTab.LAGNA)
             "month" -> s.openMonth()
             "festivals" -> s.openFestivals()
-            "settings" -> s.push(Route.Settings)
             "drawer" -> s.drawerOpen = true
             "chat" -> s.goTab(Tab.Chat)
-            "mandir" -> s.goTab(Tab.Mandir)
-            "status" -> s.goTab(Tab.Status)
+            else -> s.open(screen)
         }
     }
 }

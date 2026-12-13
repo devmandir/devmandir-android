@@ -1,0 +1,12 @@
+# Sub-flow: fresh start on one page. Env: SCREEN (prototype page id, default home), THEME (light/dark).
+appId: com.devmandir.app
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+    arguments:
+      dm_city: delhi
+      dm_theme: ${THEME || 'light'}
+      dm_screen: ${SCREEN || 'home'}
+- waitForAnimationToEnd:
+    timeout: 3000

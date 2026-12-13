@@ -4,7 +4,7 @@
 #   sh ui-preview/render.sh            -> /mnt/project-files/devmandir-android/screenshots/*.png
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-B=/tmp/ui-preview-build
+B="${B:-/tmp/ui-preview-build-$(basename "$ROOT")}"
 DATA="${PANCHANG_DIR:-/mnt/project-files/kundli-engine/app_data/assets/panchang}"
 OUT="${OUT:-$ROOT/screenshots}"
 mkdir -p "$B/app/src/main/kotlin/com/devmandir/app" "$B/panchang-data/src/main" "$OUT"

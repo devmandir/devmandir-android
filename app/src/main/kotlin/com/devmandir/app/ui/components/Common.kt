@@ -137,63 +137,6 @@ val noRipple = MutableInteractionSource()
 fun Modifier.tap(onClick: () -> Unit): Modifier =
     this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
 
-/**
- * Header, 46dp, light bar on the page colour (as the prototype): ☰ (or back) at left, the title (home: big
- * "देव मंदिर" at left; other pages: centred), and search, bell (with dot) and profile at right.
- */
-@Composable
-fun DmHeader(
-    title: String,
-    home: Boolean,
-    left: Ic = Ic.Menu,
-    onLeft: () -> Unit,
-    onSearch: () -> Unit,
-    onBell: () -> Unit,
-    onProfile: () -> Unit,
-) {
-    val c = Dm.c
-    val t = Dm.t
-    Column(Modifier.fillMaxWidth().background(c.headerBg)) {
-        Box(Modifier.fillMaxWidth().height(Dm.s.header - 1.dp)) {
-            if (!home) {
-                Tx(
-                    title, t.px(17f, 1.1f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, maxLines = 2,
-                    align = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 128.dp),
-                )
-            }
-            Row(Modifier.fillMaxSize().padding(start = 6.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                HeaderBtn(left, onLeft)
-                if (home) {
-                    Spacer(Modifier.width(6.dp))
-                    Tx(title, t.px(24f, 1.3f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, maxLines = 1,
-                        modifier = Modifier.offset(y = 1.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                HeaderBtn(Ic.Search, onSearch)
-                Spacer(Modifier.width(2.dp))
-                Box {
-                    HeaderBtn(Ic.Bell, onBell)
-                    Box(
-                        Modifier.align(Alignment.TopEnd).offset(x = (-10).dp, y = 7.dp).size(8.dp).clip(CircleShape)
-                            .background(c.headerBg).padding(1.dp).clip(CircleShape).background(Color(0xFFD62F2F))
-                    )
-                }
-                Spacer(Modifier.width(2.dp))
-                HeaderBtn(Ic.Person, onProfile)
-            }
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.headerLine))
-    }
-}
-
-@Composable
-private fun HeaderBtn(icon: Ic, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        DmIcon(icon, tint = Dm.c.headerIcon, size = 28.dp)
-    }
-}
-
 /** Card: radius 18, 1dp border, soft shadow (prototype .card). */
 @Composable
 fun DmCard(

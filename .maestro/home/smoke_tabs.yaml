@@ -1,0 +1,18 @@
+appId: com.devmandir.app
+name: Bottom nav and header
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- assertVisible: "देव मंदिर"
+- takeScreenshot: home_home_0
+- tapOn: { id: nav_panchang }
+- assertVisible: "दैनिक पंचांग"
+- tapOn: { id: nav_aichat }
+- tapOn: { id: nav_mandir }
+- assertVisible: "मंदिर दर्शन"
+- tapOn: { id: nav_status }
+- assertVisible: "स्टेटस"
+- tapOn: { id: nav_home }
+- tapOn: { id: hdr_left }
+- takeScreenshot: home_drawer_0

@@ -111,11 +111,12 @@ fun main(args: Array<String>) {
         Shot("calendar_jan2027_tamilnadu_light_full", full = true, city = "chennai", state = "TN",
             setup = { openMonth(LocalDate.of(2027, 1, 1)) }),
     )
+    shots += homeShots() + panchangShots() + jyotishShots() + mandirShots() + toolsShots() + brandShots()
     val only = System.getenv("SHOTS")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
     for (s in shots) {
         if (only != null && only.none { s.name.startsWith(it) }) continue
         val prefs = MapPrefs("city_id" to s.city, "state_code" to s.state, "theme" to "system", *s.prefs.toTypedArray())
-        val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(null) })
+        val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) })
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
         val bytes = renderPng(app, s.dark, family, images, hDp)
