@@ -1,0 +1,33 @@
+appId: com.devmandir.app
+name: Location denied - message and settings button, manual pick still works
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+    permissions:
+      location: deny
+    arguments:
+      dm_city: delhi
+      dm_screen: city
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: ".*isn.t responding.*"
+    commands:
+      - tapOn: "Wait"
+- tapOn: { id: loc_use }
+# system dialog may appear (deny) or the app may already know it is denied
+- runFlow:
+    when:
+      visible: "Don.t allow"
+    commands:
+      - tapOn: "Don.t allow"
+- extendedWaitUntil:
+    visible: { id: loc_error }
+    timeout: 25000
+- takeScreenshot: location_2_denied
+# manual choice still works
+- scrollUntilVisible:
+    element: "मुंबई.*"
+- tapOn: "मुंबई.*"
+- takeScreenshot: location_3_manual

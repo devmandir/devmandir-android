@@ -10,3 +10,9 @@ appId: com.devmandir.app
       dm_screen: ${SCREEN || 'home'}
 - waitForAnimationToEnd:
     timeout: 3000
+# A slow emulator can show a system "isn't responding" dialog over the app: wait it out.
+- runFlow:
+    when:
+      visible: ".*isn.t responding.*"
+    commands:
+      - tapOn: "Wait"

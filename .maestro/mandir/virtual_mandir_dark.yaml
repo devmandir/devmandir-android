@@ -1,0 +1,11 @@
+appId: com.devmandir.app
+name: Virtual mandir in dark theme
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: mandir, THEME: dark }
+- assertVisible: { id: aaj_ke_darshan_screen }
+- takeScreenshot: mandir_vm_dark_0
+- tapOn: { id: darshan_btn_panchang }
+- takeScreenshot: mandir_vm_dark_1_panchang
+- tapOn: "बंद करें"

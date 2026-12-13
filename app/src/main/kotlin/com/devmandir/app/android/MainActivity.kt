@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import com.devmandir.app.android.vmandir.VirtualMandirPage
+import com.devmandir.app.ui.area.mandir.PlatformPages
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -96,6 +98,9 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // Ami's virtual mandir ("आज के दर्शन") is the mandir tab on Android.
+        PlatformPages.virtualMandir = { st -> VirtualMandirPage(st) }
+
         setContent {
             val state = remember {
                 registerAllPages()
@@ -109,12 +114,17 @@ class MainActivity : ComponentActivity() {
                 ).also { if (BuildConfig.DEBUG) openDebugScreen(it, intent?.getStringExtra("dm_screen")) }
             }
             // Status and navigation bars follow the app's theme (light, dark or system), not only the system.
-            LaunchedEffect(state.isDark) {
+            val onTemple = state.tab == Tab.Mandir && state.stack.isEmpty()
+            LaunchedEffect(state.isDark, onTemple) {
                 val dark = state.isDark
-                window.statusBarColor = if (dark) 0xFF16100A.toInt() else 0xFFFCF8EE.toInt()
+                window.statusBarColor = when {
+                    onTemple -> 0xFF211308.toInt()   // the temple stage runs to the top of the screen
+                    dark -> 0xFF16100A.toInt()
+                    else -> 0xFFFCF8EE.toInt()
+                }
                 window.navigationBarColor = if (dark) 0xFF20170F.toInt() else 0xFFFFFFFF.toInt()
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightStatusBars = !dark && !onTemple
                     isAppearanceLightNavigationBars = !dark
                 }
             }

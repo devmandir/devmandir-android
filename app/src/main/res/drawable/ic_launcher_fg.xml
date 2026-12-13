@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder launcher icon: simple temple shape in on-hl cream. Replace with the final app icon. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFF1D6"
-        android:pathData="M54,26 L58,34 L56,34 L64,46 L60,46 L70,60 L66,60 L66,78 L42,78 L42,60 L38,60 L48,46 L44,46 L52,34 L50,34 Z" />
-    <path android:fillColor="#BA3408" android:pathData="M50,66 h8 v12 h-8 Z" />
-    <path android:fillColor="#FFF1D6" android:pathData="M53,20 h2 v6 h-2 Z M55,20 L61,22 L55,24 Z" />
-</vector>

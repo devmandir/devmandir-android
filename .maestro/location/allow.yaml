@@ -1,0 +1,28 @@
+appId: com.devmandir.app
+name: Location allowed - GPS at Varanasi picks Varanasi
+---
+- setLocation:
+    latitude: 25.3176
+    longitude: 82.9739
+- launchApp:
+    clearState: true
+    stopApp: true
+    permissions:
+      location: allow
+    arguments:
+      dm_city: delhi
+      dm_screen: city
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: ".*isn.t responding.*"
+    commands:
+      - tapOn: "Wait"
+- takeScreenshot: location_0_picker
+- tapOn: { id: loc_use }
+- extendedWaitUntil:
+    visible: "आपका शहर: वाराणसी"
+    timeout: 25000
+- takeScreenshot: location_1_found
+- assertNotVisible: { id: loc_use }
+- assertVisible: ".*वाराणसी.*"

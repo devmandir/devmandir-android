@@ -1,0 +1,43 @@
+appId: com.devmandir.app
+name: Virtual mandir (आज के दर्शन) - every button
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: mandir, THEME: ${THEME || 'light'} }
+- assertVisible: { id: aaj_ke_darshan_screen }
+- assertVisible: { id: nav_mandir }
+- takeScreenshot: mandir_vm_0_open
+- tapOn: { id: darshan_left_bell }
+- tapOn: { id: darshan_right_bell }
+- tapOn: { id: darshan_btn_aarti }
+- takeScreenshot: mandir_vm_1_aarti
+- tapOn: { id: darshan_btn_aarti }
+- tapOn: { id: darshan_btn_phool }
+- takeScreenshot: mandir_vm_2_phool
+- tapOn: { id: darshan_btn_shankh }
+- takeScreenshot: mandir_vm_3_shankh
+# quick panchang popup: lines come from this app's data
+- tapOn: { id: darshan_btn_panchang }
+- assertVisible: "आज का पंचांग एवं शुभ मुहूर्त"
+- assertVisible: ".*तिथि.*"
+- takeScreenshot: mandir_vm_4_panchang
+- tapOn: "बंद करें"
+- tapOn: { id: darshan_btn_bhajan }
+- assertVisible: "भजन एवं आरती संग्रह"
+- takeScreenshot: mandir_vm_5_bhajan
+- tapOn: "बंद करें"
+# temple chips row
+- tapOn: { id: darshan_chip_kashi_vishwanath }
+- takeScreenshot: mandir_vm_6_kashi
+- scrollUntilVisible:
+    element: { id: darshan_shrine_pill_btn }
+    direction: RIGHT
+    centerElement: false
+- tapOn: { id: darshan_shrine_pill_btn }
+- assertVisible: "श्री दरबार एवं गर्भगृह दर्शन चुनें"
+- takeScreenshot: mandir_vm_7_shrines
+- tapOn: "बंद करें"
+# back on the mandir tab goes to home
+- back
+- assertVisible: "देव मंदिर"
+- assertNotVisible: { id: aaj_ke_darshan_screen }

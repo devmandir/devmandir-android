@@ -8,6 +8,13 @@ OUT=${3:-e2e}
 mkdir -p "$OUT/shots"
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
+# A cold-booted emulator is slow for a while and shows "Pixel Launcher isn't responding" over the app.
+# Hide system error dialogs, let the system settle, then close anything left open.
+adb shell settings put global hide_error_dialogs 1 || true
+for i in $(seq 1 30); do [ "$(adb shell getprop init.svc.bootanim | tr -d '\r')" = "stopped" ] && break; sleep 2; done
+sleep 25
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME || true
 adb install -r "$APK"
 adb logcat -c
 ROOT=$(pwd)
