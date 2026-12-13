@@ -68,3 +68,27 @@ jobs:
           name: smoke-screenshots
           path: smoke/
           retention-days: 30
+
+  # Puts the APK and the screenshots on the branch `ci-output` (one commit, replaced each run),
+  # so they can be fetched with git as well as from the Actions page.
+  publish:
+    needs: [build, smoke]
+    if: ${{ always() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Push to ci-output branch
+        run: |
+          cd out
+          git init -q -b ci-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "Run ${{ github.run_id }} for ${{ github.sha }} (smoke: ${{ needs.smoke.result }})" > RUN.txt
+          git add -A
+          git commit -q -m "CI output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-output
