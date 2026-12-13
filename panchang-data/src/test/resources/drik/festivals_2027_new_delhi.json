@@ -1,0 +1,141 @@
+{
+  "source": "drikpanchang.com, New Delhi (geoname 1261481), year festival list and monthly festival pages for 2027, plus the festival pages named under muhurat; read 13 Dec 2026",
+  "dates": {
+    "lohri": "2027-01-14",
+    "makar_sankranti": "2027-01-15",
+    "vasant_panchami": "2027-02-11",
+    "ratha_saptami": "2027-02-13",
+    "maha_shivaratri": "2027-03-06",
+    "holika_dahan": "2027-03-21",
+    "holi": "2027-03-22",
+    "sheetala_ashtami": "2027-03-30",
+    "chaitra_navratri": "2027-04-07",
+    "hindu_new_year": "2027-04-07",
+    "baisakhi": "2027-04-14",
+    "ram_navami": "2027-04-15",
+    "mahavir_jayanti": "2027-04-19",
+    "hanuman_jayanti": "2027-04-20",
+    "parshuram_jayanti": "2027-05-08",
+    "akshaya_tritiya": "2027-05-09",
+    "sita_navami": "2027-05-14",
+    "narasimha_jayanti": "2027-05-18",
+    "buddha_purnima": "2027-05-20",
+    "vat_savitri": "2027-06-04",
+    "ganga_dussehra": "2027-06-13",
+    "rath_yatra": "2027-07-05",
+    "guru_purnima": "2027-07-18",
+    "hariyali_teej": "2027-08-04",
+    "nag_panchami": "2027-08-06",
+    "raksha_bandhan": "2027-08-17",
+    "kajari_teej": "2027-08-20",
+    "janmashtami": "2027-08-25",
+    "hartalika_teej": "2027-09-03",
+    "ganesh_chaturthi": "2027-09-04",
+    "rishi_panchami": "2027-09-04",
+    "radha_ashtami": "2027-09-08",
+    "anant_chaturdashi": "2027-09-14",
+    "pitru_paksha": "2027-09-16",
+    "vishwakarma_puja": "2027-09-17",
+    "sarva_pitru_amavasya": "2027-09-29",
+    "sharad_navratri": "2027-09-30",
+    "durga_ashtami": "2027-10-07",
+    "maha_navami": "2027-10-08",
+    "dussehra": "2027-10-09",
+    "sharad_purnima": "2027-10-14",
+    "karwa_chauth": "2027-10-18",
+    "ahoi_ashtami": "2027-10-22",
+    "dhanteras": "2027-10-27",
+    "narak_chaturdashi": "2027-10-28",
+    "diwali": "2027-10-29",
+    "govardhan_puja": "2027-10-30",
+    "bhai_dooj": "2027-10-31",
+    "chhath_puja": "2027-11-04",
+    "tulsi_vivah": "2027-11-11",
+    "dev_deepawali": "2027-11-13",
+    "kartik_purnima": "2027-11-14",
+    "vivah_panchami": "2027-12-03",
+    "gita_jayanti": "2027-12-09",
+    "dattatreya_jayanti": "2027-12-13"
+  },
+  "muhurat": {
+    "holika_dahan": {
+      "start": "2027-03-21T18:33",
+      "end": "2027-03-21T20:55",
+      "bhadra_punchha": [
+        "2027-03-22T01:26",
+        "2027-03-22T02:31"
+      ],
+      "bhadra_mukha": [
+        "2027-03-22T02:31",
+        "2027-03-22T04:20"
+      ],
+      "alternate_after_bhadra": [
+        "2027-03-22T05:14",
+        "2027-03-22T06:23"
+      ]
+    },
+    "diwali": {
+      "lakshmi_puja": [
+        "2027-10-29T18:34",
+        "2027-10-29T19:05"
+      ],
+      "pradosh": [
+        "2027-10-29T17:39",
+        "2027-10-29T20:13"
+      ],
+      "vrishabha_kaal": [
+        "2027-10-29T18:34",
+        "2027-10-29T20:30"
+      ]
+    },
+    "raksha_bandhan": {
+      "start": "2027-08-17T05:51",
+      "end": "2027-08-17T12:58"
+    },
+    "chaitra_navratri": {
+      "start": "2027-04-07T06:05",
+      "end": "2027-04-07T07:26"
+    },
+    "sharad_navratri": {
+      "start": "2027-09-30T08:05",
+      "end": "2027-09-30T10:12",
+      "abhijit": [
+        "2027-09-30T11:47",
+        "2027-09-30T12:35"
+      ]
+    },
+    "karwa_chauth": {
+      "moonrise": "2027-10-18T19:35",
+      "puja_muhurat": [
+        "2027-10-18T17:49",
+        "2027-10-18T19:04"
+      ],
+      "upavasa": [
+        "2027-10-18T06:23",
+        "2027-10-18T19:35"
+      ]
+    },
+    "dhanteras": {
+      "puja_muhurat": [
+        "2027-10-27T18:42",
+        "2027-10-27T20:14"
+      ],
+      "pradosh": [
+        "2027-10-27T17:40",
+        "2027-10-27T20:14"
+      ],
+      "vrishabha_kaal": [
+        "2027-10-27T18:42",
+        "2027-10-27T20:38"
+      ]
+    },
+    "janmashtami": {
+      "nishita": [
+        "2027-08-26T00:01",
+        "2027-08-26T00:45"
+      ],
+      "smarta_date": "2027-08-25",
+      "vaishnava_date": "2027-08-25"
+    }
+  }
+}

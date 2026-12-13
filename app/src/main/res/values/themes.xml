@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only (no AppCompat/Material): the whole UI is Compose. Light token bg #FFFBF3. -->
+    <style name="Theme.DevMandir" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/dm_bg</item>
+        <item name="android:statusBarColor">@color/dm_bg</item>
+        <item name="android:navigationBarColor">@color/dm_card</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

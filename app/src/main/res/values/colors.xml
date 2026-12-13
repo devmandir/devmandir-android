@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From design/tokens_computed_light_dark.json (light) -->
+    <color name="dm_bg">#FFFBF3</color>
+    <color name="dm_card">#FFFFFF</color>
+    <color name="dm_primary">#BA3408</color>
+    <color name="dm_launcher_bg">#BA3408</color>
+</resources>
