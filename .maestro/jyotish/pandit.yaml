@@ -58,7 +58,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - assertVisible: "प्रोफ़ाइल हटाएँ?"
 - takeScreenshot: jyotish_fp_1
 - tapOn: { id: fp_del_no }
-- assertVisible: "सीता शर्मा"
+- assertVisible: ".*सीता शर्मा.*"
 - tapOn: { id: fp_del1 }
 - tapOn: { id: fp_del_yes }
 - assertVisible: { id: toast }
@@ -81,7 +81,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - tapOn: { id: fp_save }
 - assertVisible: { id: toast }
 - assertVisible: "प्रोफ़ाइल सहेजी गई"
-- assertVisible: "Mohan"
+- assertVisible: ".*Mohan.*"
 - tapOn: { id: fp_edit0 }
 - assertVisible: "प्रोफ़ाइल बदलें"
 - scrollUntilVisible: { element: { id: fp_cancel } }

@@ -113,7 +113,7 @@ fun HomeScreen(app: AppState) {
     // The prototype's home page uses its own, smaller type steps (see DmType.compact).
     val full = Dm.t
     CompositionLocalProvider(LocalDmType provides remember(full) { full.compact() }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp).testTag("home_scroll")) {
+        Column(Modifier.fillMaxSize().verticalScroll(app.homeScroll).padding(bottom = 16.dp).testTag("home_scroll")) {
             val d = day.get()
             if (d == null) {
                 Box(Modifier.padding(12.dp)) { ErrorCard(onRetry = { app.reload++ }) }

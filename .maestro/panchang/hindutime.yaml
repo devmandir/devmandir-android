@@ -32,8 +32,8 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - tapOn: { id: hindutime_hh }
 - eraseText: 5
 - inputText: "1"
-- assertVisible: ".*= 3 घटी 35 पल 0 विपल.*"
 - hideKeyboard
+- scrollUntilVisible: { element: ".*= 3 घटी 35 पल 0 विपल.*" }
 - scrollUntilVisible:
     element: { id: hindutime_ik_time }
     direction: DOWN
