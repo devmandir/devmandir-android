@@ -19,8 +19,13 @@ name: Feature search (header search icon)
 - takeScreenshot: home_search_1
 - tapOn: { id: search_r0 }
 - assertVisible: { text: "राशिफल", optional: true }
+# back returns to the search page (it stays under the page it opened)
 - back
-- tapOn: { id: hdr_search }
+- runFlow:
+    when:
+      notVisible: { id: search_input }
+    commands:
+      - tapOn: { id: hdr_search }
 - tapOn: { id: search_input }
 - inputText: "ganesh"
 - assertVisible: "पर्व और व्रत"
@@ -32,7 +37,16 @@ name: Feature search (header search icon)
 - tapOn: "गणेश आरती"
 - takeScreenshot: home_search_3
 - back
-- tapOn: { id: hdr_search }
+- runFlow:
+    when:
+      notVisible: { id: search_input }
+    commands:
+      - tapOn: { id: hdr_search }
+- runFlow:
+    when:
+      visible: { id: search_clear }
+    commands:
+      - tapOn: { id: search_clear }
 - tapOn: { id: search_input }
 - inputText: "xyzq"
 - assertVisible: { id: search_none }

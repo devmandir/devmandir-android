@@ -45,5 +45,5 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - tapOn: { id: hindutime_ik_date }
 - assertVisible: "तारीख़ चुनें"
 - tapOn: { id: dp_today }
-- assertVisible: { id: hindutime_ikres }
+- scrollUntilVisible: { element: { id: hindutime_ikres } }
 - takeScreenshot: panchang_hindutime_3

@@ -18,10 +18,10 @@ adb shell input keyevent KEYCODE_HOME || true
 adb install -r "$APK"
 # warm-up: open the app once so the launcher's first-start work is over before the first flow
 # keep opening it until it stays in front for 20 s (a fresh emulator's launcher can take the screen back for a while)
-for i in $(seq 1 10); do
+for i in $(seq 1 6); do
   adb shell monkey -p com.devmandir.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
   sleep 20
-  if adb shell dumpsys activity activities | grep -q "topResumedActivity.*com.devmandir.app"; then echo "warm-up ok after $i"; break; fi
+  if adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | grep -q com.devmandir.app; then echo "warm-up ok after $i"; break; fi
   echo "warm-up: launcher in front, retry $i"
 done
 adb shell am force-stop com.devmandir.app || true

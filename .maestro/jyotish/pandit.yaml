@@ -125,6 +125,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - back
 # history row on the landing page
 - scrollUntilVisible: { element: "पिछले सवाल" }
+- scrollUntilVisible: { element: { id: pandit_hist0 } }
 - takeScreenshot: jyotish_pandit_2
 - tapOn: { id: pandit_hist0 }
 - assertVisible: "आपकी कुंडली"
