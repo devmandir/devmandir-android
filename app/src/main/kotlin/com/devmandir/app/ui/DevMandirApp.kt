@@ -189,9 +189,9 @@ class AppState(
         private set
     private var toastSeq = 0
     var toastId by mutableStateOf(0)
+        private set
     /** How long a toast stays (prototype: 1.8 s). Debug test runs make it longer so a slow emulator can read it. */
     var toastMs = 1800L
-        private set
     /** Resolved dark mode of the last frame (theme pref + system), for the platform's status bar. */
     var isDark by mutableStateOf(false)
         internal set
