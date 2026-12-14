@@ -74,6 +74,6 @@ name: Profile page (header profile icon)
 - inputText: "DELETE"
 - tapOn: { id: delacc_yes }
 - assertVisible: "खाता हटाना: प्रोटोटाइप में केवल संदेश"
-- assertVisible: "नमूना · असली डेटा बैकएंड से जुड़ने पर आएगा"
+- scrollUntilVisible: { element: "नमूना · असली डेटा बैकएंड से जुड़ने पर आएगा", direction: DOWN }
 - tapOn: { id: hdr_left }
 - assertVisible: "देव मंदिर"
