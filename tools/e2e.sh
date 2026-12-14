@@ -16,6 +16,11 @@ sleep 25
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_HOME || true
 adb install -r "$APK"
+# warm-up: open the app once so the launcher's first-start work is over before the first flow
+adb shell monkey -p com.devmandir.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+sleep 15
+adb shell am force-stop com.devmandir.app || true
+adb shell input keyevent KEYCODE_HOME || true
 adb logcat -c
 ROOT=$(pwd)
 # takeScreenshot writes into the current folder, so run from the output folder.

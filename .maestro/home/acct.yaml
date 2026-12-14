@@ -32,6 +32,7 @@ name: Profile page (header profile icon)
 - tapOn: { id: acct_update }
 - assertVisible: "बदलाव सहेजें"
 - back
+- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN }
 - tapOn: { id: acct_kprof }
 - assertVisible: { text: "जन्म प्रोफ़ाइल", optional: true }
 - back

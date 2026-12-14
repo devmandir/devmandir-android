@@ -5,6 +5,15 @@ name: Feature search (header search icon)
     file: ../common/open.yaml
     env: { SCREEN: home }
 - tapOn: { id: hdr_search }
+# the very first flow on a fresh emulator: the launcher can come back once more
+- runFlow:
+    when:
+      notVisible: { id: search_input }
+    commands:
+      - runFlow:
+          file: ../common/open.yaml
+          env: { SCREEN: home }
+      - tapOn: { id: hdr_search }
 - assertVisible: { id: search_input }
 - assertVisible: "जल्दी खोलें"
 - takeScreenshot: home_search_1

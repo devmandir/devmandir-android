@@ -44,6 +44,7 @@ name: Drawer - every row opens its page
 - tapOn: { id: drawer_muhurat_menu }
 - assertVisible: { id: drawer_muh_0 }
 - takeScreenshot: home_drawer_3
+- scrollUntilVisible: { element: { id: drawer_muh_2 }, direction: DOWN }
 - tapOn: { id: drawer_muh_2 }
 - assertVisible: "चौघड़िया"
 - tapOn: { id: nav_home }

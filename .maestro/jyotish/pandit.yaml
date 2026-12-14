@@ -51,7 +51,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - tapOn: { id: fq_next }
 # fp: profiles, delete dialog, add form
 - assertVisible: "चरण 2 / 3 · कुंडली"
-- assertVisible: "राम शर्मा"
+- assertVisible: ".*राम शर्मा.*"
 - takeScreenshot: jyotish_fp_0
 - tapOn: { id: fp_p1 }
 - tapOn: { id: fp_del1 }

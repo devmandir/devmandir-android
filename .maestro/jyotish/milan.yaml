@@ -23,6 +23,11 @@ name: Jyotish - kundli milan and mres
 - tapOn: { id: milan_b_place }
 - inputText: "Jammu"
 - hideKeyboard
+- runFlow:
+    when:
+      visible: { id: milan_b_place_sug0 }
+    commands:
+      - tapOn: { id: milan_b_place_sug0 }
 - scrollUntilVisible: { element: { id: milan_g_name } }
 - tapOn: { id: milan_g_name }
 - inputText: "Sita"
@@ -34,6 +39,8 @@ name: Jyotish - kundli milan and mres
 - scrollUntilVisible: { element: { id: milan_g_time } }
 - tapOn: { id: milan_g_time }
 - inputText: "1810"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: milan_g_place } }
 - tapOn: { id: milan_g_place }
 - inputText: "Delhi"
 - hideKeyboard

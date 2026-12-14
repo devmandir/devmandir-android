@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -174,17 +175,24 @@ private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
                 }
             }
         }
+        // Each dot keeps the prototype's look (7 dp, 6 dp apart) but has a larger touch area,
+        // so a tap near a dot moves the carousel instead of opening the slide behind it.
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             for (i in 0 until n) {
                 val on = i == page
                 Box(
-                    Modifier.width(if (on) 22.dp else 7.dp).height(7.dp).clip(RoundedCornerShape(4.dp))
-                        .background(if (on) Color(0xFFFFB400) else Color(0xB3FFFFFF)).testTag("home_dot$i")
-                        .clickable { page = i; open = false }
-                )
+                    Modifier.width(if (on) 28.dp else 13.dp).height(26.dp).testTag("home_dot$i")
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { page = i; open = false },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier.width(if (on) 22.dp else 7.dp).height(7.dp).clip(RoundedCornerShape(4.dp))
+                            .background(if (on) Color(0xFFFFB400) else Color(0xB3FFFFFF))
+                    )
+                }
             }
         }
     }
@@ -318,7 +326,7 @@ private fun RingtoneStrip(app: AppState) {
     var paused by remember { mutableStateOf(false) }
     val shift = remember { Animatable(0f) }
     LaunchedEffect(trackPx, paused) {
-        if (trackPx <= 0 || paused) return@LaunchedEffect
+        if (trackPx <= 0 || paused || app.testMode) return@LaunchedEffect
         while (true) {
             val left = (1f - shift.value).coerceIn(0f, 1f)
             shift.animateTo(1f, tween((55_000 * left).toInt().coerceAtLeast(1), easing = LinearEasing))

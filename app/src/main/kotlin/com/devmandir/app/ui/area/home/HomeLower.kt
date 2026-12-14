@@ -118,7 +118,7 @@ private fun RahuRow(app: AppState, d: DayPanchang, nowMin: Int) {
     val c = Dm.c
     // Seconds only when the app's clock is the real clock (on the phone); fixed clocks (preview) count whole minutes.
     var tick by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
+    LaunchedEffect(app.testMode) { if (!app.testMode) while (true) { delay(1000); tick++ } }
     val lt = LocalTime.now()
     val real = tick >= 0 && kotlin.math.abs(lt.hour * 60 + lt.minute - app.nowMinutes()) <= 1
     val r = d.rahuKaal
