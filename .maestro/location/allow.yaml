@@ -20,9 +20,11 @@ name: Location allowed - GPS at Varanasi picks Varanasi
       - tapOn: "Wait"
 - takeScreenshot: location_0_picker
 - tapOn: { id: loc_use }
+# the picker closes once the GPS city is found (a toast says "आपका शहर: …")
 - extendedWaitUntil:
-    visible: "आपका शहर: वाराणसी"
-    timeout: 25000
+    notVisible: { id: loc_use }
+    timeout: 30000
 - takeScreenshot: location_1_found
-- assertNotVisible: { id: loc_use }
+# the panchang page now shows Varanasi
+- tapOn: { id: nav_panchang }
 - assertVisible: ".*वाराणसी.*"

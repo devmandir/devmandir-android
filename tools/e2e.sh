@@ -19,7 +19,8 @@ adb install -r "$APK"
 adb logcat -c
 ROOT=$(pwd)
 # takeScreenshot writes into the current folder, so run from the output folder.
-( cd "$OUT/shots" && maestro test "$ROOT/$FLOWS" --format junit --output "$ROOT/$OUT/report.xml" ) 2>&1 | tee "$OUT/maestro.log"
+# stop Maestro after 48 min so the results below are still packed and uploaded
+( cd "$OUT/shots" && timeout 48m maestro test "$ROOT/$FLOWS" --format junit --output "$ROOT/$OUT/report.xml" ) 2>&1 | tee "$OUT/maestro.log"
 rc=${PIPESTATUS[0]}
 adb logcat -d > "$OUT/logcat.txt"
 # Flow names in the debug folder can hold characters that artifact upload refuses (">", ":"), so pack it.

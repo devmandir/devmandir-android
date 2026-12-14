@@ -21,6 +21,8 @@ name: स्टेटस tab
 - tapOn: { id: status_name_save }
 - assertVisible: "नाम सेव हुआ"
 - takeScreenshot: mandir_status_2
+# with a name the first tap shows the name, the second opens the sheet (prototype)
+- tapOn: { id: status_name_0 }
 - tapOn: { id: status_name_0 }
 - tapOn: { id: status_name_remove }
 - assertVisible: "नाम हटा दिया"

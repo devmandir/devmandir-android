@@ -10,7 +10,12 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - takeScreenshot: panchang_hindutime_0
 - tapOn: { id: hindutime_city }
 - takeScreenshot: panchang_hindutime_1
-- back
+# the city picker page: go back to वैदिक समय (only if it opened)
+- runFlow:
+    when:
+      visible: { id: city_search }
+    commands:
+      - back
 - scrollUntilVisible:
     element: { id: hindutime_gh }
     direction: DOWN

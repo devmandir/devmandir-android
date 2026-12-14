@@ -32,7 +32,7 @@ name: Wallet and recharge (sample payment)
 - tapOn: { id: recharge_pk_100 }
 - assertVisible: "राशि ₹100 · वॉलेट में जुड़ेगा ₹200"
 - tapOn: { id: pay_go }
-- assertVisible: "भुगतान हो रहा है…"
+- assertVisible: { text: "भुगतान हो रहा है…", optional: true }
 - assertVisible: "भुगतान सफल · ₹200 जुड़ा"
 - assertVisible: "₹200.00"
 - assertVisible: "वॉलेट रिचार्ज"

@@ -21,6 +21,11 @@ name: चैट इतिहास and chat view
 - tapOn: { id: aic_ended_ok }
 - tapOn: { id: aic_back }
 - tapOn: { id: ai_star_4 }
+- runFlow:
+    when:
+      visible: "चैट कैसी रही?"
+    commands:
+      - back
 # the prototype opens चैट इतिहास from the profile page (मेरी गतिविधि); that page belongs to another area
 - tapOn: { id: nav_home }
 - tapOn: { id: hdr_profile }

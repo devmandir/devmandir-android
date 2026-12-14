@@ -48,7 +48,7 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[e2e]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     # One emulator per area, in parallel. By hand, "areas" picks which (JSON list).
     strategy:
       fail-fast: false

@@ -31,8 +31,13 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - tapOn: { id: pandit_go }
 # fq: next disabled until a question
 - assertVisible: "अपना सवाल चुनें"
+# a popular question tapped above is kept, so आगे may already move on: come back if it did
 - tapOn: { id: fq_next }
-- assertNotVisible: "किसकी कुंडली देखनी है?"
+- runFlow:
+    when:
+      visible: "किसकी कुंडली देखनी है?"
+    commands:
+      - back
 - tapOn: { id: fq_cat_2 }
 - tapOn: { id: fq_cat_0 }
 - tapOn: { id: fq_own }

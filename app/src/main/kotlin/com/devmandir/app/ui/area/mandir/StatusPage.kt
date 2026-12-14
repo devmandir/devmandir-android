@@ -144,7 +144,7 @@ fun StatusScreen(app: AppState) {
         val next = (s.idx + 1) % n
         if (next == 0) { s.idx = 0; drag.snapTo(0f); s.arm++ } else goTo(next)
     }
-    LaunchedEffect(open) { if (open) { delay(3500); open = false } }
+    LaunchedEffect(open) { if (open && !app.testMode) { delay(3500); open = false } }
 
     Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 18.dp)) {
         val shape = RoundedCornerShape(24.dp)
