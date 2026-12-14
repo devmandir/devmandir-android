@@ -90,8 +90,10 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - tapOn: { id: home_sh_chalisa }
 - assertVisible: { text: "हनुमान चालीसा", optional: true }
 - back
+- scrollUntilVisible: { element: { id: home_sh_bhajan }, direction: DOWN }
 - tapOn: { id: home_sh_bhajan }
 - back
+- scrollUntilVisible: { element: { id: home_sh_mantra }, direction: DOWN }
 - tapOn: { id: home_sh_mantra }
 - back
 - scrollUntilVisible: { element: { id: home_all_sahitya }, direction: DOWN }
