@@ -8,10 +8,10 @@ on:
     paths-ignore: ["**.md", "screenshots/**", "ui-preview/**"]
   workflow_dispatch:
     inputs:
-      flows:
-        description: 'Maestro flows to run (folder or file under .maestro)'
+      areas:
+        description: 'Maestro areas to run, as a JSON list (folders under .maestro)'
         required: false
-        default: '.maestro'
+        default: '["home","panchang","jyotish","mandir","tools","location"]'
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -48,7 +48,12 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[e2e]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 40
+    # One emulator per area, in parallel. By hand, "areas" picks which (JSON list).
+    strategy:
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(github.event.inputs.areas || '["home","panchang","jyotish","mandir","tools","location"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -94,11 +99,11 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tools/e2e.sh apk/app-debug.apk "${{ github.event.inputs.flows || '.maestro' }}" e2e
+          script: bash tools/e2e.sh apk/app-debug.apk ".maestro/${{ matrix.area }}" e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-results
+          name: e2e-${{ matrix.area }}
           path: e2e/
           retention-days: 14
 

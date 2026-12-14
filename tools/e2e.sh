@@ -22,6 +22,9 @@ ROOT=$(pwd)
 ( cd "$OUT/shots" && maestro test "$ROOT/$FLOWS" --format junit --output "$ROOT/$OUT/report.xml" ) 2>&1 | tee "$OUT/maestro.log"
 rc=${PIPESTATUS[0]}
 adb logcat -d > "$OUT/logcat.txt"
-cp -r ~/.maestro/tests "$OUT/maestro-debug" 2>/dev/null || true
+# Flow names in the debug folder can hold characters that artifact upload refuses (">", ":"), so pack it.
+# Failure screenshots from it are also copied into shots/ with plain names.
+tar -czf "$OUT/maestro-debug.tgz" -C ~/.maestro tests 2>/dev/null || true
+n=0; find ~/.maestro/tests -name "*.png" 2>/dev/null | while read -r f; do n=$((n+1)); cp "$f" "$OUT/shots/debug_$(basename "$(dirname "$f")" | tr -c 'A-Za-z0-9_-' '_' | cut -c1-60)_$n.png"; done
 grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80 || true
 exit $rc

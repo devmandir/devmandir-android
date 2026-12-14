@@ -29,10 +29,15 @@ name: Virtual mandir (आज के दर्शन) - every button
 # temple chips row
 - tapOn: { id: darshan_chip_kashi_vishwanath }
 - takeScreenshot: mandir_vm_6_kashi
-- scrollUntilVisible:
-    element: { id: darshan_shrine_pill_btn }
-    direction: RIGHT
-    centerElement: false
+# the last chip of the row: swipe the row itself to the left
+- repeat:
+    while:
+      notVisible: { id: darshan_shrine_pill_btn }
+    times: 6
+    commands:
+      - swipe:
+          from: { id: darshan_top_temple_chips_row }
+          direction: LEFT
 - tapOn: { id: darshan_shrine_pill_btn }
 - assertVisible: "श्री दरबार एवं गर्भगृह दर्शन चुनें"
 - takeScreenshot: mandir_vm_7_shrines

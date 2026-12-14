@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
                     nowMinutes = { LocalTime.now(IST).let { it.hour * 60 + it.minute } },
                     requestLocation = requestLocation,
                     platform = platform,
-                ).also { if (BuildConfig.DEBUG) openDebugScreen(it, intent?.getStringExtra("dm_screen")) }
+                ).also { if (BuildConfig.DEBUG) { if (intent?.hasExtra("dm_screen") == true) it.toastMs = 6000L; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
             }
             // Status and navigation bars follow the app's theme (light, dark or system), not only the system.
             val onTemple = state.tab == Tab.Mandir && state.stack.isEmpty()

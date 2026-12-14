@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 fun ToastHost(app: AppState) {
     val msg = app.toastMsg ?: return
     val id = app.toastId
-    LaunchedEffect(id) { delay(1800); app.clearToastPublic(id) }
+    LaunchedEffect(id) { delay(app.toastMs); app.clearToastPublic(id) }
     Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.BottomCenter) {
         Box(
             Modifier.widthIn(max = 340.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2B1A12))
