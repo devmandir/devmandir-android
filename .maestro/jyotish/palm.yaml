@@ -1,0 +1,55 @@
+appId: com.devmandir.app
+name: Jyotish - palm reading
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: palm }
+- assertVisible: "पाम रीडिंग"
+- assertVisible: "आपका भविष्य, आपके हाथ में लिखा"
+- assertVisible: "रिपोर्ट शुल्क: अभी निःशुल्क (नमूना)"
+- assertVisible: "अपनी हथेली की फ़ोटो जोड़ें"
+- takeScreenshot: jyotish_palm_0
+# button is disabled until a photo: tapping it shows nothing
+- scrollUntilVisible: { element: { id: palm_go } }
+- tapOn: { id: palm_go }
+- assertNotVisible: "आपकी हथेली की रेखाएँ पढ़ी जा रही हैं…"
+- scrollUntilVisible: { element: { id: palm_add }, direction: UP }
+- tapOn: { id: palm_add }
+- assertVisible: "हथेली की फ़ोटो जोड़ें"
+- assertVisible: "फ़ोटो खींचें"
+- assertVisible: "गैलरी से चुनें"
+- takeScreenshot: jyotish_palm_1
+- tapOn: { id: photo_cancel }
+- assertNotVisible: "गैलरी से चुनें"
+- tapOn: { id: palm_add }
+- tapOn: { id: photo_gal }
+- assertVisible: "फ़ोटो बदलें"
+- takeScreenshot: jyotish_palm_2
+- tapOn: { id: palm_change }
+- assertVisible: "हथेली की फ़ोटो जोड़ें"
+- tapOn: { id: photo_cam }
+- assertVisible: "बेहतर पठन के लिए"
+- scrollUntilVisible: { element: { id: palm_go } }
+- tapOn: { id: palm_go }
+- extendedWaitUntil:
+    visible: "आपकी हथेली का पठन"
+    timeout: 6000
+- assertVisible: "नमूना रिपोर्ट"
+- takeScreenshot: jyotish_palm_3
+- scrollUntilVisible: { element: { id: palm_share } }
+- assertVisible: "सारांश"
+- takeScreenshot: jyotish_palm_4
+- tapOn: { id: palm_share }
+- assertVisible: { id: toast }
+- assertVisible: "WhatsApp शेयर: नमूना"
+# language switch re-renders the result
+- scrollUntilVisible: { element: { id: palm_lang_en }, direction: UP }
+- tapOn: { id: palm_lang_en }
+- assertVisible: "Life line"
+- takeScreenshot: jyotish_palm_5
+- tapOn: { id: palm_lang_hi }
+- assertVisible: "जीवन रेखा"
+- scrollUntilVisible: { element: { id: palm_new } }
+- tapOn: { id: palm_new }
+- assertVisible: "हथेली की फ़ोटो जोड़ें"
+- tapOn: { id: photo_cancel }

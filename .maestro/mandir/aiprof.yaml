@@ -1,0 +1,35 @@
+appId: com.devmandir.app
+name: ज्योतिषी विवरण
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: aichat }
+- tapOn: "डॉ. रमन"
+- assertVisible: "ज्योतिषी विवरण"
+- assertVisible: "परामर्श शुल्क"
+- takeScreenshot: mandir_aiprof_0
+- tapOn: { id: aiprof_share }
+- assertVisible: "शेयर: नमूना"
+- tapOn: { id: aiprof_follow }
+- assertVisible: "फ़ॉलो करें"
+- takeScreenshot: mandir_aiprof_1
+- tapOn: { id: ai_follow_yes }
+- assertVisible: "फ़ॉलो किया"
+- takeScreenshot: mandir_aiprof_2
+- tapOn: { id: aiprof_follow }
+- assertVisible: "फ़ॉलो हटाया"
+- scrollUntilVisible:
+    element: { id: aiprof_more }
+    direction: DOWN
+- tapOn: { id: aiprof_more }
+- assertVisible: "कम पढ़ें"
+- scrollUntilVisible:
+    element: "सभी समीक्षाएँ नमूना हैं"
+    direction: DOWN
+- takeScreenshot: mandir_aiprof_3
+- tapOn: { id: aiprof_call }
+- assertVisible: "कॉल की सुविधा जल्द आएगी"
+- tapOn: { id: aiprof_chat }
+- assertVisible: "किसकी कुंडली से चैट करें?"
+- takeScreenshot: mandir_aiprof_4
+- tapOn: { id: ai_pick_cancel }

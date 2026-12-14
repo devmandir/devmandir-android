@@ -1,0 +1,45 @@
+appId: com.devmandir.app
+name: चैट tab (AI ज्योतिषी)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: aichat }
+- assertVisible: "देव मंदिर"
+- assertVisible: "श्री कृष्णमूर्ति"
+- takeScreenshot: mandir_aichat_0
+# grid <-> list
+- tapOn: { id: aichat_view }
+- assertVisible: "श्री कृष्णमूर्ति"
+- takeScreenshot: mandir_aichat_1
+- tapOn: { id: aichat_view }
+# categories
+- tapOn: "प्रेम"
+- assertVisible: "आचार्य मीरा"
+- takeScreenshot: mandir_aichat_2
+- tapOn: "करियर"
+- assertVisible: "डॉ. रमन"
+- tapOn: "सभी"
+# call button
+- tapOn: { id: aichat_card_1_call }
+- assertVisible: { id: toast }
+- assertVisible: "कॉल की सुविधा जल्द आएगी"
+- takeScreenshot: mandir_aichat_3
+# report banner
+- tapOn: { id: aichat_report }
+- takeScreenshot: mandir_aichat_4
+- back
+# wallet pill
+- tapOn: { id: hdr_wallet }
+- takeScreenshot: mandir_aichat_5
+- back
+# card -> profile
+- tapOn: "श्री कृष्णमूर्ति"
+- assertVisible: "ज्योतिषी विवरण"
+- takeScreenshot: mandir_aichat_6
+- back
+# chat -> kundli picker
+- tapOn: { id: aichat_card_1_chat }
+- assertVisible: "किसकी कुंडली से चैट करें?"
+- takeScreenshot: mandir_aichat_7
+- tapOn: { id: ai_pick_cancel }
+- assertNotVisible: "किसकी कुंडली से चैट करें?"

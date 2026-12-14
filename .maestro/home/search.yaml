@@ -1,0 +1,34 @@
+appId: com.devmandir.app
+name: Feature search (header search icon)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- tapOn: { id: hdr_search }
+- assertVisible: { id: search_input }
+- assertVisible: "जल्दी खोलें"
+- takeScreenshot: home_search_1
+- tapOn: { id: search_r0 }
+- assertVisible: { text: "राशिफल", optional: true }
+- back
+- tapOn: { id: hdr_search }
+- tapOn: { id: search_input }
+- inputText: "ganesh"
+- assertVisible: "पर्व और व्रत"
+- assertVisible: "गणेश आरती"
+- assertVisible: { id: search_count }
+- takeScreenshot: home_search_2
+- pressKey: Enter
+- assertVisible: "खोज पूरी हुई"
+- tapOn: "गणेश आरती"
+- takeScreenshot: home_search_3
+- back
+- tapOn: { id: hdr_search }
+- tapOn: { id: search_input }
+- inputText: "xyzq"
+- assertVisible: { id: search_none }
+- takeScreenshot: home_search_4
+- tapOn: { id: search_clear }
+- assertVisible: "जल्दी खोलें"
+- tapOn: { id: search_back }
+- assertVisible: "देव मंदिर"

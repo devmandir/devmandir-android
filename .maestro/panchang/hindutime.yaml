@@ -1,0 +1,43 @@
+appId: com.devmandir.app
+name: वैदिक समय - clock, city, converters, इष्टकाल
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: hindutime }
+- assertVisible: "वैदिक समय"
+- assertVisible: "अभी का इष्टकाल (सूर्योदय से)"
+- assertVisible: { id: hindutime_clock }
+- takeScreenshot: panchang_hindutime_0
+- tapOn: { id: hindutime_city }
+- takeScreenshot: panchang_hindutime_1
+- back
+- scrollUntilVisible:
+    element: { id: hindutime_gh }
+    direction: DOWN
+- tapOn: { id: hindutime_gh }
+- eraseText: 5
+- inputText: "1"
+- assertVisible: ".*1 घटी 35 पल 0 विपल = 0 घंटे 38 मिनट 0 सेकंड.*"
+- takeScreenshot: panchang_hindutime_2
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: hindutime_hh }
+    direction: DOWN
+- tapOn: { id: hindutime_hh }
+- eraseText: 5
+- inputText: "1"
+- assertVisible: ".*= 3 घटी 35 पल 0 विपल.*"
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: hindutime_ik_time }
+    direction: DOWN
+- tapOn: { id: hindutime_ik_time }
+- assertVisible: "समय चुनें"
+- tapOn: { id: tp_h_plus }
+- tapOn: { id: tp_q_30 }
+- tapOn: { id: tp_ok }
+- tapOn: { id: hindutime_ik_date }
+- assertVisible: "तारीख़ चुनें"
+- tapOn: { id: dp_today }
+- assertVisible: { id: hindutime_ikres }
+- takeScreenshot: panchang_hindutime_3

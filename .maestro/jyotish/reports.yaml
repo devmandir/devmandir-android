@@ -1,0 +1,76 @@
+appId: com.devmandir.app
+name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports (myrep)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: kpdf }
+- assertVisible: "रिपोर्ट्स"
+- assertVisible: "विस्तृत कुंडली रिपोर्ट"
+- takeScreenshot: jyotish_kpdf_0
+# categories
+- tapOn: { id: kpdf_cat_1 }
+- assertVisible: "करियर रिपोर्ट"
+- tapOn: { id: kpdf_cat_3 }
+- assertVisible: "कुंडली मिलान रिपोर्ट"
+- assertNotVisible: "करियर रिपोर्ट"
+- takeScreenshot: jyotish_kpdf_1
+- tapOn: { id: kpdf_cat_2 }
+- assertVisible: "करियर रिपोर्ट"
+- tapOn: { id: kpdf_cat_0 }
+- swipe: { direction: LEFT }
+- takeScreenshot: jyotish_kpdf_2
+- tapOn: { id: kpdf_cat_0 }
+# single-profile report
+- tapOn: { id: kpdf_get_career }
+- assertVisible: "रिपोर्ट विवरण"
+- assertVisible: "रिपोर्ट में क्या मिलेगा"
+- takeScreenshot: jyotish_rpd_0
+- scrollUntilVisible: { element: { id: rpd_go } }
+- tapOn: { id: rpd_go }
+- assertVisible: "किसकी कुंडली से रिपोर्ट बनानी है?"
+- assertVisible: "अर्जुन"
+- takeScreenshot: jyotish_rpd_1
+- tapOn: { id: rpick_cancel }
+- assertNotVisible: "किसकी कुंडली से रिपोर्ट बनानी है?"
+- tapOn: { id: rpd_go }
+- tapOn: { id: rpick_new }
+- assertVisible: "सहेजें और आगे बढ़ें"
+- tapOn: { id: birth_cancel }
+- tapOn: { id: rpd_go }
+- tapOn: { id: rpick_p1 }
+- tapOn: { id: rpick_go }
+- assertVisible: { id: toast }
+- assertVisible: "रिपोर्ट मेरी रिपोर्ट्स में जुड़ गई"
+- assertVisible: "फिर से बनाएँ"
+- takeScreenshot: jyotish_rpd_2
+- tapOn: { id: rpd_myrep }
+- assertVisible: "मेरी रिपोर्ट्स"
+- assertVisible: "करियर रिपोर्ट · सीमा"
+- takeScreenshot: jyotish_myrep_0
+- tapOn: { id: myrep_dl0 }
+- assertVisible: { id: toast }
+- assertVisible: "PDF डाउनलोड: नमूना"
+- tapOn: { id: myrep_sh0 }
+- assertVisible: "शेयर: नमूना"
+- scrollUntilVisible: { element: { id: myrep_kpdf } }
+- takeScreenshot: jyotish_myrep_1
+- tapOn: { id: myrep_palm }
+- assertVisible: "पाम रीडिंग"
+- back
+- tapOn: { id: myrep_face }
+- assertVisible: "फ़ेस रीडिंग"
+- back
+- tapOn: { id: myrep_kpdf }
+- assertVisible: "विस्तृत कुंडली रिपोर्ट"
+# two-profile report (milan): first, then second profile
+- scrollUntilVisible: { element: { id: kpdf_get_milan } }
+- tapOn: { id: kpdf_get_milan }
+- scrollUntilVisible: { element: { id: rpd_go } }
+- tapOn: { id: rpd_go }
+- assertVisible: "पहली कुंडली चुनें"
+- tapOn: { id: rpick_go }
+- assertVisible: "दूसरी कुंडली चुनें"
+- takeScreenshot: jyotish_rpd_3
+- tapOn: { id: rpick_p1 }
+- tapOn: { id: rpick_go }
+- assertVisible: "रिपोर्ट मेरी रिपोर्ट्स में जुड़ गई"

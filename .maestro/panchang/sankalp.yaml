@@ -1,0 +1,42 @@
+appId: com.devmandir.app
+name: संकल्प मंत्र - form, generated text, copy
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: sankalp }
+- assertVisible: "संकल्प मंत्र"
+- assertVisible: "संवत्सर नाम की परंपरा"
+- takeScreenshot: panchang_sankalp_0
+- tapOn: { id: sankalp_village }
+- inputText: "Rampur"
+- hideKeyboard
+- tapOn: { id: sankalp_trad }
+- tapOn: { id: sankalp_trad_opt_2 }
+- assertVisible: "दक्षिण भारतीय (शक)"
+- tapOn: { id: sankalp_date }
+- tapOn: { id: dp_today }
+- tapOn: { id: sankalp_time }
+- tapOn: { id: tp_ok }
+- scrollUntilVisible:
+    element: { id: sankalp_dev }
+    direction: DOWN
+- tapOn: { id: sankalp_name }
+- inputText: "Ram"
+- hideKeyboard
+- tapOn: { id: sankalp_dev }
+- tapOn: { id: sankalp_dev_opt_2 }
+- tapOn: { id: sankalp_work }
+- tapOn: { id: sankalp_work_opt_1 }
+- takeScreenshot: panchang_sankalp_1
+- scrollUntilVisible:
+    element: { id: sankalp_copy }
+    direction: DOWN
+- assertVisible: ".*श्रीसाम्बसदाशिवव्रतम्.*"
+- tapOn: { id: sankalp_copy }
+- assertVisible: "संकल्प कॉपी हो गया"
+- takeScreenshot: panchang_sankalp_2
+- scrollUntilVisible:
+    element:
+      text: "इस संकल्प में प्रयुक्त पंचांग"
+    direction: DOWN
+- takeScreenshot: panchang_sankalp_3

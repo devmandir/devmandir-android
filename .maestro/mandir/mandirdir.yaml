@@ -1,0 +1,39 @@
+appId: com.devmandir.app
+name: मंदिर दर्शन (directory page; desktop मंदिर tab)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: mandirdir }
+- assertVisible: "मंदिर दर्शन"
+- assertVisible: "13 मंदिर · पास से दूर"
+- takeScreenshot: mandir_dir_0
+- tapOn: { id: mandir_city_change }
+- assertVisible: "शहर बदलना: नमूना"
+- tapOn: { id: mandir_mode_dev }
+- tapOn: { id: mandir_f_1 }
+- takeScreenshot: mandir_dir_1
+- tapOn: { id: mandir_mode_cir }
+- assertVisible: "12 ज्योतिर्लिंग"
+- tapOn: { id: mandir_cir_0 }
+- takeScreenshot: mandir_dir_2
+- tapOn: { id: mandir_mode_st }
+- tapOn: { id: mandir_f_1 }
+- takeScreenshot: mandir_dir_3
+- tapOn: { id: mandir_mode_sv }
+- assertVisible: "अभी कोई मंदिर सहेजा नहीं।.*"
+- tapOn: { id: mandir_mode_near }
+- tapOn: { id: mandir_search }
+- inputText: "kashi"
+- assertVisible: "काशी विश्वनाथ"
+- takeScreenshot: mandir_dir_4
+- tapOn: "काशी विश्वनाथ"
+- assertVisible: "मंदिर विवरण"
+- back
+- tapOn: "लाइव दर्शन"
+- tapOn: { id: mandir_live_0 }
+- assertVisible: "लाइव दर्शन"
+- back
+- tapOn: "वर्चुअल मंदिर"
+- tapOn: { id: mandir_open_vd }
+- assertVisible: "श्री गणेश"
+- takeScreenshot: mandir_dir_5

@@ -1,0 +1,27 @@
+appId: com.devmandir.app
+name: आगामी पर्व - tabs, vrat chips, month head, event sheet
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: festivals }
+- assertVisible: "आगामी पर्व"
+- assertVisible: "हिंदू कैलेंडर"
+- takeScreenshot: panchang_festivals_0
+- tapOn: { id: fest_tab_1 }
+- takeScreenshot: panchang_festivals_1
+- tapOn: { id: fest_tab_2 }
+- assertVisible: "सभी व्रत"
+- tapOn: { id: fest_vk_2 }
+- tapOn: { id: fest_vk_0 }
+- takeScreenshot: panchang_festivals_2
+- tapOn: { id: fest_tab_0 }
+- tapOn: { id: fest_mnext }
+- tapOn: { id: fest_mprev }
+- tapOn: { id: fest_month }
+- assertVisible: "तारीख़ चुनें"
+- back
+- takeScreenshot: panchang_festivals_3
+- tapOn: { id: fest_ev_0 }
+- assertVisible: "कैलेंडर में जोड़ें"
+- takeScreenshot: panchang_festivals_4
+- back

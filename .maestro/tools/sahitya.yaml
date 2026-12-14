@@ -1,0 +1,42 @@
+appId: com.devmandir.app
+name: Tools / sahitya (साहित्य)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: sahitya }
+- assertVisible: "साहित्य"
+- assertVisible: "देवता के अनुसार"
+- assertVisible: "गणेश आरती"
+- takeScreenshot: tools_sahitya_0
+# deity tile filters, tap again clears
+- tapOn: { id: sahitya_dev_0 }
+- assertVisible: "हनुमान आरती"
+- assertNotVisible: "गणेश आरती"
+- takeScreenshot: tools_sahitya_1
+- tapOn: { id: sahitya_dev_0 }
+- assertVisible: "गणेश आरती"
+# filter pills
+- tapOn: { id: sahitya_f_3 }
+- assertVisible: "श्री राम भजन"
+- takeScreenshot: tools_sahitya_2
+- tapOn: { id: sahitya_item_9 }
+- assertVisible: "पाठ"
+- assertVisible: "श्री राम भजन"
+- takeScreenshot: tools_sahitya_3
+- back
+- assertVisible: "श्री राम भजन"
+- tapOn: { id: sahitya_f_2 }
+- assertVisible: "हनुमान चालीसा"
+- tapOn: { id: sahitya_item_6 }
+- assertVisible: "0 / 10 पद पढ़े"
+- takeScreenshot: tools_sahitya_4
+- back
+- tapOn: { id: sahitya_f_0 }
+# search
+- tapOn: { id: sahitya_search }
+- inputText: "xyz"
+- assertVisible: "कुछ नहीं मिला"
+- takeScreenshot: tools_sahitya_5
+- tapOn: { id: sahitya_search_clear }
+- assertVisible: "देवता के अनुसार"
+- takeScreenshot: tools_sahitya_6

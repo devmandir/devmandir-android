@@ -1,0 +1,46 @@
+appId: com.devmandir.app
+name: Tools / ringtone (भक्ति रिंगटोन)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: ringtone }
+- assertVisible: "भक्ति रिंगटोन"
+- assertVisible: "गणपति अथर्वशीर्ष"
+- takeScreenshot: tools_ringtone_0
+# preview play / pause
+- tapOn: { id: rt_play_0 }
+- takeScreenshot: tools_ringtone_1
+- tapOn: { id: rt_play_0 }
+# set as call ringtone, then remove
+- tapOn: { id: rt_set_0 }
+- assertVisible: { id: rt_opt_0 }
+- assertVisible: "कॉल रिंगटोन"
+- takeScreenshot: tools_ringtone_2
+- tapOn: { id: rt_opt_0 }
+- assertVisible: { id: toast }
+- assertVisible: "सेट ✓ · बदलें"
+- takeScreenshot: tools_ringtone_3
+- tapOn: { id: rt_set_0 }
+- assertVisible: { id: rt_remove }
+- tapOn: { id: rt_remove }
+- assertVisible: { id: toast }
+- assertNotVisible: "सेट ✓ · बदलें"
+- tapOn: { id: rt_set_1 }
+- tapOn: { id: rt_cancel }
+- assertNotVisible: { id: rt_opt_0 }
+# category pills
+- tapOn: { id: rt_cat_2 }
+- assertVisible: "हनुमान चालीसा"
+- assertNotVisible: "गणपति अथर्वशीर्ष"
+- takeScreenshot: tools_ringtone_4
+- tapOn: { id: rt_cat_0 }
+# search, empty result, request
+- tapOn: { id: rt_search }
+- inputText: "xyz"
+- assertVisible: { id: rt_request }
+- takeScreenshot: tools_ringtone_5
+- tapOn: { id: rt_request }
+- assertVisible: "आपका अनुरोध दर्ज हुआ .नमूना."
+- tapOn: { id: rt_search_clear }
+- assertVisible: "गणपति अथर्वशीर्ष"
+- takeScreenshot: tools_ringtone_6

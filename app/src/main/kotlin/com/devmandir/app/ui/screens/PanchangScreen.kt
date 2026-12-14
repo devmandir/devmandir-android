@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,64 +21,86 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.devmandir.app.panchang.CalendarEvent
 import com.devmandir.app.panchang.DayPanchang
-import com.devmandir.app.panchang.EventKind
 import com.devmandir.app.panchang.NakshatraPada
 import com.devmandir.app.panchang.NamedSpan
 import com.devmandir.app.panchang.Span
+import com.devmandir.app.panchang.dayRows
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.PTab
 import com.devmandir.app.ui.S
+import com.devmandir.app.ui.area.panchang.AskTab
+import com.devmandir.app.ui.area.panchang.BhadraTab
+import com.devmandir.app.ui.area.panchang.DoghatiBody
+import com.devmandir.app.ui.area.panchang.FootBox
+import com.devmandir.app.ui.area.panchang.GocharTab
+import com.devmandir.app.ui.area.panchang.H2c
+import com.devmandir.app.ui.area.panchang.LgIcon
+import com.devmandir.app.ui.area.panchang.Medium
+import com.devmandir.app.ui.area.panchang.MuhuratTab
+import com.devmandir.app.ui.area.panchang.NowCard
+import com.devmandir.app.ui.area.panchang.Occ
+import com.devmandir.app.ui.area.panchang.P
+import com.devmandir.app.ui.area.panchang.P2
+import com.devmandir.app.ui.area.panchang.PDateNav
+import com.devmandir.app.ui.area.panchang.PGI
+import com.devmandir.app.ui.area.panchang.PTabs
+import com.devmandir.app.ui.area.panchang.PanchakTab
+import com.devmandir.app.ui.area.panchang.SlotRow
+import com.devmandir.app.ui.area.panchang.StChip
+import com.devmandir.app.ui.area.panchang.openDatePicker
+import com.devmandir.app.ui.area.panchang.openInfoSheet
+import com.devmandir.app.ui.area.panchang.shortDate
+import com.devmandir.app.ui.area.panchang.sun0
+import com.devmandir.app.ui.area.panchang.tag
 import com.devmandir.app.ui.components.CardTitle
-import com.devmandir.app.ui.components.DateNav
 import com.devmandir.app.ui.components.DmCard
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.ErrorCard
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.KvRow
 import com.devmandir.app.ui.components.KvValue
-import com.devmandir.app.ui.components.MonthHead
 import com.devmandir.app.ui.components.MoonPhase
 import com.devmandir.app.ui.components.Note
 import com.devmandir.app.ui.components.SwipeBox
-import com.devmandir.app.ui.components.TabStrip
 import com.devmandir.app.ui.components.Tag
 import com.devmandir.app.ui.components.Tx
-import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.components.zebra
 import com.devmandir.app.ui.theme.Dm
-import java.time.LocalDate
 
-/** पंचांग tab: the prototype's 12 top tabs; swipe sideways to move between them. */
+/** पंचांग tab: the prototype's 12 top tabs; swipe sideways to move between them. Tags: ptab_<i>. */
 @Composable
 fun PanchangScreen(app: AppState) {
     Column(Modifier.fillMaxSize()) {
-        TabStrip(S.panchangTabs, app.panchangTab, { app.panchangTab = it })
+        PTabs(S.panchangTabs, app.panchangTab, { app.panchangTab = it }, "ptab")
         SwipeBox(app.panchangTab, S.panchangTabs.size, { app.panchangTab = it }, Modifier.weight(1f).fillMaxWidth()) {
             when (app.panchangTab) {
                 PTab.MONTH -> MonthTab(app)
                 PTab.DAILY -> DayPage(app) { d, now -> DailyBody(app, d, now) }
-                PTab.HORA -> DayPage(app) { d, now -> SlotCards(S.hora, d.horaDay, d.horaNight, now, quality = false) }
-                PTab.CHOGHADIYA -> DayPage(app) { d, now -> SlotCards(S.choghadiya, d.choghadiyaDay, d.choghadiyaNight, now, quality = true) }
+                PTab.HORA -> DayPage(app) { d, now -> SlotCards(S.hora, d.horaDay, d.horaNight, now, quality = false, p = "hora") }
+                PTab.CHOGHADIYA -> DayPage(app) { d, now -> SlotCards(S.choghadiya, d.choghadiyaDay, d.choghadiyaNight, now, quality = true, p = "cho") }
+                PTab.DOGHATI -> DayPage(app) { d, now -> DoghatiBody(d, now) }
                 PTab.RAHU -> DayPage(app) { d, _ -> RahuBody(app, d) }
                 PTab.PANCHAK -> PanchakTab(app)
                 PTab.BHADRA -> BhadraTab(app)
+                PTab.MUHURAT -> MuhuratTab(app)
                 PTab.LAGNA -> DayPage(app) { d, now -> LagnaBody(d, now) }
-                PTab.DOGHATI -> SoonPane(S.panchangTabs[PTab.DOGHATI], S.doghatiSoon)
-                PTab.MUHURAT -> SoonPane(S.panchangTabs[PTab.MUHURAT], S.muhuratSoon)
-                PTab.GOCHAR -> SoonPane(S.panchangTabs[PTab.GOCHAR], S.gocharSoon)
-                else -> SoonPane(S.panchangTabs[PTab.ASK], S.askSoon)
+                PTab.GOCHAR -> DayPage(app) { d, _ -> GocharTab(app, d) }
+                else -> DayPage(app) { _, _ -> AskTab(app) }
             }
         }
     }
+}
+
+/** Opens the "तारीख़ चुनें" sheet for the day tabs. */
+fun pickPanchangDate(app: AppState) {
+    openDatePicker(app, app.panchangDate, app.panchangDate) { app.panchangDate = it }
 }
 
 /** A tab that works on one date: the date pill on top, then [body] with the day's record and "now". */
@@ -89,13 +112,14 @@ private fun DayPage(app: AppState, body: @Composable ColumnScope.(DayPanchang, I
     val load = rememberLoad(app, cityId, date, state) { app.repo.day(cityId, date, state) }
     val range = rememberLoad(app, cityId, "range") { app.repo.range(cityId) }.get()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        DateNav(
+        PDateNav(
             text = "${S.dateLong(date)},\n${S.weekday(date)}",
             onPrev = if (range == null || date > range.start) ({ app.panchangDate = date.minusDays(1) }) else null,
             onNext = if (range == null || date < range.endInclusive) ({ app.panchangDate = date.plusDays(1) }) else null,
-            onPick = { app.openMonth(date) },
+            onPick = { pickPanchangDate(app) },
             onToday = { app.panchangDate = app.today() },
             isToday = date == app.today(),
+            p = "pan",
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, bottom = 24.dp)) {
             val d = load.get()
@@ -108,16 +132,48 @@ private fun DayPage(app: AppState, body: @Composable ColumnScope.(DayPanchang, I
 }
 
 /** Spans that begin before midnight of the date (as the prototype lists them; each row shows its end). */
-@Suppress("UNUSED_PARAMETER")
-private fun List<NamedSpan>.inDay(d: DayPanchang) = filter { it.start == null || it.start!! < 1440 }
+// Rows per limb: DayPanchang.dayRows (panchang-data), the prototype rule; no limb shows on two days.
+
+/** The prototype's PGI sheet for one panchang row (label, value, end time). */
+fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: String = "", occ: List<Occ> = emptyList()) {
+    val info = PGI[label]
+    val icon = when (label) {
+        S.nakshatra, P2.sunNak, P2.moonNak -> Ic.Star
+        S.yoga, S.moonSign, S.lagna -> Ic.Wheel
+        S.karana, P.dayLen -> Ic.Time
+        S.paksha, P.nightLen, S.moonrise, S.moonset -> Ic.Moon
+        S.vara, S.sunSign, S.ritu, S.ayana, P.sauraPravishte, S.sunrise, S.sunset -> Ic.Sun
+        else -> Ic.Cal
+    }
+    openInfoSheet(
+        app, "pg", icon, title = value.ifEmpty { label }, badge = info?.first ?: label, bad = false,
+        weekday = S.weekday(d.date), date = S.dateLong(d.date), time = if (time.isNotEmpty()) "${P.ends}: $time" else "",
+        desc = info?.second ?: P.genericInfo, occ = occ, calDate = d.date,
+    )
+}
+
+/** Next three dates with the same tithi (from the data), for the तिथि sheet. */
+private fun tithiOcc(app: AppState, d: DayPanchang): List<Occ> {
+    val ti = d.tithis.first().index ?: return emptyList()
+    val out = mutableListOf<Occ>()
+    var k = 20L
+    while (out.size < 3 && k < 120) {
+        val x = try { app.repo.day(app.cityId, d.date.plusDays(k), null) } catch (e: Exception) { null } ?: break
+        if (x.tithis.first().index == ti) {
+            out += Occ("", shortDate(x.date), x.pakshaHi, S.wdShort(x.date))
+            k += 25
+        } else k++
+    }
+    return out
+}
 
 @Composable
 private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     val c = Dm.c
-    // City card
+    // City card: moon, city, "tithi, paksha पक्ष, masa", square button -> मेरी तिथि
     Spacer(Modifier.height(10.dp))
     val t0 = d.tithis.first()
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+    DmCard(Modifier.fillMaxWidth().tag("pan_city"), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         onClick = { app.push(com.devmandir.app.ui.Route.CityPicker) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MoonPhase(t0.index ?: 15, 56.dp)
@@ -128,110 +184,184 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
             }
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(c.peach).clickable { app.soon(S.dMytithi) },
+                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(c.peach).tag("pan_mytithi").clickable { app.open("mytithi") },
                 contentAlignment = Alignment.Center,
             ) { DmIcon(Ic.Mytithi, tint = if (c.dark) c.hl else Color(0xFF1F4A3A), size = 26.dp) }
         }
     }
 
-    // Five limbs
+    // Five limbs: every row opens its explanation sheet
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
         var i = 0
-        for (t in d.tithis.inDay(d)) KvRow(S.tithi, zebra(i++), time = F.end(t)) { KvValue(F.tithiPlain(t.name)) }
-        KvRow(S.paksha, zebra(i++)) { KvValue(F.pakshaPlain(d.pakshaHi)) }
-        for (n in d.nakshatras.inDay(d)) KvRow(S.nakshatra, zebra(i++), time = F.end(n)) { Tag(n.name, Ic.Star) }
-        for (y in d.yogas.inDay(d)) KvRow(S.yoga, zebra(i++), time = F.end(y)) { KvValue(y.name) }
-        for (k in d.karanas.inDay(d)) KvRow(S.karana, zebra(i++), time = F.end(k)) { KvValue(k.name) }
-        KvRow(S.vara, zebra(i++)) { KvValue(d.varaHi) }
+        @Composable fun row(label: String, value: String, time: String, occ: Boolean = false, content: @Composable RowScope.() -> Unit) {
+            val k = i++
+            Box(Modifier.fillMaxWidth().tag("pan_limb_$k").clickable { openPg(app, d, label, value, time, if (occ) tithiOcc(app, d) else emptyList()) }) {
+                KvRow(label, zebra(k), time = time, value = content)
+            }
+        }
+        for (t in d.dayRows(d.tithis)) row(S.tithi, F.tithiPlain(t.name), F.end(t), occ = true) { KvValue(F.tithiPlain(t.name)) }
+        row(S.paksha, F.pakshaPlain(d.pakshaHi), "") { KvValue(F.pakshaPlain(d.pakshaHi)) }
+        for (n in d.dayRows(d.nakshatras)) row(S.nakshatra, n.name, F.end(n)) { Tag(n.name, Ic.Star) }
+        for (y in d.dayRows(d.yogas)) row(S.yoga, y.name, F.end(y)) { KvValue(y.name) }
+        for (k in d.dayRows(d.karanas)) row(S.karana, k.name, F.end(k)) { KvValue(k.name) }
+        row(S.vara, d.varaHi, "") { KvValue(d.varaHi) }
     }
 
-    // Month, signs, season, samvat
+    // Month, signs, season, samvat (selected: the chosen masa system and विक्रम संवत)
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
         var i = 0
         val adh = if (d.adhika) "${S.adhik} " else ""
-        KvRow(S.masaAmanta, zebra(i++, app.amanta), labelBold = app.amanta) { KvValue(adh + d.masaAmantaHi) }
-        KvRow(S.masaPurnimanta, zebra(i++, !app.amanta), labelBold = !app.amanta) { KvValue(adh + d.masaPurnimantaHi) }
-        for (m in d.moonSigns.inDay(d)) KvRow(S.moonSign, zebra(i++), time = F.end(m)) { Tag(m.name, Ic.Wheel) }
-        KvRow(S.sunSign, zebra(i++)) { Tag(d.sunSignHi, Ic.Wheel) }
-        KvRow(S.ritu, zebra(i++)) { KvValue(d.rituHi) }
-        KvRow(S.ayana, zebra(i++)) { KvValue(d.ayanaHi) }
-        KvRow(S.samvatsara, zebra(i++)) { KvValue(d.vikramSamvat.nameHi) }
-        KvRow(S.vikramSamvat, zebra(i++, true), labelBold = true) { KvValue(S.samvat(d.vikramSamvat.year, d.vikramSamvat.nameHi)) }
-        KvRow(S.gujaratiSamvat, zebra(i++)) { KvValue(S.samvat(d.gujaratiSamvat.year, d.gujaratiSamvat.nameHi)) }
-        KvRow(S.shakaSamvat, zebra(i++)) { KvValue(S.samvat(d.shakaSamvat.year, d.shakaSamvat.nameHi)) }
-        KvRow(S.dishaShool, zebra(i++)) { KvValue(d.dishaShoolHi) }
+        @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null) {
+            val k = i++
+            Box(Modifier.fillMaxWidth().tag("pan_month_$k").clickable { openPg(app, d, label, value, time) }) {
+                KvRow(label, zebra(k, sel), labelBold = sel, time = time) {
+                    if (tagIcon != null) Tag(value, tagIcon) else KvValue(value)
+                }
+            }
+        }
+        row(S.masaAmanta, adh + d.masaAmantaHi, sel = app.amanta)
+        row(S.masaPurnimanta, adh + d.masaPurnimantaHi, sel = !app.amanta)
+        val ms = d.dayRows(d.moonSigns)
+        for (m in ms) row(S.moonSign, m.name, time = if (ms.size > 1) F.end(m) else "", tagIcon = Ic.Wheel)
+        row(S.sunSign, d.sunSignHi, tagIcon = Ic.Wheel)
+        row(S.ritu, d.rituHi)
+        row(S.ayana, d.ayanaHi)
+        row(S.samvatsara, d.vikramSamvat.nameHi)
+        row(P.samvatSouth, d.shakaSamvat.nameHi)
+        row(S.vikramSamvat, P.vikramVal(d.vikramSamvat.year), sel = true)
+        row(S.gujaratiSamvat, P.vikramVal(d.gujaratiSamvat.year))
+        row(S.shakaSamvat, P.shakaVal(d.shakaSamvat.year))
+        // Kali year = Vikram year + 3044 (fixed epoch difference).
+        row(P.kaliSamvat, P.kaliVal(d.vikramSamvat.year + 3044))
     }
 
-    // Muhurats
+    // सौर प्रविष्टे: day count of the sun in its sign (from the data's daily sun sign) and the solar month
+    val saura = rememberLoad(app, app.cityId, d.date, "saura") {
+        var k = 1
+        while (k < 33) {
+            val prev = try { app.repo.day(app.cityId, d.date.minusDays(k.toLong()), null) } catch (e: Exception) { null } ?: break
+            if (prev.sunSignHi != d.sunSignHi) break
+            k++
+        }
+        k
+    }.get()
+    val signIdx = P.rashis.indexOf(d.sunSignHi)
+    if (saura != null && saura < 33 && signIdx >= 0) {
+        Spacer(Modifier.height(14.dp))
+        DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
+            val v = "$saura, ${P.solarMonthOfSign[signIdx]}"
+            Box(Modifier.fillMaxWidth().tag("pan_saura").clickable { openPg(app, d, P.sauraPravishte, v) }) {
+                KvRow(P.sauraPravishte, Color.Transparent, time = "#") { KvValue(v) }
+            }
+        }
+    }
+
+    // आज के मुहूर्त
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(if (d.date == app.today()) S.todayMuhurat else S.muhurat)
         var i = 0
-        @Composable fun mrow(label: String, spans: List<Span>, good: Boolean) {
-            val isNow = now != null && spans.any { now >= it.start && now < it.end }
+        @Composable fun mrow(label: String, value: String, good: Boolean, isNow: Boolean = false) {
             KvRow(label, if (isNow) c.pill else zebra(i++), time = if (good) S.good else S.bad,
                 timeColor = if (good) c.good else c.bad, timeBold = good) {
-                KvValue(F.spans(spans), style = Dm.t.s16, maxLines = 3)
+                KvValue(value, color = if (good) c.good else c.bad, style = Dm.t.s16, maxLines = 3)
             }
         }
-        mrow(S.brahma, listOf(d.brahmaMuhurta), true)
-        mrow(S.pratahSandhya, listOf(d.pratahSandhya), true)
-        mrow(S.abhijit, listOfNotNull(d.abhijit), true)
-        mrow(S.vijaya, listOf(d.vijaya), true)
-        mrow(S.godhuli, listOf(d.godhuli), true)
-        mrow(S.sayahnaSandhya, listOf(d.sayahnaSandhya), true)
-        mrow(S.nishita, listOf(d.nishita), true)
-        if (d.amritKalam.isNotEmpty()) mrow(S.amritKalam, d.amritKalam, true)
+        @Composable fun srow(label: String, spans: List<Span>, good: Boolean) =
+            mrow(label, F.spans(spans), good, now != null && spans.any { now >= it.start && now < it.end })
+        srow(S.brahma, listOf(d.brahmaMuhurta), true)
+        srow(S.pratahSandhya, listOf(d.pratahSandhya), true)
+        srow(S.abhijit, listOfNotNull(d.abhijit), true)
+        srow(S.vijaya, listOf(d.vijaya), true)
+        srow(S.godhuli, listOf(d.godhuli), true)
+        srow(S.sayahnaSandhya, listOf(d.sayahnaSandhya), true)
+        srow(S.nishita, listOf(d.nishita), true)
+        if (d.amritKalam.isNotEmpty()) srow(S.amritKalam, d.amritKalam, true)
         for (y in d.specialYogas) {
             val s = if (y.start != null && y.end != null) listOf(Span(y.start!!, y.end!!)) else emptyList()
-            KvRow(y.name, zebra(i++), time = S.good, timeColor = c.good, timeBold = true) {
-                KvValue(if (s.isEmpty()) F.nspan(y).ifEmpty { S.dash } else F.spans(s), style = Dm.t.s16, maxLines = 2)
-            }
+            mrow(y.name, if (s.isEmpty()) F.nspan(y).ifEmpty { P.fullDay } else F.spans(s), true)
         }
-        mrow(S.rahuKaal, listOf(d.rahuKaal), false)
-        mrow(S.yamaganda, listOf(d.yamaganda), false)
-        mrow(S.gulika, listOf(d.gulika), false)
-        if (d.durMuhurtam.isNotEmpty()) mrow(S.durMuhurtam, d.durMuhurtam, false)
-        if (d.varjyam.isNotEmpty()) mrow(S.varjyam, d.varjyam, false)
-        if (d.bhadra.isNotEmpty()) mrow(S.bhadra, d.bhadra, false)
+        srow(S.rahuKaal, listOf(d.rahuKaal), false)
+        srow(S.yamaganda, listOf(d.yamaganda), false)
+        srow(S.gulika, listOf(d.gulika), false)
+        if (d.durMuhurtam.isNotEmpty()) srow(S.durMuhurtam, d.durMuhurtam, false)
+        if (d.varjyam.isNotEmpty()) srow(S.varjyam, d.varjyam, false)
+        if (d.bhadra.isNotEmpty()) srow(S.bhadra, d.bhadra, false)
         for (p in d.periods) {
             val sp = p.period ?: continue
-            KvRow(F.kind(p.kind), zebra(i++), time = S.bad, timeColor = c.bad) {
-                KvValue("${F.at(p.date, sp.start)} – ${F.at(p.date, sp.end)}", color = c.tx, style = Dm.t.s14, maxLines = 2)
+            mrow(F.kind(p.kind), "${F.at(p.date, sp.start)} – ${F.at(p.date, sp.end)}", false)
+        }
+    }
+
+    // Sun and moon of the city: two columns, every cell opens its sheet
+    Spacer(Modifier.height(14.dp))
+    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 8.dp)) {
+        CardTitle("${d.city.nameHi}, ${S.india}")
+        val cells = listOf(
+            S.sunrise to F.t(d.sunrise), S.sunset to F.t(d.sunset),
+            // दिन / रात की अवधि: the difference of the two data times (plain subtraction).
+            P.dayLen to hm(d.sunset - d.sunrise), P.nightLen to hm(d.nextSunrise - d.sunset),
+            S.moonrise to F.t(d.moonrise), S.moonset to F.t(d.moonset),
+        )
+        for (r in 0 until 3) {
+            Row(Modifier.fillMaxWidth().background(if (r == 1) c.soft else Color.Transparent)) {
+                for (k in 0..1) {
+                    val (l, v) = cells[r * 2 + k]
+                    Row(
+                        Modifier.weight(1f).tag("pan_sun_${r * 2 + k}").clickable { openPg(app, d, l, v) }.padding(horizontal = 6.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Tx(l, Dm.t.s16, color = c.hl, maxLines = 1)
+                        Spacer(Modifier.width(8.dp))
+                        Tx(v, Dm.t.s18, color = c.good, maxLines = 1)
+                    }
+                }
             }
         }
     }
 
-    // Sun and moon
+    // सूर्योदय: lagna with its degree, then sun and moon nakshatra
     Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 8.dp)) {
-        CardTitle(S.sunMoon)
-        PairRow(0, S.sunrise, F.t(d.sunrise), S.sunset, F.t(d.sunset))
-        // दिनमान / रात्रिमान: the difference of the two data times above (plain subtraction).
-        PairRow(1, S.dayLength, S.lengthHm(d.sunset - d.sunrise), S.nightLength, S.lengthHm(d.nextSunrise - d.sunset))
-        PairRow(2, S.moonrise, F.t(d.moonrise), S.moonset, F.t(d.moonset))
-    }
-
-    // Lagna and nakshatras at sunrise
-    Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
+    DmCard(Modifier.fillMaxWidth()) {
         CardTitle(S.sunrise)
         val lg = d.lagnas.firstOrNull()
-        if (lg != null) KvRow(S.lagnaAtSunrise, zebra(0), time = "%.2f°".format(d.lagnaAtSunriseDeg100 / 100.0)) { Tag(lg.name, Ic.Wheel) }
-        val sunSyl = NakshatraPada.syllable(d.sunNakshatraIndex, d.sunNakshatraPada)
-        KvRow(S.sunNakshatra, zebra(1), time = "${d.sunNakshatraPada}${sunSyl?.let { " $it" } ?: ""}") {
-            Tag(d.sunNakshatraHi.substringBefore(" ("), Ic.Sun)
+        if (lg != null) {
+            val deg = d.lagnaAtSunriseDeg100 / 100.0
+            val abs = (lg.index ?: 0) * 30 + deg
+            val degTxt = "${dm(deg)} , ${dm(abs)}"
+            Row(
+                Modifier.fillMaxWidth().tag("pan_lagna").clickable { openPg(app, d, S.lagna, lg.name, degTxt) }
+                    .heightIn(min = Dm.s.rowMin).padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Tx(S.lagna, Dm.t.s16, color = c.hl, align = TextAlign.End, modifier = Modifier.width(Dm.s.kvLabel))
+                Spacer(Modifier.width(8.dp))
+                com.devmandir.app.ui.area.panchang.Flow(Modifier.weight(1f), gap = 6.dp) {
+                    Tag(lg.name, Ic.Wheel)
+                    Tx(degTxt, Dm.t.s18, color = c.good, maxLines = 1)
+                }
+            }
         }
-        val mn = d.nakshatras.first()
-        val mp = d.nakshatraPadas.firstOrNull()
-        val mSyl = mp?.index?.let { p -> mn.index?.let { NakshatraPada.syllable(it, p) }?.let { "$p $it" } } ?: ""
-        KvRow(S.moonNakshatra, zebra(2), time = mSyl) { Tag(mn.name, Ic.Moon) }
+        Row(Modifier.fillMaxWidth().background(c.soft)) {
+            val sunNak = d.sunNakshatraHi.substringBefore(" (")
+            val moonNak = d.nakshatras.first().name
+            for ((l, v) in listOf(P2.sunNak to sunNak, P2.moonNak to moonNak)) {
+                Row(
+                    Modifier.weight(1f).tag(if (l == P2.sunNak) "pan_sunnak" else "pan_moonnak").clickable { openPg(app, d, l, v) }.padding(horizontal = 4.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Tx(l, Dm.t.s16, color = c.hl, weight = Medium, maxLines = 1)
+                    Spacer(Modifier.width(6.dp))
+                    Tag(v, Ic.Star, style = Dm.t.s14, iconSize = 14.dp)
+                }
+            }
+        }
     }
 
-    // Padas
-    val padas = d.nakshatraPadas.inDay(d)
+    // पद, चरण
+    val padas = d.dayRows(d.nakshatraPadas)
     if (padas.isNotEmpty()) {
         Spacer(Modifier.height(14.dp))
         DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
@@ -239,11 +369,39 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
             padas.forEachIndexed { i, p ->
                 val nak = d.nakshatras.firstOrNull { it.name == p.name }
                 val syl = p.index?.let { pi -> nak?.index?.let { NakshatraPada.syllable(it, pi) } }
-                val isNow = now != null && (p.start ?: Int.MIN_VALUE) <= now && now < (p.end ?: Int.MAX_VALUE)
-                KvRow("${p.index ?: ""} ${syl ?: ""}".trim(), if (isNow) c.pill else zebra(i), time = F.end(p), labelBold = isNow) {
-                    Tag(p.name, Ic.Star)
+                KvRow("${p.index ?: ""} ${syl ?: ""}".trim(), zebra(i), time = F.end(p)) { Tag(p.name, Ic.Star) }
+            }
+        }
+    }
+
+    // आज का चंद्रबल: signs counted from each birth sign to the moon's sign; 1,3,6,7,10,11 are good.
+    val moonR = d.moonSigns.first().index
+    val nakI = d.nakshatras.first().index
+    if (moonR != null && nakI != null) {
+        Spacer(Modifier.height(14.dp))
+        DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
+            CardTitle(P.chandrabal)
+            val good = setOf(1, 3, 6, 7, 10, 11)
+            val (gd, bd) = P.rashis.indices.partition { i -> ((moonR - i + 12) % 12 + 1) in good }
+            WrapRow(0, P.chandrama, "${P.rashis[moonR]} ${P.rashiWord}, ${P.nakshatras[nakI]}", false)
+            WrapRow(1, S.good, gd.joinToString(", ") { P.rashis[it] }, false)
+            WrapRow(2, S.bad, bd.joinToString(", ") { P.rashis[it] }, true)
+        }
+        // आज का ताराबल: the tara of each birth nakshatra counted to today's nakshatra.
+        Spacer(Modifier.height(14.dp))
+        DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
+            CardTitle(P.tarabal)
+            val g = mutableListOf<String>(); val m = mutableListOf<String>(); val b = mutableListOf<String>()
+            TARA.forEachIndexed { i, q ->
+                for (k in listOf(0, 9, 18)) {
+                    val nk = P.nakshatras[((nakI - i - k) % 27 + 27) % 27]
+                    when (q) { 'g' -> g += nk; 'm' -> m += nk; else -> b += nk }
                 }
             }
+            WrapRow(0, S.good, g.joinToString(", "), false)
+            WrapRow(1, P.madhyam, m.joinToString(", "), false)
+            WrapRow(2, S.bad, b.joinToString(", "), true)
+            Tx(P.tarabalHint, Dm.t.s14, color = c.mut, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     }
 
@@ -255,216 +413,115 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         }
     }
 
-    Note(S.starNote)
-    Note(S.padaNote, Modifier.padding(top = 0.dp))
-    Note(S.dataNote, Modifier.padding(top = 0.dp))
+    FootBox(P.foot)
 }
 
+/** Tara of positions 1..9: जन्म (m), संपत, विपत, क्षेम, प्रत्यरि, साधक, वध, मैत्र, अति मैत्र (prototype TARA). */
+private val TARA = listOf('m', 'g', 'b', 'g', 'b', 'g', 'b', 'g', 'g')
+
+/** "10:16" style length from minutes. */
+private fun hm(m: Int) = "%02d:%02d".format(m / 60, m % 60)
+
+/** Degrees as d°mm′. */
+private fun dm(x: Double): String {
+    val d = x.toInt()
+    val m = ((x - d) * 60).toInt()
+    return "$d°%02d′".format(m)
+}
+
+/** kv row whose value wraps (prototype .v.wrap): label | long value (16), red when [bad]. */
 @Composable
-private fun PairRow(i: Int, l1: String, v1: String, l2: String, v2: String) {
-    val c = Dm.c
-    Row(Modifier.fillMaxWidth().background(zebra(i)).padding(vertical = 6.dp)) {
-        for ((l, v) in listOf(l1 to v1, l2 to v2)) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Tx(l, Dm.t.s14, color = c.mut, maxLines = 1)
-                Tx(v, Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
-            }
-        }
+private fun WrapRow(i: Int, label: String, value: String, bad: Boolean) {
+    KvRow(label, zebra(i)) {
+        Tx(value, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.5f), color = if (bad) Dm.c.bad else Dm.c.good, modifier = Modifier.weight(1f))
     }
 }
 
 /** Choghadiya / hora: day and night cards; the running slot is marked when the date is today. */
 @Composable
-private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, nightList: List<NamedSpan>, now: Int?, quality: Boolean) {
-    val c = Dm.c
-    for ((part, list) in listOf(S.day to dayList, S.night to nightList)) {
+private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, nightList: List<NamedSpan>, now: Int?, quality: Boolean, p: String) {
+    for ((pi, pair) in listOf(S.day to dayList, S.night to nightList).withIndex()) {
+        val (part, list) = pair
         Spacer(Modifier.height(14.dp))
         DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
             CardTitle("$title, $part")
             val cur = list.slotAt(now, { it.start }, { it.end })
             list.forEachIndexed { i, s ->
-                val isNow = i == cur
-                val good = s.good
-                val nameColor = if (!quality) c.hl else if (good == false) c.bad else c.good
-                KvRow(
-                    s.name, if (isNow) c.pill else zebra(i), labelColor = nameColor, labelBold = true, labelWidth = 104.dp,
-                    time = if (quality) s.detail else null,
-                    timeColor = if (good == false) c.bad else c.good, timeBold = good == true, now = isNow,
-                ) { KvValue(F.nspan(s), color = c.tx, style = Dm.t.s18) }
+                val bad = quality && s.good == false
+                val tg = if (!quality) null else when (s.good) { true -> S.good; false -> S.bad; else -> null }
+                SlotRow(s.name, F.nspan(s), zebra(i), now = i == cur, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
             }
         }
     }
-    Note(S.starNote)
 }
 
 @Composable
 private fun ColumnScope.LagnaBody(d: DayPanchang, now: Int?) {
-    val c = Dm.c
     val cur = d.lagnas.slotAt(now, { it.start }, { it.end })
-    if (cur >= 0) {
-        val l = d.lagnas[cur]
-        Spacer(Modifier.height(14.dp))
-        DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
-            CardTitle(S.currentLagna)
-            KvRow("${l.name} ${S.lagna}", c.pill, labelBold = true, now = true) { KvValue(F.nspan(l), color = c.tx) }
-            KvRow(S.remaining, zebra(1)) { KvValue(S.minutes((l.end ?: 0) - (now ?: 0)), color = c.tx) }
-        }
+    Spacer(Modifier.height(14.dp))
+    val l = d.lagnas.getOrNull(cur) ?: d.lagnas.firstOrNull()
+    if (l != null) {
+        NowCard(P2.runningNow, "${l.name} ${S.lagna}", F.nspan(l),
+            if (cur >= 0 && now != null && l.end != null) P2.endsIn(l.end!! - now) else null, "lag_now", title = S.currentLagna)
     }
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(S.lagnaTable)
-        d.lagnas.forEachIndexed { i, l ->
-            KvRow(l.name, if (i == cur) c.pill else zebra(i), labelBold = i == cur, now = i == cur, labelWidth = 104.dp) {
-                KvValue(F.nspan(l), color = c.tx)
-            }
+        d.lagnas.forEachIndexed { i, x ->
+            SlotRow(x.name, F.nspan(x), zebra(i), now = i == cur, tag = null, bad = false, labelWidth = 132.dp, testTag = "lag_$i",
+                lead = { LgIcon() })
         }
     }
-    Note(S.lagnaNote)
-    Note(S.starNote, Modifier.padding(top = 0.dp))
+    FootBox(listOf(P.lagnaFoot))
 }
 
 @Composable
 private fun ColumnScope.RahuBody(app: AppState, d: DayPanchang) {
     val c = Dm.c
-    Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
-        CardTitle(if (d.date == app.today()) S.rahuToday else S.rahuKaal)
-        listOf(S.rahuKaal to d.rahuKaal, S.yamaganda to d.yamaganda, S.gulika to d.gulika).forEachIndexed { i, (l, s) ->
-            KvRow(l, zebra(i), time = S.bad, timeColor = c.bad) { KvValue(F.span(s), color = c.tx) }
-        }
-    }
-    val cityId = app.cityId
-    val week = rememberLoad(app, cityId, d.date, "week") {
-        (0L until 7L).mapNotNull { k -> try { app.repo.day(cityId, d.date.plusDays(k), null) } catch (e: Exception) { null } }
-    }.get().orEmpty()
-    Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
-        CardTitle(S.rahuWeek)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-            for (h in listOf(S.dayCol, S.start, S.end)) Tx(h, Dm.t.s14, color = c.mut, bold = true, align = TextAlign.Center, modifier = Modifier.weight(1f))
-        }
-        week.forEachIndexed { i, w ->
+    H2c(if (d.date == app.today()) S.rahuToday else P.rahuKaal, top = 16.dp)
+    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(6.dp)) {
+        listOf(P.rahuKaal to d.rahuKaal, S.yamaganda to d.yamaganda, S.gulika to d.gulika).forEachIndexed { i, (l, s) ->
             Row(
-                Modifier.fillMaxWidth().background(if (i == 0) c.pill else zebra(i + 1)).heightIn(min = Dm.s.rowMin).padding(horizontal = 12.dp, vertical = 3.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(zebra(i)).heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Tx("${S.wdShort(w.date)} ${w.date.dayOfMonth}", Dm.t.s16, color = c.hl, bold = i == 0, align = TextAlign.Center, modifier = Modifier.weight(1f))
-                Tx(F.t(w.rahuKaal.start), Dm.t.s18, color = c.tx, align = TextAlign.Center, modifier = Modifier.weight(1f))
-                Tx(F.t(w.rahuKaal.end), Dm.t.s18, color = c.tx, align = TextAlign.Center, modifier = Modifier.weight(1f))
+                Tx(l, Dm.t.s16, color = c.hl, bold = true, align = TextAlign.End, modifier = Modifier.width(84.dp))
+                Spacer(Modifier.width(8.dp))
+                Tx(F.span(s), Dm.t.s16, color = c.good, maxLines = 1, modifier = Modifier.weight(1f))
+                StChip('b')
             }
         }
     }
-}
-
-/** Month list of pancha (from the data's periods) with today's status. */
-@Composable
-private fun PanchakTab(app: AppState) {
-    val c = Dm.c
-    val month = app.panchangDate.withDayOfMonth(1)
+    // साप्ताहिक: Monday..Sunday of the week holding the date, each from the data.
     val cityId = app.cityId
-    val state = app.stateCode
-    val list = rememberLoad(app, cityId, month, "panchak") {
-        app.repo.events(cityId, month.minusDays(6), month.plusMonths(1).minusDays(1), state, includePeriods = true)
-            .filter { it.kind == EventKind.PANCHAK && it.endDate >= month }
-    }
-    val today = rememberLoad(app, cityId, app.today(), state) { app.repo.day(cityId, app.today(), state) }.get()
-    MonthPage(app, month) {
-        if (today != null) {
-            val p = today.periods.firstOrNull { it.kind == EventKind.PANCHAK }
-            NowCard(S.today, if (p != null) S.panchak else S.panchakNone,
-                p?.period?.let { "${F.at(p.date, it.start)} – ${F.at(p.date, it.end)}" }, bad = p != null)
+    val monday = d.date.minusDays((d.date.dayOfWeek.value - 1).toLong())
+    val week = rememberLoad(app, cityId, monday, "rkweek") {
+        (0L until 7L).map { k -> try { app.repo.day(cityId, monday.plusDays(k), null) } catch (e: Exception) { null } }
+    }.get().orEmpty()
+    H2c(P.rahuWeek)
+    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Tx(P2.daily, Dm.t.s16, color = c.mut, bold = true, align = TextAlign.End, modifier = Modifier.width(92.dp))
+            Spacer(Modifier.width(6.dp))
+            Tx(P2.startT, Dm.t.s16, color = c.mut, bold = true, modifier = Modifier.weight(1f))
+            Tx(P2.endT, Dm.t.s16, color = c.mut, bold = true, modifier = Modifier.weight(1f))
         }
-        Spacer(Modifier.height(14.dp))
-        Tx(S.panchakMonth, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-        val l = list.get()
-        when {
-            l == null -> ErrorCard(onRetry = { app.reload++ })
-            l.isEmpty() -> Tx(S.noPanchakMonth, Dm.t.s16, color = c.mut, modifier = Modifier.padding(4.dp))
-            else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (e in l) PeriodCard(e.nameHi.ifBlank { S.panchak }, "${F.at(e.date, e.period!!.start)} ${S.from}\n${F.at(e.date, e.period!!.end)} ${S.upto}", bad = true)
+        week.forEachIndexed { i, w ->
+            val date = monday.plusDays(i.toLong())
+            val cur = date == d.date
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (cur) c.pill else zebra(i)).tag("rk_week_$i")
+                    .heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Tx(P.weekdaysFull[sun0(date)].removeSuffix("वार"), Dm.t.s18, color = c.hl, bold = true, align = TextAlign.End, modifier = Modifier.width(92.dp))
+                Spacer(Modifier.width(6.dp))
+                Tx(F.t(w?.rahuKaal?.start), Dm.t.s18, color = c.good, modifier = Modifier.weight(1f))
+                Tx(F.t(w?.rahuKaal?.end), Dm.t.s18, color = c.good, modifier = Modifier.weight(1f))
             }
         }
     }
-}
-
-/** Bhadra of the month: the data's bhadra spans of each day, joined where days repeat one. */
-@Composable
-private fun BhadraTab(app: AppState) {
-    val c = Dm.c
-    val month = app.panchangDate.withDayOfMonth(1)
-    val cityId = app.cityId
-    val list = rememberLoad(app, cityId, month, "bhadra") {
-        val seen = HashSet<Long>()
-        val out = mutableListOf<Pair<LocalDate, Span>>()
-        var d = month
-        while (d.month == month.month) {
-            val day = try { app.repo.day(cityId, d, null) } catch (e: Exception) { null }
-            day?.bhadra?.forEach { s -> if (seen.add(d.toEpochDay() * 1440 + s.start)) out += d to s }
-            d = d.plusDays(1)
-        }
-        out
-    }
-    val today = rememberLoad(app, cityId, app.today(), app.stateCode) { app.repo.day(cityId, app.today(), app.stateCode) }.get()
-    MonthPage(app, month) {
-        if (today != null) {
-            NowCard(S.bhadraToday, if (today.bhadra.isEmpty()) S.noBhadra else F.spans(today.bhadra), null, bad = today.bhadra.isNotEmpty())
-        }
-        Spacer(Modifier.height(14.dp))
-        Tx(S.bhadraMonth, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-        val l = list.get()
-        when {
-            l == null -> ErrorCard(onRetry = { app.reload++ })
-            l.isEmpty() -> Tx(S.noBhadraMonth, Dm.t.s16, color = c.mut, modifier = Modifier.padding(4.dp))
-            else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((d, s) in l) PeriodCard(S.bhadra, "${F.at(d, s.start)} – ${F.at(d, s.end)}", bad = true)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MonthPage(app: AppState, month: LocalDate, body: @Composable ColumnScope.() -> Unit) {
-    val range = rememberLoad(app, app.cityId, "range") { app.repo.range(app.cityId) }.get()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Spacer(Modifier.height(12.dp))
-        MonthHead(
-            S.monthYear(month),
-            onPrev = if (range == null || month > range.start) ({ app.panchangDate = month.minusMonths(1) }) else null,
-            onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.panchangDate = month.plusMonths(1) }) else null,
-        )
-        Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 12.dp, bottom = 24.dp), content = body)
-    }
-}
-
-/** Small "आज" card (prototype .nowc). */
-@Composable
-private fun NowCard(small: String, big: String, sub: String?, bad: Boolean) {
-    val c = Dm.c
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Tx(small, Dm.t.s14, color = c.mut, maxLines = 1)
-            Tx(big, Dm.t.s20, color = if (bad) c.hl else c.good, bold = true, align = TextAlign.Center)
-            if (sub != null) Tx(sub, Dm.t.s18, color = c.tx, align = TextAlign.Center)
-        }
-    }
-}
-
-@Composable
-private fun PeriodCard(title: String, time: String, bad: Boolean) {
-    val c = Dm.c
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        Modifier.fillMaxWidth().softShadow(shape, 3.dp).clip(shape).background(c.card)
-            .padding(start = 0.dp).background(c.card),
-    ) {
-        Row(Modifier.fillMaxWidth()) {
-            Box(Modifier.width(5.dp).heightIn(min = 64.dp).background(if (bad) c.bad else c.good))
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Tx(title, Dm.t.s20, color = c.hl, bold = true, maxLines = 1)
-                Tx(time, Dm.t.s18, color = c.tx, bold = true, maxLines = 3)
-            }
-        }
-    }
+    Note(P.rahuNote(F.t(d.sunrise), F.t(d.sunset)))
 }
 
 /** A tab whose content is not built yet. */

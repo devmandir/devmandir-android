@@ -1,0 +1,55 @@
+appId: com.devmandir.app
+name: Jyotish - face reading
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: face }
+- assertVisible: "फ़ेस रीडिंग"
+- assertVisible: "आपका चेहरा, आपके स्वभाव का दर्पण"
+- assertVisible: "रिपोर्ट शुल्क: अभी निःशुल्क (नमूना)"
+- assertVisible: "अपने चेहरे की फ़ोटो जोड़ें"
+- takeScreenshot: jyotish_face_0
+# button is disabled until a photo: tapping it shows nothing
+- scrollUntilVisible: { element: { id: face_go } }
+- tapOn: { id: face_go }
+- assertNotVisible: "आपके चेहरे की बनावट पढ़ी जा रही है…"
+- scrollUntilVisible: { element: { id: face_add }, direction: UP }
+- tapOn: { id: face_add }
+- assertVisible: "चेहरे की फ़ोटो जोड़ें"
+- assertVisible: "सेल्फ़ी लें"
+- assertVisible: "गैलरी से चुनें"
+- takeScreenshot: jyotish_face_1
+- tapOn: { id: photo_cancel }
+- assertNotVisible: "गैलरी से चुनें"
+- tapOn: { id: face_add }
+- tapOn: { id: photo_gal }
+- assertVisible: "फ़ोटो बदलें"
+- takeScreenshot: jyotish_face_2
+- tapOn: { id: face_change }
+- assertVisible: "चेहरे की फ़ोटो जोड़ें"
+- tapOn: { id: photo_cam }
+- assertVisible: "बेहतर पठन के लिए"
+- scrollUntilVisible: { element: { id: face_go } }
+- tapOn: { id: face_go }
+- extendedWaitUntil:
+    visible: "आपके चेहरे का पठन"
+    timeout: 6000
+- assertVisible: "नमूना रिपोर्ट"
+- takeScreenshot: jyotish_face_3
+- scrollUntilVisible: { element: { id: face_share } }
+- assertVisible: "सारांश"
+- takeScreenshot: jyotish_face_4
+- tapOn: { id: face_share }
+- assertVisible: { id: toast }
+- assertVisible: "WhatsApp शेयर: नमूना"
+# language switch re-renders the result
+- scrollUntilVisible: { element: { id: face_lang_en }, direction: UP }
+- tapOn: { id: face_lang_en }
+- assertVisible: "Forehead"
+- takeScreenshot: jyotish_face_5
+- tapOn: { id: face_lang_hi }
+- assertVisible: "माथा"
+- scrollUntilVisible: { element: { id: face_new } }
+- tapOn: { id: face_new }
+- assertVisible: "चेहरे की फ़ोटो जोड़ें"
+- tapOn: { id: photo_cancel }

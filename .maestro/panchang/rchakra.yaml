@@ -1,0 +1,23 @@
+appId: com.devmandir.app
+name: राशि चक्र - wheel, sun / moon card, राशि चुनें grid
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: rchakra }
+- assertVisible: "राशि चक्र"
+- assertVisible: "सूर्य अभी"
+- assertVisible: "अगली संक्रांति"
+- takeScreenshot: panchang_rchakra_0
+- tapOn: { id: rchakra_wheel }
+- takeScreenshot: panchang_rchakra_1
+- scrollUntilVisible:
+    element: { id: rchakra_r_11 }
+    direction: DOWN
+- tapOn: { id: rchakra_r_0 }
+- assertVisible: "मेष राशि · 0° – 30°"
+- tapOn: { id: rchakra_r_4 }
+- assertVisible: "सिंह राशि · 120° – 150°"
+- assertVisible: "राशि स्वामी"
+- tapOn: { id: rchakra_r_11 }
+- assertVisible: "मीन राशि · 330° – 360°"
+- takeScreenshot: panchang_rchakra_2

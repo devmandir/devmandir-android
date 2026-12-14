@@ -1,0 +1,30 @@
+appId: com.devmandir.app
+name: Tools / tools list (टूल्स)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: tools }
+- assertVisible: "टूल्स"
+- takeScreenshot: tools_tools_0
+- tapOn: { id: tools_compass }
+- assertVisible: "दिशा यंत्र चालू करें"
+- takeScreenshot: tools_tools_1
+- back
+- assertVisible: { id: tools_hindutime }
+# the other four open pages of other areas (or the "जल्द आ रहा है" sheet until they exist)
+- tapOn: { id: tools_hindutime }
+- takeScreenshot: tools_tools_2
+- back
+- assertVisible: { id: tools_rchakra }
+- tapOn: { id: tools_rchakra }
+- takeScreenshot: tools_tools_3
+- back
+- assertVisible: { id: tools_pchakra }
+- tapOn: { id: tools_pchakra }
+- takeScreenshot: tools_tools_4
+- back
+- assertVisible: { id: tools_sankalp }
+- tapOn: { id: tools_sankalp }
+- takeScreenshot: tools_tools_5
+- back
+- assertVisible: "टूल्स"

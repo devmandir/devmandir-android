@@ -1,0 +1,11 @@
+appId: com.devmandir.app
+name: Tools / info (जानकारी)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: info }
+- assertVisible: "जानकारी"
+- assertVisible: "देव मंदिर"
+- assertVisible: "संस्करण 2.0 .प्रोटोटाइप."
+- assertVisible: "नमूना डेटा · प्रोटोटाइप"
+- takeScreenshot: tools_info_0

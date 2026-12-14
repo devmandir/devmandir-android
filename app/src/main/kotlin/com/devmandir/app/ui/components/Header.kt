@@ -87,10 +87,12 @@ fun DmHeader(
     Column(Modifier.fillMaxWidth().background(c.headerBg)) {
         Box(Modifier.fillMaxWidth().height(Dm.s.header - 1.dp)) {
             if (!home) {
+                // One line, as the prototype: long titles (e.g. "हनुमान चालीसा") get a smaller size.
+                val size = when { title.length > 16 -> 13.5f; title.length > 10 -> 15f; else -> 17f }
                 Tx(
-                    title, t.px(17f, 1.1f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, maxLines = 2,
+                    title, t.px(size, 1.1f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, maxLines = 1,
                     align = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 128.dp),
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 124.dp),
                 )
             }
             Row(Modifier.fillMaxSize().padding(start = 6.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -105,7 +107,8 @@ fun DmHeader(
                 Spacer(Modifier.width(2.dp))
                 Box {
                     HeaderBtn(Ic.Bell, onBell, "hdr_bell")
-                    Box(
+                    // red dot only on home, as the prototype
+                    if (home) Box(
                         Modifier.align(Alignment.TopEnd).offset(x = (-10).dp, y = 7.dp).size(8.dp).clip(CircleShape)
                             .background(c.headerBg).padding(1.dp).clip(CircleShape).background(Color(0xFFD62F2F))
                     )

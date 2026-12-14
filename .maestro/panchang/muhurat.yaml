@@ -1,0 +1,76 @@
+appId: com.devmandir.app
+name: पंचांग tab - all 12 top tabs, date nav, limb sheets
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: panchang }
+- assertVisible: "दैनिक पंचांग"
+- tapOn: { id: ptab_1 }
+- assertVisible: "तिथि"
+- takeScreenshot: panchang_muhurat_0
+# date pill -> date sheet
+- tapOn: { id: pan_date }
+- assertVisible: "तारीख़ चुनें"
+- tapOn: { id: dp_next }
+- tapOn: { id: dp_prev }
+- takeScreenshot: panchang_muhurat_1
+- tapOn: { id: dp_today }
+- assertNotVisible: "तारीख़ चुनें"
+# next / previous day / today
+- tapOn: { id: pan_next }
+- assertVisible: { id: pan_today }
+- tapOn: { id: pan_prev }
+- tapOn: { id: pan_next }
+- tapOn: { id: pan_today }
+- takeScreenshot: panchang_muhurat_2
+# limb row -> explanation sheet
+- tapOn: { id: pan_limb_0 }
+- assertVisible: "कैलेंडर में जोड़ें"
+- takeScreenshot: panchang_muhurat_3
+- back
+- tapOn: { id: pan_limb_2 }
+- assertVisible: "कैलेंडर में जोड़ें"
+- back
+# city card square button -> मेरी तिथि
+- tapOn: { id: pan_mytithi }
+- assertVisible: "मेरे ख़ास दिन"
+- takeScreenshot: panchang_muhurat_4
+- back
+# swipe through the other tabs
+- tapOn: { id: ptab_2 }
+- assertVisible: "होरा, दिन"
+- takeScreenshot: panchang_muhurat_hora
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "चौघड़िया, दिन"
+- takeScreenshot: panchang_muhurat_cho
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "दोघटी मुहूर्त, दिन"
+- takeScreenshot: panchang_muhurat_doghati
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "आज का राहुकाल"
+- takeScreenshot: panchang_muhurat_rahu
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "इस माह के पंचक"
+- tapOn: { id: pm_month }
+- assertVisible: "तारीख़ चुनें"
+- back
+- tapOn: { id: pm_mnext }
+- tapOn: { id: pm_mprev }
+- takeScreenshot: panchang_muhurat_panchak
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "इस माह की भद्रा"
+- takeScreenshot: panchang_muhurat_bhadra
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "विवाह मुहूर्त"
+- takeScreenshot: panchang_muhurat_muhurat
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "लग्न तालिका"
+- takeScreenshot: panchang_muhurat_lagna
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "वर्तमान गोचर"
+- takeScreenshot: panchang_muhurat_gochar
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- assertVisible: "कुछ पूछना है?"
+- takeScreenshot: panchang_muhurat_ask
+- tapOn: { id: ask_go }
+- takeScreenshot: panchang_muhurat_ask_go

@@ -1,0 +1,39 @@
+appId: com.devmandir.app
+name: Wallet and recharge (sample payment)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: wallet }
+- assertVisible: "वॉलेट बैलेंस"
+- assertVisible: "₹0.00"
+- assertVisible: "अभी कोई लेन-देन नहीं"
+- takeScreenshot: home_wallet_1
+- tapOn: { id: wallet_add }
+- assertVisible: "रिचार्ज पैक चुनें"
+- assertVisible: "उपलब्ध बैलेंस"
+- takeScreenshot: home_recharge_1
+# below the minimum
+- tapOn: { id: recharge_amount }
+- inputText: "20"
+- tapOn: { id: recharge_go }
+- assertVisible: "न्यूनतम राशि ₹50 है"
+# own amount -> confirm dialog -> cancel
+- tapOn: { id: recharge_amount }
+- eraseText: 5
+- inputText: "250"
+- hideKeyboard
+- tapOn: { id: recharge_go }
+- assertVisible: "भुगतान की पुष्टि"
+- assertVisible: "राशि ₹250"
+- takeScreenshot: home_recharge_2
+- tapOn: { id: pay_cancel }
+- assertNotVisible: "भुगतान की पुष्टि"
+# a pack with an offer -> pay -> back on the wallet with the credit
+- tapOn: { id: recharge_pk_100 }
+- assertVisible: "राशि ₹100 · वॉलेट में जुड़ेगा ₹200"
+- tapOn: { id: pay_go }
+- assertVisible: "भुगतान हो रहा है…"
+- assertVisible: "भुगतान सफल · ₹200 जुड़ा"
+- assertVisible: "₹200.00"
+- assertVisible: "वॉलेट रिचार्ज"
+- takeScreenshot: home_wallet_2

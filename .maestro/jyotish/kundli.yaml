@@ -1,0 +1,92 @@
+appId: com.devmandir.app
+name: Jyotish - kundli (new / open tabs) and kres
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: kundli }
+- assertVisible: "कुंडली"
+- assertVisible: "नई कुंडली"
+- assertVisible: "पूरा नाम लिखें"
+- takeScreenshot: jyotish_kundli_0
+# empty form -> validation toast
+- tapOn: { id: kundli_go }
+- assertVisible: { id: toast }
+- assertVisible: "कृपया सभी विवरण सही भरें"
+- takeScreenshot: jyotish_kundli_1
+# calendar popup
+- tapOn: { id: kundli_date_btn }
+- assertVisible: { id: kundli_date_cal }
+- takeScreenshot: jyotish_kundli_2
+- tapOn: { id: kundli_date_cal_d14 }
+- assertNotVisible: { id: kundli_date_cal }
+# clock popup
+- tapOn: { id: kundli_time_btn }
+- assertVisible: { id: kundli_time_pop }
+- assertVisible: "ठीक है"
+- takeScreenshot: jyotish_kundli_3
+- tapOn: { id: kundli_time_ok }
+- assertNotVisible: { id: kundli_time_pop }
+# gender seg + selects
+- tapOn: { id: kundli_gender_1 }
+- tapOn: { id: kundli_gender_0 }
+- tapOn: { id: kundli_marital }
+- assertVisible: "बताना नहीं चाहते"
+- tapOn: { id: kundli_marital_1 }
+- assertVisible: "विवाहित"
+- tapOn: { id: kundli_occ }
+- assertVisible: "विद्यार्थी"
+- tapOn: { id: kundli_occ_2 }
+- assertVisible: "विद्यार्थी"
+- takeScreenshot: jyotish_kundli_4
+# fill and make the kundli
+- tapOn: { id: kundli_name }
+- inputText: "Ram"
+- tapOn: { id: kundli_date }
+- eraseText: 12
+- inputText: "14081990"
+- tapOn: { id: kundli_time }
+- eraseText: 6
+- inputText: "0630"
+- tapOn: { id: kundli_place }
+- inputText: "Jammu"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: kundli_go } }
+- tapOn: { id: kundli_save }
+- tapOn: { id: kundli_save }
+- tapOn: { id: kundli_go }
+- assertVisible: { id: toast }
+- assertVisible: "कुंडली सहेज ली गई"
+- assertVisible: "लग्न कुंडली"
+- assertVisible: "Ram"
+- takeScreenshot: jyotish_kres_0
+- scrollUntilVisible: { element: "ग्रह स्थिति" }
+- takeScreenshot: jyotish_kres_1
+- back
+# open tab: list, menu, delete, cloud
+- tapOn: { id: kundli_tab_0 }
+- assertVisible: "नाम से कुंडली खोजें"
+- assertVisible: "सभी लोकल कुंडली"
+- assertVisible: "अर्जुन"
+- takeScreenshot: jyotish_kundli_5
+- tapOn: { id: kundli_q }
+- inputText: "zzz"
+- assertVisible: "कोई कुंडली नहीं मिली।"
+- eraseText: 3
+- hideKeyboard
+- tapOn: { id: kundli_row0 }
+- assertVisible: "लग्न कुंडली"
+- back
+- assertVisible: "सभी लोकल कुंडली"
+- tapOn: { id: kundli_row0_menu }
+- assertVisible: "खोलें"
+- assertVisible: "हटाएँ"
+- takeScreenshot: jyotish_kundli_6
+- tapOn: { id: kundli_row0_del }
+- assertVisible: { id: toast }
+- assertVisible: "कुंडली हटा दी गई"
+- tapOn: { id: kundli_src_1 }
+- assertVisible: "क्लाउड कुंडलियाँ जल्द आएँगी।.*"
+- takeScreenshot: jyotish_kundli_7
+- tapOn: { id: kundli_src_0 }
+- tapOn: { id: kundli_tab_1 }
+- assertVisible: "पूरा नाम लिखें"

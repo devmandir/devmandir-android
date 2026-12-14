@@ -1,0 +1,26 @@
+appId: com.devmandir.app
+name: मासिक calendar - month head, date sheet, day cells, event rows
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: calendar }
+- assertVisible: "मासिक"
+- assertVisible: "पूर्णिमा"
+- takeScreenshot: panchang_calendar_0
+- tapOn: { id: cal_mnext }
+- tapOn: { id: cal_mprev }
+- takeScreenshot: panchang_calendar_1
+- tapOn: { id: cal_month }
+- assertVisible: "तारीख़ चुनें"
+- takeScreenshot: panchang_calendar_2
+- back
+- tapOn: { id: cal_day_15 }
+- assertVisible: "तिथि"
+- takeScreenshot: panchang_calendar_3
+- tapOn: { id: ptab_0 }
+- scrollUntilVisible:
+    element: { id: cal_ev_0 }
+    direction: DOWN
+- tapOn: { id: cal_ev_0 }
+- assertVisible: "आगामी पर्व"
+- takeScreenshot: panchang_calendar_4

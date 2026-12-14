@@ -1,0 +1,35 @@
+appId: com.devmandir.app
+name: Tools / lit reader (पाठ)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: lit }
+- assertVisible: "पाठ"
+- assertVisible: "सूर्य आरती"
+- takeScreenshot: tools_lit_0
+- tapOn: { id: lit_share }
+- assertVisible: { id: toast }
+- takeScreenshot: tools_lit_1
+- tapOn: { id: lit_zoom_in }
+- tapOn: { id: lit_zoom_in }
+- takeScreenshot: tools_lit_2
+- tapOn: { id: lit_zoom_out }
+- tapOn: { id: lit_zoom_out }
+# mini player
+- tapOn: { id: lit_listen }
+- assertVisible: { id: mp_bar }
+- assertVisible: "सूर्य आरती"
+- takeScreenshot: tools_lit_3
+- tapOn: { id: mp_play }
+- tapOn: { id: mp_next }
+- assertVisible: "दुर्गा आरती"
+- takeScreenshot: tools_lit_4
+- tapOn: { id: mp_prev }
+- assertVisible: { id: mp_bar }
+- tapOn: { id: mp_close }
+- assertNotVisible: { id: mp_bar }
+- scrollUntilVisible:
+    element: "पढ़ने की विधि और लाभ"
+    direction: DOWN
+- assertVisible: "विज्ञापन-मुक्त पेज · नमूना"
+- takeScreenshot: tools_lit_5

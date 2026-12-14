@@ -3,5 +3,51 @@ package preview
 import com.devmandir.app.ui.*
 
 /** Screenshots of the panchang area (names start with "panchang_"). Render only these with SHOTS=panchang_ sh ui-preview/render.sh */
-fun panchangShots(): List<Shot> = listOf(
-)
+fun panchangShots(): List<Shot> {
+    fun ptab(t: Int): AppState.(com.devmandir.app.panchang.PanchangRepository) -> Unit = { tab = Tab.Panchang; panchangTab = t }
+    fun page(id: String): AppState.(com.devmandir.app.panchang.PanchangRepository) -> Unit = { open(id) }
+    val out = mutableListOf<Shot>()
+    for (dark in listOf(false, true)) {
+        val m = if (dark) "dark" else "light"
+        out += Shot("panchang_p_daily_$m", dark, setup = ptab(PTab.DAILY))
+        out += Shot("panchang_p_calendar_$m", dark, setup = ptab(PTab.MONTH))
+        out += Shot("panchang_p_festivals_$m", dark, setup = { openFestivals() })
+        out += Shot("panchang_p_mytithi_$m", dark, setup = page("mytithi"))
+        out += Shot("panchang_p_hindutime_$m", dark, setup = page("hindutime"))
+        out += Shot("panchang_p_pchakra_$m", dark, setup = page("pchakra"))
+        out += Shot("panchang_p_rchakra_$m", dark, setup = page("rchakra"))
+        out += Shot("panchang_p_sankalp_$m", dark, setup = page("sankalp"))
+    }
+    out += listOf(
+        Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_t_hora_full", full = true, setup = ptab(PTab.HORA)),
+        Shot("panchang_t_cho_full", full = true, setup = ptab(PTab.CHOGHADIYA)),
+        Shot("panchang_t_doghati_full", full = true, setup = ptab(PTab.DOGHATI)),
+        Shot("panchang_t_rahu_full", full = true, setup = ptab(PTab.RAHU)),
+        Shot("panchang_t_panchak_full", full = true, setup = ptab(PTab.PANCHAK)),
+        Shot("panchang_t_bhadra_full", full = true, setup = ptab(PTab.BHADRA)),
+        Shot("panchang_t_muhurat_full", full = true, setup = ptab(PTab.MUHURAT)),
+        Shot("panchang_t_lagna_full", full = true, setup = ptab(PTab.LAGNA)),
+        Shot("panchang_t_gochar_full", full = true, setup = ptab(PTab.GOCHAR)),
+        Shot("panchang_t_ask", setup = ptab(PTab.ASK)),
+        Shot("panchang_t_calendar_full", full = true, setup = ptab(PTab.MONTH)),
+        Shot("panchang_t_festivals_vrat_full", full = true, setup = { openFestivals(); festTab = 2 }),
+        Shot("panchang_t_mytithi_full", full = true, setup = page("mytithi")),
+        Shot("panchang_t_hindutime_full", full = true, setup = page("hindutime")),
+        Shot("panchang_t_pchakra_full", full = true, setup = page("pchakra")),
+        Shot("panchang_t_rchakra_full", full = true, setup = page("rchakra")),
+        Shot("panchang_t_sankalp_full", full = true, setup = page("sankalp")),
+        Shot("panchang_s_datepicker", setup = { tab = Tab.Panchang; panchangTab = PTab.DAILY; com.devmandir.app.ui.screens.pickPanchangDate(this) }),
+        Shot("panchang_s_tithi", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            com.devmandir.app.ui.screens.openPg(this, r.day(cityId, today(), stateCode), S.tithi, "त्रयोदशी", "26:37*")
+        }),
+        Shot("panchang_s_mytithi_add", setup = { open("mytithi"); com.devmandir.app.ui.area.panchang.openAddSheet(this, true) { _, _ -> } }),
+        Shot("panchang_t_mytithi_pun_full", full = true, prefs = listOf("panchang_pun" to "1"), setup = page("mytithi")),
+        Shot("panchang_s_event", setup = { r ->
+            openFestivals()
+            r.events(cityId, today(), today().plusDays(40), stateCode).firstOrNull()?.let { sheet = Sheet.Event(it) }
+        }),
+    )
+    return out
+}

@@ -1,0 +1,47 @@
+appId: com.devmandir.app
+name: Live AI chat (start, ask, end, rate) and chat history
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: aichat }
+- tapOn: { id: aichat_card_1_chat }
+- assertVisible: "किसकी कुंडली से चैट करें?"
+- tapOn: { id: ai_pick_go }
+- assertVisible: "समाप्त"
+- assertVisible: "निःशुल्क चैट · शेष समय.*"
+- takeScreenshot: mandir_aic_0
+- extendedWaitUntil:
+    notVisible: { id: aic_typing }
+    timeout: 8000
+- tapOn: { id: aic_q_0 }
+- takeScreenshot: mandir_aic_1
+- tapOn: { id: aic_input }
+- inputText: "career kaisa rahega"
+- tapOn: { id: aic_send }
+- takeScreenshot: mandir_aic_2
+# send another kundli
+- tapOn: { id: aic_kundli }
+- assertVisible: "कौन-सी कुंडली भेजें?"
+- tapOn: { id: ai_pick_cancel }
+# back while running
+- tapOn: { id: aic_back }
+- assertVisible: "चैट चल रही है"
+- takeScreenshot: mandir_aic_3
+- tapOn: { id: aic_run_stay }
+# end the chat
+- tapOn: { id: aic_end }
+- assertVisible: "क्या आप सच में चैट बंद करना चाहते हैं?"
+- tapOn: { id: aic_end_no }
+- tapOn: { id: aic_end }
+- tapOn: { id: aic_end_yes }
+- assertVisible: "चैट पूरी नहीं हुई"
+- takeScreenshot: mandir_aic_4
+- tapOn: { id: aic_ended_ok }
+- assertVisible: "चैट जारी रखें"
+- takeScreenshot: mandir_aic_5
+# leave -> rating sheet
+- tapOn: { id: aic_back }
+- assertVisible: "चैट कैसी रही?"
+- tapOn: { id: ai_star_5 }
+- assertVisible: "धन्यवाद"
+- takeScreenshot: mandir_aic_6

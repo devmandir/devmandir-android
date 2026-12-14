@@ -115,6 +115,15 @@ data class DayPanchang(
     val periods: List<CalendarEvent>,
 )
 
+/**
+ * Rows of one limb list (tithis, nakshatras, yogas, karanas, moonSigns) for the day's panchang table, as the
+ * prototype shows them: the one running at sunrise, then each later one that also ends before the next
+ * sunrise. One that runs past the next sunrise belongs to the next day's table, so no limb is listed on two
+ * days (unless it runs through both sunrises).
+ */
+fun DayPanchang.dayRows(list: List<NamedSpan>): List<NamedSpan> =
+    list.filterIndexed { i, s -> i == 0 || (s.end != null && s.end <= nextSunrise) }
+
 enum class EventKind { FESTIVAL, EKADASHI, VRAT, REGIONAL, GAND_MOOL, PANCHAK }
 
 data class CalendarEvent(

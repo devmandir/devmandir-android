@@ -1,0 +1,36 @@
+appId: com.devmandir.app
+name: चैट इतिहास and chat view
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: chist }
+- assertVisible: "चैट इतिहास"
+- assertVisible: "अभी कोई चैट नहीं।.*"
+- takeScreenshot: mandir_chist_0
+- tapOn: { id: chist_cta }
+- assertVisible: "श्री कृष्णमूर्ति"
+# make one chat, then see it in history
+- tapOn: { id: aichat_card_1_chat }
+- tapOn: { id: ai_pick_go }
+- tapOn: { id: aic_end }
+- tapOn: { id: aic_end_yes }
+- tapOn: { id: aic_ended_ok }
+- tapOn: { id: aic_back }
+- tapOn: { id: ai_star_4 }
+# the prototype opens चैट इतिहास from the profile page (मेरी गतिविधि); that page belongs to another area
+- tapOn: { id: nav_home }
+- tapOn: { id: hdr_profile }
+- scrollUntilVisible:
+    element: "चैट इतिहास"
+    direction: DOWN
+    optional: true
+- runFlow:
+    when:
+      visible: "चैट इतिहास"
+    commands:
+      - tapOn: "चैट इतिहास"
+      - assertVisible: { id: chist_item_0 }
+      - takeScreenshot: mandir_chist_1
+      - tapOn: { id: chist_item_0 }
+      - assertVisible: "सिर्फ़ पढ़ने के लिए"
+      - takeScreenshot: mandir_chist_2

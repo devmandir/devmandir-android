@@ -1,0 +1,27 @@
+appId: com.devmandir.app
+name: वर्चुअल मंदिर (vd)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: vd }
+- assertVisible: "वर्चुअल मंदिर"
+- assertVisible: "श्री गणेश"
+- takeScreenshot: mandir_vd_0
+- tapOn: { id: vd_chip_1 }
+- assertVisible: "श्री शिव"
+- tapOn: { id: vd_chip_2 }
+- assertVisible: "श्री हनुमान"
+- takeScreenshot: mandir_vd_1
+- tapOn: { id: vd_aarti }
+- assertVisible: "आरती: नमूना"
+- tapOn: { id: vd_flower }
+- assertVisible: "फूल अर्पित: नमूना"
+- tapOn: { id: vd_shankh }
+- assertVisible: "शंख: नमूना"
+- tapOn: { id: vd_jyoti }
+- assertVisible: "अखंड ज्योति: नमूना"
+- tapOn: { id: vd_bhajan }
+- assertVisible: "भजन: नमूना"
+- tapOn: { id: vd_panchang }
+- assertVisible: "दैनिक पंचांग"
+- takeScreenshot: mandir_vd_2

@@ -1,0 +1,31 @@
+appId: com.devmandir.app
+name: स्टेटस tab
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: status }
+- assertVisible: "स्टेटस"
+- assertVisible: "सुप्रभात"
+- takeScreenshot: mandir_status_0
+- tapOn: { id: status_like_0 }
+- assertVisible: "पसंद में जोड़ा"
+- tapOn: { id: status_like_0 }
+- assertVisible: "पसंद हटाई"
+- tapOn: { id: status_photo_0 }
+- assertVisible: { id: toast }
+- takeScreenshot: mandir_status_1
+- tapOn: { id: status_name_0 }
+- assertVisible: "शुभकामना में आपका नाम"
+- tapOn: { id: status_name_input }
+- inputText: "Ami"
+- tapOn: { id: status_name_save }
+- assertVisible: "नाम सेव हुआ"
+- takeScreenshot: mandir_status_2
+- tapOn: { id: status_name_0 }
+- tapOn: { id: status_name_remove }
+- assertVisible: "नाम हटा दिया"
+# next story (vertical paging)
+- swipe:
+    direction: UP
+- assertVisible: { id: status_reel }
+- takeScreenshot: mandir_status_3

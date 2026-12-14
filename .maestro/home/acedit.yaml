@@ -1,0 +1,31 @@
+appId: com.devmandir.app
+name: Edit profile page
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: acedit }
+- assertVisible: "प्रोफ़ाइल बदलें"
+- assertVisible: "फ़ोटो बदलें"
+- takeScreenshot: home_acedit_1
+- tapOn: { id: acedit_camera }
+- assertVisible: "प्रोफ़ाइल फ़ोटो"
+- takeScreenshot: home_acedit_2
+- tapOn: { id: photo_gal }
+- assertVisible: { id: toast }
+- tapOn: { id: acedit_photo }
+- tapOn: { id: photo_cam }
+- assertVisible: { id: toast }
+- tapOn: { id: acedit_name }
+- eraseText: 20
+- inputText: "Ravi"
+- tapOn: { id: acedit_gender }
+- assertVisible: "पुरुष"
+- tapOn: { id: gender_1 }
+- assertVisible: "पुरुष"
+- tapOn: { id: acedit_pob }
+- inputText: "Jammu"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: acedit_save }, direction: DOWN }
+- takeScreenshot: home_acedit_3
+- tapOn: { id: acedit_save }
+- assertVisible: "प्रोफ़ाइल सहेजी गई"

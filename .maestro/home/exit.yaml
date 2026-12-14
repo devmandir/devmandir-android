@@ -1,0 +1,19 @@
+appId: com.devmandir.app
+name: Exit dialog on back at home
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- back
+- assertVisible: "ऐप से बाहर जाएँ?"
+- takeScreenshot: home_exit_1
+- tapOn: { id: exit_stay }
+- assertNotVisible: "ऐप से बाहर जाएँ?"
+- assertVisible: "देव मंदिर"
+- back
+- assertVisible: "ऐप से बाहर जाएँ?"
+- back
+- assertNotVisible: "ऐप से बाहर जाएँ?"
+- back
+- tapOn: { id: exit_go }
+- assertNotVisible: "देव मंदिर"

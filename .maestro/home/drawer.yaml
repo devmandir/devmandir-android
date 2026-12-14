@@ -1,0 +1,78 @@
+appId: com.devmandir.app
+name: Drawer - every row opens its page
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- tapOn: { id: hdr_left }
+- assertVisible: { id: drawer }
+- assertVisible: "फ़ीचर खोजें"
+- takeScreenshot: home_drawer_1
+# text size chips
+- tapOn: { id: drawer_z1 }
+- takeScreenshot: home_drawer_2
+- tapOn: { id: drawer_z0 }
+# search box opens feature search
+- tapOn: { id: drawer_search }
+- assertVisible: { id: search_input }
+- back
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_calendar }
+- assertVisible: { text: "मासिक", optional: true }
+- tapOn: { id: nav_home }
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_panchang }
+- assertVisible: "दैनिक पंचांग"
+- tapOn: { id: nav_home }
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_festivals }
+- assertVisible: "आगामी पर्व"
+- back
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_mytithi }
+- assertVisible: { text: "मेरी तिथि", optional: true }
+- back
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_kundli }
+- back
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_milan }
+- back
+# मुहूर्त expands five sub rows
+- tapOn: { id: hdr_left }
+- tapOn: { id: drawer_muhurat_menu }
+- assertVisible: { id: drawer_muh_0 }
+- takeScreenshot: home_drawer_3
+- tapOn: { id: drawer_muh_2 }
+- assertVisible: "चौघड़िया"
+- tapOn: { id: nav_home }
+- tapOn: { id: hdr_left }
+- scrollUntilVisible: { element: { id: drawer_hindutime }, direction: DOWN }
+- tapOn: { id: drawer_hindutime }
+- assertVisible: { text: "वैदिक समय", optional: true }
+- back
+- tapOn: { id: hdr_left }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- takeScreenshot: home_drawer_4
+- tapOn: { id: drawer_ringtone }
+- assertVisible: { text: "भक्ति रिंगटोन", optional: true }
+- back
+- tapOn: { id: hdr_left }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- tapOn: { id: drawer_tools }
+- assertVisible: { text: "टूल्स", optional: true }
+- back
+- tapOn: { id: hdr_left }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- tapOn: { id: drawer_settings }
+- assertVisible: "सेटिंग्स"
+- back
+- tapOn: { id: hdr_left }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- tapOn: { id: drawer_info }
+- assertVisible: { text: "जानकारी", optional: true }
+- back
+# tapping outside closes the drawer
+- tapOn: { id: hdr_left }
+- tapOn: { point: "95%,50%" }
+- assertNotVisible: { id: drawer }

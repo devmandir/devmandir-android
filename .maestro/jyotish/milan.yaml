@@ -1,0 +1,63 @@
+appId: com.devmandir.app
+name: Jyotish - kundli milan and mres
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: milan }
+- assertVisible: "कुंडली मिलान"
+- assertVisible: "नई मैचिंग"
+- assertVisible: "वर का विवरण"
+- takeScreenshot: jyotish_milan_0
+- scrollUntilVisible: { element: { id: milan_go } }
+- tapOn: { id: milan_go }
+- assertVisible: { id: toast }
+- assertVisible: "कृपया सभी विवरण सही भरें"
+- takeScreenshot: jyotish_milan_1
+- scrollUntilVisible: { element: { id: milan_b_name }, direction: UP }
+- tapOn: { id: milan_b_name }
+- inputText: "Ram"
+- tapOn: { id: milan_b_date }
+- inputText: "14081990"
+- tapOn: { id: milan_b_time }
+- inputText: "0630"
+- tapOn: { id: milan_b_place }
+- inputText: "Jammu"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: milan_g_name } }
+- tapOn: { id: milan_g_name }
+- inputText: "Sita"
+- tapOn: { id: milan_g_date }
+- inputText: "03021993"
+- tapOn: { id: milan_g_time }
+- inputText: "1810"
+- tapOn: { id: milan_g_place }
+- inputText: "Delhi"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: milan_go } }
+- tapOn: { id: milan_save }
+- tapOn: { id: milan_save }
+- tapOn: { id: milan_go }
+- assertVisible: { id: toast }
+- assertVisible: "मिलान सहेज लिया गया"
+- assertVisible: ".* / 36"
+- assertVisible: "वधू का विवरण"
+- takeScreenshot: jyotish_mres_0
+- scrollUntilVisible: { element: "नाड़ी" }
+- takeScreenshot: jyotish_mres_1
+- back
+- tapOn: { id: milan_tab_0 }
+- assertVisible: "नाम से कुंडली खोजें"
+- assertVisible: "Ram & Sita"
+- takeScreenshot: jyotish_milan_2
+- tapOn: { id: milan_row0 }
+- assertVisible: ".* / 36"
+- back
+- tapOn: { id: milan_row0_menu }
+- tapOn: { id: milan_row0_del }
+- assertVisible: { id: toast }
+- assertVisible: "मिलान हटा दिया गया"
+- tapOn: { id: milan_src_1 }
+- assertVisible: "क्लाउड कुंडलियाँ जल्द आएँगी।.*"
+- takeScreenshot: jyotish_milan_3
+- tapOn: { id: milan_tab_1 }
+- assertVisible: "वर का विवरण"

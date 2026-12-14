@@ -1,0 +1,41 @@
+appId: com.devmandir.app
+name: Tools / jaap (जाप माला)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: jaap }
+- assertVisible: "जाप माला"
+- assertVisible: "मंत्र चुनें"
+- assertVisible: "/ 108"
+- takeScreenshot: tools_jaap_0
+- tapOn: { id: jaap_count }
+- tapOn: { id: jaap_count }
+- tapOn: { id: jaap_count }
+- assertVisible: "3"
+- takeScreenshot: tools_jaap_1
+- tapOn: { id: jaap_reset }
+- assertVisible: { id: toast }
+- assertVisible: "गिनती शून्य की गई"
+- takeScreenshot: tools_jaap_2
+- tapOn: { id: jaap_m_1 }
+- assertVisible: "ॐ नमो भगवते वासुदेवाय"
+- takeScreenshot: tools_jaap_3
+- tapOn: { id: jaap_audio }
+- assertVisible: { id: toast }
+- assertVisible: "मंत्र रोकें"
+- takeScreenshot: tools_jaap_4
+- tapOn: { id: jaap_audio }
+- assertVisible: "मंत्र रोका गया"
+- assertVisible: "मंत्र चलाएँ"
+- tapOn: { id: jaap_vib }
+- assertVisible: "कंपन: बंद"
+- takeScreenshot: tools_jaap_5
+- tapOn: { id: jaap_vib }
+- assertVisible: "कंपन: चालू"
+# a full mala (108 taps)
+- repeat:
+    times: 108
+    commands:
+      - tapOn: { id: jaap_count }
+- assertVisible: "एक माला पूर्ण हुई · 1 माला"
+- takeScreenshot: tools_jaap_6

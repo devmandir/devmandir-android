@@ -1,7 +1,31 @@
 package preview
 
 import com.devmandir.app.ui.*
+import com.devmandir.app.ui.area.mandir.*
 
 /** Screenshots of the mandir area (names start with "mandir_"). Render only these with SHOTS=mandir_ sh ui-preview/render.sh */
 fun mandirShots(): List<Shot> = listOf(
+    Shot("mandir_aichat", setup = { goTab(Tab.Chat) }),
+    Shot("mandir_aichat_dark", dark = true, setup = { goTab(Tab.Chat) }),
+    Shot("mandir_aichat_list", setup = { goTab(Tab.Chat); ai.grid = false }),
+    Shot("mandir_aiprof", setup = { goTab(Tab.Chat); open("aiprof", "1") }),
+    Shot("mandir_aic", setup = { goTab(Tab.Chat); aiBegin(this, 0); aiFlush(this) }),
+    Shot("mandir_chist_empty", setup = { goTab(Tab.Chat); open("chist") }),
+    Shot("mandir_chist", setup = { goTab(Tab.Chat); aiBegin(this, 0, open = false); aiFlush(this); open("chist") }),
+    Shot("mandir_status", setup = { goTab(Tab.Status) }),
+    Shot("mandir_status_dark", dark = true, setup = { goTab(Tab.Status) }),
+    Shot("mandir_deva", setup = { goTab(Tab.Home); open("deva") }),
+    Shot("mandir_deva_dark", dark = true, setup = { goTab(Tab.Home); open("deva") }),
+    Shot("mandir_live", setup = { goTab(Tab.Mandir); open("live") }),
+    Shot("mandir_live_full", full = true, setup = { goTab(Tab.Mandir); open("live") }),
+    Shot("mandir_live_dark", dark = true, setup = { goTab(Tab.Mandir); open("live") }),
+    Shot("mandir_vd", setup = { goTab(Tab.Mandir); open("vd") }),
+    Shot("mandir_profile", setup = { goTab(Tab.Mandir); open("profile", "0") }),
+    Shot("mandir_profile_id", setup = { goTab(Tab.Mandir); open("profile", "ram_mandir") }),
+    Shot("mandir_profile_full", full = true, setup = { goTab(Tab.Mandir); open("profile", "काशी विश्वनाथ") }),
+    Shot("mandir_dir", setup = { goTab(Tab.Mandir); open("mandirdir") }),
+    Shot("mandir_dir_dark", dark = true, setup = { goTab(Tab.Mandir); open("mandirdir") }),
+    Shot("mandir_dir_cir", setup = { goTab(Tab.Mandir); open("mandirdir"); tp.dm = "cir" }),
+    Shot("mandir_seg_live", setup = { goTab(Tab.Mandir); open("mandirdir", "x"); tp.seg = 0 }),
+    Shot("mandir_chview", setup = { goTab(Tab.Chat); aiBegin(this, 0, open = false); aiFlush(this); open("chview", "0") }),
 )

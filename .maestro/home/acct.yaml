@@ -1,0 +1,77 @@
+appId: com.devmandir.app
+name: Profile page (header profile icon)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- tapOn: { id: hdr_profile }
+- assertVisible: "प्रोफ़ाइल"
+- assertVisible: "अर्जुन"
+- assertNotVisible: { id: hdr_profile }
+- takeScreenshot: home_acct_1
+- tapOn: { id: acct_edit }
+- assertVisible: "बदलाव सहेजें"
+- back
+- tapOn: { id: acct_add }
+- assertVisible: "रिचार्ज पैक चुनें"
+- back
+- tapOn: { id: acct_refer }
+- assertVisible: "दोस्तों को बुलाएँ, बोनस पाएँ"
+- back
+- tapOn: { id: acct_chist }
+- assertVisible: { text: "चैट इतिहास", optional: true }
+- back
+- tapOn: { id: acct_myrep }
+- back
+- tapOn: { id: acct_orders }
+- assertVisible: "मेरे ऑर्डर: जल्द आएगा"
+- tapOn: { id: acct_wallet }
+- assertVisible: "लेन-देन का इतिहास"
+- back
+- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN }
+- tapOn: { id: acct_update }
+- assertVisible: "बदलाव सहेजें"
+- back
+- tapOn: { id: acct_kprof }
+- assertVisible: { text: "जन्म प्रोफ़ाइल", optional: true }
+- back
+- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN }
+- takeScreenshot: home_acct_2
+- tapOn: { id: acct_settings }
+- assertVisible: "सेटिंग्स"
+- back
+- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN }
+- tapOn: { id: acct_z2 }
+- takeScreenshot: home_acct_3
+- tapOn: { id: acct_z0 }
+- tapOn: "डार्क"
+- takeScreenshot: home_acct_4
+- tapOn: "लाइट"
+- tapOn: "सिस्टम"
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- tapOn: { id: acct_help }
+- assertVisible: "हमसे बात करें"
+- back
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- tapOn: { id: acct_info }
+- assertVisible: { text: "जानकारी", optional: true }
+- back
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- tapOn: { id: acct_logout }
+- assertVisible: "क्या आप लॉग आउट करना चाहते हैं?"
+- takeScreenshot: home_acct_5
+- tapOn: { id: logout_no }
+- assertNotVisible: "क्या आप लॉग आउट करना चाहते हैं?"
+- tapOn: { id: acct_logout }
+- tapOn: { id: logout_yes }
+- assertVisible: "लॉग आउट: प्रोटोटाइप में केवल संदेश"
+- tapOn: { id: acct_delete }
+- assertVisible: "खाता हटाएँ?"
+- takeScreenshot: home_acct_6
+- tapOn: { id: delacc_input }
+- inputText: "DELETE"
+- tapOn: { id: delacc_yes }
+- assertVisible: "खाता हटाना: प्रोटोटाइप में केवल संदेश"
+- assertVisible: "नमूना · असली डेटा बैकएंड से जुड़ने पर आएगा"
+- tapOn: { id: hdr_left }
+- assertVisible: "देव मंदिर"

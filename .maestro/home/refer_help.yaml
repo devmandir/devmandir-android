@@ -1,0 +1,26 @@
+appId: com.devmandir.app
+name: Refer and help pages
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: refer }
+- assertVisible: "दोस्तों को बुलाएँ, बोनस पाएँ"
+- assertVisible: { id: refer_code }
+- takeScreenshot: home_refer_1
+- tapOn: { id: refer_copy }
+- assertVisible: "कोड कॉपी हो गया"
+- scrollUntilVisible: { element: { text: "कैसे काम करता है" }, direction: DOWN }
+- takeScreenshot: home_refer_2
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: help }
+- assertVisible: "हमसे बात करें"
+- tapOn: { id: help_wa }
+- assertVisible: "सहायता नंबर बैकएंड से जुड़ेगा"
+- tapOn: { id: help_q0 }
+- assertVisible: "पहली चैट निःशुल्क है। उसके बाद ज्योतिषी के प्रति मिनट शुल्क के अनुसार वॉलेट से कटता है।"
+- takeScreenshot: home_help_1
+- tapOn: { id: help_q0 }
+- assertNotVisible: "पहली चैट निःशुल्क है। उसके बाद ज्योतिषी के प्रति मिनट शुल्क के अनुसार वॉलेट से कटता है।"
+- tapOn: { id: help_q4 }
+- assertVisible: "प्रोफ़ाइल में सबसे नीचे \"खाता हटाएँ\" चुनें।"

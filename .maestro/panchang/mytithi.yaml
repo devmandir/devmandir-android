@@ -1,0 +1,60 @@
+appId: com.devmandir.app
+name: मेरी तिथि - पुण्यतिथि toggle, list actions, add sheet
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: mytithi }
+- assertVisible: "मेरे ख़ास दिन"
+- assertVisible: "पापा का जन्मदिन"
+- takeScreenshot: panchang_mytithi_0
+# पुण्यतिथि toggle
+- tapOn: { id: mytithi_pun }
+- assertVisible: "पुण्यतिथि सुविधा चालू"
+- assertVisible: "माँ की पुण्य-तिथि"
+- takeScreenshot: panchang_mytithi_1
+- tapOn: { id: mytithi_pun }
+- assertVisible: "पुण्यतिथि सुविधा बंद"
+# शुभकामना / calendar
+- tapOn: { id: mytithi_wish_0 }
+- assertVisible: "WhatsApp शुभकामना संदेश: नमूना"
+- tapOn: { id: mytithi_gc_0 }
+- assertVisible: { id: toast }
+- takeScreenshot: panchang_mytithi_2
+# delete with confirm: keep, then delete
+- tapOn: { id: mytithi_del_0 }
+- assertVisible: "यह दिन हटाएँ?"
+- tapOn: { id: mytithi_del_no }
+- tapOn: { id: mytithi_del_0 }
+- tapOn: { id: mytithi_del_yes }
+- assertNotVisible: "पापा का जन्मदिन"
+- takeScreenshot: panchang_mytithi_3
+# add sheet
+- scrollUntilVisible:
+    element: { id: mytithi_add }
+    direction: DOWN
+- tapOn: { id: mytithi_add }
+- assertVisible: "तिथि कैसे गिनें"
+- tapOn: { id: mytithi_kind_1 }
+- tapOn: { id: mytithi_name }
+- inputText: "Test"
+- tapOn: { id: mytithi_paksha }
+- tapOn: { id: mytithi_paksha_opt_1 }
+- assertVisible: "कृष्ण पक्ष"
+- tapOn: { id: mytithi_tithi }
+- tapOn: { id: mytithi_tithi_opt_4 }
+- takeScreenshot: panchang_mytithi_4
+- tapOn: { id: mytithi_eng }
+- tapOn: { id: mytithi_date }
+- assertVisible: "तारीख़ चुनें"
+- tapOn: { id: dp_today }
+- tapOn: { id: mytithi_hindu }
+- tapOn: { id: mytithi_rem_2 }
+- tapOn: { id: mytithi_gcsw }
+- tapOn: { id: mytithi_gcsw }
+- scrollUntilVisible:
+    element: { id: mytithi_save }
+    direction: DOWN
+- tapOn: { id: mytithi_save }
+- assertVisible: "सहेजा गया · याद दिलाना: 1 सप्ताह पहले"
+- assertVisible: "Test"
+- takeScreenshot: panchang_mytithi_5

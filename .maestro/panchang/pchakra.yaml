@@ -1,0 +1,30 @@
+appId: com.devmandir.app
+name: पंचांग चक्र - city, date, time, wheel, पंचक
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: pchakra }
+- assertVisible: "पंचांग चक्र"
+- assertVisible: { id: pchakra_wheel }
+- takeScreenshot: panchang_pchakra_0
+- tapOn: { id: pchakra_date }
+- assertVisible: "तारीख़ चुनें"
+- tapOn: { id: dp_next }
+- tapOn: { id: dp_day_10 }
+- takeScreenshot: panchang_pchakra_1
+- tapOn: { id: pchakra_time }
+- assertVisible: "समय चुनें"
+- tapOn: { id: tp_h_minus }
+- tapOn: { id: tp_m_plus }
+- tapOn: { id: tp_ok }
+- takeScreenshot: panchang_pchakra_2
+- scrollUntilVisible:
+    element: { id: pchakra_pstate }
+    direction: DOWN
+- assertVisible: "प्रकार"
+- takeScreenshot: panchang_pchakra_3
+- scrollUntilVisible:
+    element: { id: pchakra_city }
+    direction: UP
+- tapOn: { id: pchakra_city }
+- takeScreenshot: panchang_pchakra_4

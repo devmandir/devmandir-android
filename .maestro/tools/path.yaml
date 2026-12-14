@@ -1,0 +1,24 @@
+appId: com.devmandir.app
+name: Tools / path (हनुमान चालीसा)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: path }
+- assertVisible: "आज की शुरुआत"
+- assertVisible: "0 / 10 पद पढ़े"
+- takeScreenshot: tools_path_0
+- tapOn: { id: path_verse_0 }
+- assertVisible: "1 / 10 पद पढ़े"
+- tapOn: { id: path_verse_1 }
+- assertVisible: "2 / 10 पद पढ़े"
+- takeScreenshot: tools_path_1
+- tapOn: { id: path_verse_1 }
+- assertVisible: "1 / 10 पद पढ़े"
+- tapOn: { id: path_listen }
+- assertVisible: { id: mp_bar }
+- assertVisible: "पाठ · ऑडियो"
+- takeScreenshot: tools_path_2
+- tapOn: { id: mp_close }
+- assertNotVisible: { id: mp_bar }
+- assertVisible: "1 / 10 पद पढ़े"
+- takeScreenshot: tools_path_3

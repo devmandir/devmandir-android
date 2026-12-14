@@ -42,15 +42,27 @@ import com.devmandir.app.ui.components.ErrorCard
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.KvRow
 import com.devmandir.app.ui.components.KvValue
-import com.devmandir.app.ui.components.MonthHead
 import com.devmandir.app.ui.components.MoonPhase
 import com.devmandir.app.ui.components.Note
 import com.devmandir.app.ui.components.PillButton
-import com.devmandir.app.ui.components.TabStrip
+import com.devmandir.app.ui.components.SwipeBox
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.components.zebra
 import com.devmandir.app.ui.theme.Dm
+import com.devmandir.app.ui.area.panchang.Chip
+import com.devmandir.app.ui.area.panchang.InfoBody
+import com.devmandir.app.ui.area.panchang.Occ
+import com.devmandir.app.ui.area.panchang.P
+import com.devmandir.app.ui.area.panchang.PMonthHead
+import com.devmandir.app.ui.area.panchang.PTabs
+import com.devmandir.app.ui.area.panchang.openDatePicker
+import com.devmandir.app.ui.area.panchang.shortDate
+import com.devmandir.app.ui.area.panchang.tag
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -83,10 +95,12 @@ fun MonthTab(app: AppState) {
         val first = md?.days?.firstOrNull { it != null }
         val last = md?.days?.lastOrNull { it != null }
         val masa = listOfNotNull(first?.let { F.masa(it, app.amanta) }, last?.let { F.masa(it, app.amanta) }).distinct().joinToString(" / ")
-        MonthHead(
+        PMonthHead(
             if (masa.isEmpty()) S.monthYear(month) else "${S.monthYear(month)} · $masa",
             onPrev = if (range == null || month > range.start) ({ app.calendarMonth = month.minusMonths(1) }) else null,
             onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.calendarMonth = month.plusMonths(1) }) else null,
+            onPick = { openDatePicker(app, month, null) { d -> app.openPanchang(d) } },
+            p = "cal",
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 12.dp, bottom = 24.dp)) {
             if (md == null) { ErrorCard(onRetry = { app.reload++ }); return@Column }
@@ -113,7 +127,9 @@ fun MonthTab(app: AppState) {
             Spacer(Modifier.height(12.dp))
             if (md.events.isEmpty()) Tx(S.noneThisMonth, Dm.t.s16, color = c.mut, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (e in md.events) EvCard(app, e, badge = false)
+                md.events.forEachIndexed { i, e ->
+                    EvCard(app, e, badge = false, tag = "cal_ev_$i") { app.festMonth = month; app.festTab = 0; app.push(Route.Festivals) }
+                }
             }
         }
     }
@@ -158,7 +174,7 @@ private fun DayCell(app: AppState, date: LocalDate, d: DayPanchang?, isToday: Bo
     val bg = if (isToday) c.hlb else Color.Transparent
     Box(
         Modifier.size(width = 46.dp, height = 50.dp).clip(RoundedCornerShape(12.dp)).background(bg)
-            .clickable { app.openPanchang(date) },
+            .tag("cal_day_${date.dayOfMonth}").clickable { app.openPanchang(date) },
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(Modifier.padding(top = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -190,7 +206,7 @@ fun StateChip(app: AppState) {
     val name = rememberLoad(app, "states") { app.repo.states() }.get()?.firstOrNull { it.code == app.stateCode }?.nameHi ?: S.chooseState
     Row(
         Modifier.clip(RoundedCornerShape(18.dp)).background(c.card).border(1.dp, c.bd, RoundedCornerShape(18.dp))
-            .clickable { app.push(Route.StatePicker) }.padding(horizontal = 12.dp, vertical = 5.dp),
+            .tag("state_chip").clickable { app.push(Route.StatePicker) }.padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DmIcon(Ic.Flag, tint = c.hl, size = 18.dp)
@@ -202,7 +218,22 @@ fun StateChip(app: AppState) {
     }
 }
 
-/** आगामी पर्व: month list with tabs (all / festivals / vrat), past rows behind a toggle. */
+/** Vrat sub-chip key of a vrat row (prototype VK): pu, ek, pr, sh, sa, am, sk, ot. */
+fun vratKey(e: CalendarEvent): String {
+    val n = e.nameHi
+    return when {
+        n.contains("संक्रांति") -> "sk"
+        e.kind == EventKind.EKADASHI || n.contains("एकादशी") -> "ek"
+        n.contains("प्रदोष") -> "pr"
+        n.contains("शिवरात्रि") -> "sh"
+        n.contains("संकष्ट") || n.contains("चौथ") -> "sa"
+        e.tithiHi == "पूर्णिमा" || n.contains("पूर्णिमा") -> "pu"
+        e.tithiHi == "अमावस्या" || n.contains("अमावस्या") -> "am"
+        else -> "ot"
+    }
+}
+
+/** आगामी पर्व: tabs (all / festivals / vrat + vrat chips), month head with date sheet, upcoming rows of the month. */
 @Composable
 fun FestivalsScreen(app: AppState) {
     val c = Dm.c
@@ -210,64 +241,74 @@ fun FestivalsScreen(app: AppState) {
     val month = app.festMonth
     val cityId = app.cityId
     val state = app.stateCode
+    var vk by remember { mutableStateOf(app.prefs.get("panchang_vk") ?: "") }
     val range = rememberLoad(app, cityId, "range") { app.repo.range(cityId) }.get()
     val load = rememberLoad(app, cityId, month, state) {
         app.repo.events(cityId, month, month.withDayOfMonth(month.lengthOfMonth()), state).filter { it.period == null }
     }
     Column(Modifier.fillMaxSize()) {
-        TabStrip(S.festTabs, app.festTab, { app.festTab = it })
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+        PTabs(S.festTabs, app.festTab, { app.festTab = it }, "fest_tab")
+        SwipeBox(app.festTab, S.festTabs.size, { app.festTab = it }, Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(14.dp))
             val thisMonth = today.withDayOfMonth(1)
-            MonthHead(
+            PMonthHead(
                 S.monthYear(month),
                 onPrev = if (month > thisMonth) ({ app.festMonth = month.minusMonths(1); app.festPast = false }) else null,
                 onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.festMonth = month.plusMonths(1); app.festPast = false }) else null,
+                onPick = {
+                    openDatePicker(app, month, null) { d ->
+                        if (d.withDayOfMonth(1) < thisMonth) app.toast(P.noMonthData) else app.festMonth = d.withDayOfMonth(1)
+                    }
+                },
+                p = "fest",
             )
-            Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 10.dp, bottom = 24.dp)) {
+            if (app.festTab == 2) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dm.s.page, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    P.vratChips.forEachIndexed { i, (k, label) ->
+                        Chip(label, vk == k, { vk = k; app.prefs.put("panchang_vk", k) }, "fest_vk_$i")
+                    }
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 6.dp, bottom = 24.dp)) {
                 val all = load.get()
                 if (all == null) { ErrorCard(onRetry = { app.reload++ }); return@Column }
                 val shown = all.filter {
-                    when (app.festTab) { 1 -> F.isFestival(it); 2 -> F.isVrat(it); else -> true }
+                    when (app.festTab) {
+                        1 -> F.isFestival(it)
+                        2 -> F.isVrat(it) && (vk == "" || vratKey(it) == vk) || (vk == "sk" && vratKey(it) == "sk")
+                        else -> true
+                    }
                 }
                 val upcoming = shown.filter { it.date >= today }
-                val past = shown.filter { it.date < today }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Tx(S.monthAhead(upcoming.count { F.isFestival(it) }, upcoming.count { F.isVrat(it) }), Dm.t.s14, color = c.mut,
-                        maxLines = 2, modifier = Modifier.weight(1f).padding(start = 4.dp))
-                }
+                val upAll = all.filter { it.date >= today }
+                Tx(S.monthAhead(upAll.count { F.isFestival(it) }, upAll.count { F.isVrat(it) }), Dm.t.s14, color = c.mut,
+                    maxLines = 2, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                 Spacer(Modifier.height(8.dp))
                 StateChip(app)
                 Spacer(Modifier.height(12.dp))
-                if (upcoming.isEmpty() && past.isEmpty()) {
-                    Note(S.noneThisMonth)
-                }
+                if (upcoming.isEmpty()) Note(P.noneAhead, Modifier.padding(top = 2.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (e in upcoming) EvCard(app, e)
-                    if (past.isNotEmpty()) {
-                        Box(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(Dm.s.pillRadius)).clickable { app.festPast = !app.festPast }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Tx(S.pastToggle(past.size, app.festPast), Dm.t.s16, color = c.hl, bold = true) }
-                        if (app.festPast) for (e in past) EvCard(app, e)
-                    }
+                    upcoming.forEachIndexed { i, e -> EvCard(app, e, tag = "fest_ev_$i") }
                 }
-                if (shown.any { it.kind == EventKind.EKADASHI }) Note(S.ekadashiNote)
+                Note(P.festNote)
             }
+        }
         }
     }
 }
 
 /** Event row card (prototype .ev): date badge, name, tithi, regional state, day count. */
 @Composable
-fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true) {
+fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? = null, onClick: (() -> Unit)? = null) {
     val c = Dm.c
     val n = ChronoUnit.DAYS.between(app.today(), e.date)
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().softShadow(shape, 3.dp).clip(shape).background(c.card).border(1.dp, c.bd, shape)
-            .clickable { app.sheet = Sheet.Event(e) }.padding(horizontal = 12.dp, vertical = 10.dp),
+            .let { if (tag != null) it.tag(tag) else it }
+            .clickable { if (onClick != null) onClick() else app.sheet = Sheet.Event(e) }.padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -304,7 +345,7 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true) {
         }
         if (badge) {
             Spacer(Modifier.width(8.dp))
-            if (n < 0) Tx(S.gone, Dm.t.s14, color = c.mut, maxLines = 1)
+            if (n < 0) Tx(when (n) { -1L -> P.yesterdayWas; -2L -> P.dayBeforeWas; else -> S.gone }, Dm.t.s14, color = c.mut, maxLines = 1)
             else Box(
                 Modifier.clip(RoundedCornerShape(10.dp)).background(if (n == 0L) c.green else c.hlb).padding(horizontal = 10.dp, vertical = 1.dp),
             ) { Tx(S.inDays(n), Dm.t.px(14.5f, 1.3f), color = if (n == 0L) Color.White else c.onHl, bold = true, maxLines = 1) }
@@ -312,23 +353,30 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true) {
     }
 }
 
-/** Event details in the bottom sheet: kind, tithi, muhurat, parana, period, note. */
+/** Event sheet (prototype openSheet 'ev'): icon, name, kind badge, share; date card; description; next dates. */
 @Composable
 fun ColumnScope.EventDetails(app: AppState, e: CalendarEvent) {
-    val c = Dm.c
-    Tx(e.nameHi, Dm.t.s24, color = c.hl, bold = true)
-    Tx("${S.weekday(e.date)}, ${S.dateLong(e.date)}", Dm.t.s16, color = c.mut)
-    Spacer(Modifier.height(10.dp))
-    var i = 0
-    val lw = 96.dp
-    KvRow(S.kind, zebra(i++), labelWidth = lw) { KvValue(F.kind(e.kind)) }
-    e.tithiHi?.let { KvRow(S.tithi, zebra(i++), labelWidth = lw) { KvValue(it) } }
-    e.muhurat?.let { m -> KvRow(S.muhurat, zebra(i++), labelWidth = lw) { KvValue(if (m.start == m.end) F.at(e.date, m.start) else "${F.at(e.date, m.start)} – ${F.at(e.date, m.end)}", style = Dm.t.s16, maxLines = 2) } }
-    e.parana?.let { p -> KvRow(S.parana, zebra(i++), labelWidth = lw) { KvValue("${F.at(e.date, p.start)} – ${F.at(e.date, p.end)}", style = Dm.t.s16, maxLines = 2) } }
-    e.period?.let { p -> KvRow(S.period, zebra(i++), labelWidth = lw) { KvValue("${F.at(e.date, p.start)} – ${F.at(e.date, p.end)}", style = Dm.t.s16, maxLines = 2) } }
-    if (e.states.isNullOrEmpty()) KvRow(S.region, zebra(i++), labelWidth = lw) { KvValue(S.panIndia, color = c.tx, style = Dm.t.s16) }
-    e.noteHi?.let { Tx(it, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp, start = 4.dp)) }
-    if (e.kind == EventKind.EKADASHI && e.noteHi == null) Tx(S.ekadashiNote, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
-    Spacer(Modifier.height(16.dp))
-    PillButton(S.openPanchang, { app.sheet = null; app.openPanchang(e.date) }, Modifier.fillMaxWidth(), icon = Ic.Panch)
+    val n = ChronoUnit.DAYS.between(app.today(), e.date)
+    val next = rememberLoad(app, app.cityId, e.id, "evnext") {
+        app.repo.events(app.cityId, e.date.plusDays(1), e.date.plusDays(400), app.stateCode)
+            .filter { it.nameHi == e.nameHi }.take(3)
+    }.get().orEmpty()
+    val time = when {
+        e.muhurat != null -> e.muhurat!!.let { m -> if (m.start == m.end) "${S.muhurat}: ${F.at(e.date, m.start)}" else "${S.muhurat}: ${F.at(e.date, m.start)} – ${F.at(e.date, m.end)}" }
+        e.parana != null -> e.parana!!.let { p -> "${S.parana}: ${F.at(e.date, p.start)} – ${F.at(e.date, p.end)}" }
+        e.period != null -> e.period!!.let { p -> "${F.at(e.date, p.start)} – ${F.at(e.date, p.end)}" }
+        else -> P.fullDay
+    }
+    InfoBody(
+        app, "ev", Ic.Fest, e.nameHi, F.kind(e.kind), bad = e.kind == EventKind.PANCHAK || e.kind == EventKind.GAND_MOOL,
+        weekday = S.weekday(e.date), date = S.dateLong(e.date), time = time,
+        small = listOfNotNull(e.tithiHi, if (e.states.isNullOrEmpty()) S.panIndia else null).joinToString(" · "),
+        chip = if (n >= 0) S.inDays(n) else "",
+        desc = e.noteHi ?: if (e.kind == EventKind.EKADASHI) S.ekadashiNote else P.festDesc,
+        occ = next.map { Occ(if (it.date.year != e.date.year) "${it.date.year}" else "", shortDate(it.date), S.wdShort(it.date), "") },
+        calDate = e.date,
+    ) {
+        Spacer(Modifier.height(16.dp))
+        PillButton(S.openPanchang, { app.sheet = null; app.openPanchang(e.date) }, Modifier.fillMaxWidth().tag("ev_panchang"), icon = Ic.Panch)
+    }
 }

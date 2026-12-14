@@ -1,0 +1,18 @@
+appId: com.devmandir.app
+name: Tools / compass (दिशा यंत्र)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: compass }
+- assertVisible: "दिशा यंत्र"
+- assertVisible: "दिशा जानने के लिए सेंसर की अनुमति दें"
+- assertVisible: "सही रीडिंग के लिए"
+- takeScreenshot: tools_compass_0
+- tapOn: { id: compass_start }
+- extendedWaitUntil:
+    visible: { id: compass_slider }
+    timeout: 6000
+- takeScreenshot: tools_compass_1
+- tapOn: { id: compass_slider }
+- assertVisible: "यम"
+- takeScreenshot: tools_compass_2

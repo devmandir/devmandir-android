@@ -1,0 +1,22 @@
+appId: com.devmandir.app
+name: वार के आराध्य
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: deva }
+- assertVisible: "वार के आराध्य"
+- assertVisible: "आज क्या करें"
+- takeScreenshot: mandir_deva_0
+- tapOn: { id: deva_day_0 }
+- assertVisible: "रविवार · सूर्य देव"
+- assertVisible: "ॐ घृणि सूर्याय नमः"
+- tapOn: { id: deva_day_1 }
+- assertVisible: "सोमवार · शिव जी"
+- tapOn: { id: deva_day_2 }
+- assertVisible: "मंगलवार · हनुमान जी"
+- takeScreenshot: mandir_deva_1
+- tapOn: { id: deva_jaap }
+- assertVisible: "जाप माला जल्द आएगी"
+- tapOn: { id: deva_share }
+- assertVisible: "शेयर कार्ड: नमूना"
+- takeScreenshot: mandir_deva_2

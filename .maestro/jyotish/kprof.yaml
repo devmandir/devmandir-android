@@ -1,0 +1,42 @@
+appId: com.devmandir.app
+name: Jyotish - birth profiles (kprof) and the birth sheet
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: kprof }
+- assertVisible: "जन्म प्रोफ़ाइल"
+- assertVisible: "अर्जुन"
+- assertVisible: "मेरी"
+- assertVisible: "डिफ़ॉल्ट"
+- assertVisible: "डिफ़ॉल्ट कुंडली से AI ज्योतिषी की चैट अपने-आप शुरू होती है"
+- takeScreenshot: jyotish_kprof_0
+# add: missing date/time -> toast
+- tapOn: { id: kprof_add }
+- assertVisible: "जन्म-विवरण भरें। यह आपकी प्रोफ़ाइल में सहेजा जाएगा।"
+- takeScreenshot: jyotish_kprof_1
+- tapOn: { id: birth_send }
+- assertVisible: { id: toast }
+- assertVisible: "जन्म तिथि और समय भरें"
+- tapOn: { id: birth_name }
+- inputText: "Mohan"
+- tapOn: { id: birth_date }
+- inputText: "01011990"
+- tapOn: { id: birth_time }
+- inputText: "1000"
+- tapOn: { id: birth_place }
+- inputText: "Jammu"
+- hideKeyboard
+- tapOn: { id: birth_send }
+- assertVisible: { id: toast }
+- assertVisible: "कुंडली सहेजी गई"
+- assertVisible: "Mohan"
+- takeScreenshot: jyotish_kprof_2
+# cancel closes the sheet
+- tapOn: { id: kprof_add }
+- tapOn: { id: birth_cancel }
+- assertNotVisible: "जन्म-विवरण भरें। यह आपकी प्रोफ़ाइल में सहेजा जाएगा।"
+# delete
+- tapOn: { id: kprof_del1 }
+- assertVisible: { id: toast }
+- assertVisible: "हटाया गया"
+- takeScreenshot: jyotish_kprof_3

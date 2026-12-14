@@ -1,0 +1,60 @@
+appId: com.devmandir.app
+name: Tools / settings (सेटिंग्स)
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: settings }
+- assertVisible: "सेटिंग्स"
+- assertVisible: "दिल्ली, भारत"
+- takeScreenshot: tools_settings_0
+# माह प्रणाली
+- tapOn: "अमांत"
+- assertVisible: "अमांत"
+- tapOn: "पूर्णिमांत"
+- takeScreenshot: tools_settings_1
+# ऐप भाषा: English is not ready yet
+- tapOn: "English"
+- assertVisible: { id: toast }
+- takeScreenshot: tools_settings_2
+# समय प्रारूप
+- tapOn: "12 घंटे"
+- assertVisible: "12 घंटे"
+- tapOn: "24 घंटे"
+- takeScreenshot: tools_settings_3
+# सूचनाएँ dialog
+- tapOn: { id: set_notif }
+- assertVisible: "मुझे इनकी सूचना दें…"
+- assertVisible: "गंड मूल"
+- tapOn: { id: notif_sw_1 }
+- takeScreenshot: tools_settings_4
+- tapOn: { id: notif_cancel }
+- assertNotVisible: "मुझे इनकी सूचना दें…"
+- tapOn: { id: set_notif }
+- tapOn: { id: notif_sw_4 }
+- tapOn: { id: notif_ok }
+- assertNotVisible: "मुझे इनकी सूचना दें…"
+- takeScreenshot: tools_settings_5
+# थीम and अक्षर का आकार (below the notifications row)
+- scrollUntilVisible:
+    element: { id: set_text }
+    direction: DOWN
+- tapOn: "डार्क"
+- takeScreenshot: tools_settings_6
+- tapOn: "लाइट"
+- tapOn: "A\\+"
+- takeScreenshot: tools_settings_7
+- tapOn: "A"
+# स्थान -> city picker, मेरा राज्य -> state picker
+- scrollUntilVisible:
+    element: { id: set_place }
+    direction: UP
+- tapOn: { id: set_place }
+- assertVisible: "शहर चुनें"
+- takeScreenshot: tools_settings_8
+- back
+- assertVisible: "सेटिंग्स"
+- tapOn: { id: set_state }
+- assertVisible: "राज्य चुनें"
+- takeScreenshot: tools_settings_9
+- back
+- assertVisible: "सेटिंग्स"

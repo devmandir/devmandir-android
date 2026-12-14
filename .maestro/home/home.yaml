@@ -1,0 +1,119 @@
+appId: com.devmandir.app
+name: Home tab - hero, ringtone strip, tiles, sections
+---
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: home }
+- assertVisible: "देव मंदिर"
+- assertVisible: { id: home_vedic }
+- takeScreenshot: home_home_1
+# karana pill expands the "more" box, second tap closes it
+- tapOn: { id: home_karana }
+- assertVisible: { id: home_more }
+- takeScreenshot: home_home_2
+- tapOn: { id: home_karana }
+- assertNotVisible: { id: home_more }
+# hero dots move the carousel
+- tapOn: { id: home_dot1 }
+- assertVisible: { id: home_slide1 }
+- takeScreenshot: home_home_3
+- tapOn: { id: home_dot0 }
+# ringtone strip -> भक्ति रिंगटोन
+- tapOn: { id: home_ringtone }
+- assertVisible: { text: "भक्ति रिंगटोन", optional: true }
+- takeScreenshot: home_home_4
+- back
+# tiles
+- tapOn: { id: home_tile_kundli }
+- assertVisible: { text: "कुंडली", optional: true }
+- takeScreenshot: home_home_5
+- back
+- tapOn: { id: home_tile_milan }
+- assertVisible: { text: "कुंडली मिलान", optional: true }
+- back
+- tapOn: { id: home_tile_kpdf }
+- assertVisible: { text: "रिपोर्ट्स", optional: true }
+- back
+- tapOn: { id: home_tile_rashi }
+- assertVisible: { text: "राशिफल", optional: true }
+- back
+- tapOn: { id: home_tile_palm }
+- back
+- tapOn: { id: home_tile_face }
+- back
+- tapOn: { id: home_tile_jaap }
+- assertVisible: { text: "जाप माला", optional: true }
+- back
+- tapOn: { id: home_tile_aichat }
+- takeScreenshot: home_home_6
+- tapOn: { id: nav_home }
+# upcoming festivals: card opens the event sheet
+- scrollUntilVisible: { element: { id: home_event_0 }, direction: DOWN }
+- tapOn: { id: home_event_0 }
+- takeScreenshot: home_home_7
+- back
+- scrollUntilVisible: { element: { id: home_all_fest }, direction: DOWN }
+- tapOn: { id: home_all_fest }
+- assertVisible: "आगामी पर्व"
+- takeScreenshot: home_home_8
+- back
+# आज का विशेष
+- scrollUntilVisible: { element: { id: home_sp_todo }, direction: DOWN }
+- assertVisible: "आज का विशेष"
+- tapOn: { id: home_sp_todo }
+- back
+- tapOn: { id: home_sp_mantra }
+- back
+- tapOn: { id: home_sp_rashi }
+- back
+- tapOn: { id: home_sp_muhurat }
+- assertVisible: "चौघड़िया"
+- tapOn: { id: nav_home }
+- scrollUntilVisible: { element: { id: home_rahu_panchang }, direction: DOWN }
+- takeScreenshot: home_home_9
+- tapOn: { id: home_rahu_panchang }
+- assertVisible: { text: "राहु काल", optional: true }
+- tapOn: { id: nav_home }
+# आज के आराध्य
+- scrollUntilVisible: { element: { id: home_ar_aarti }, direction: DOWN }
+- assertVisible: "आज के आराध्य"
+- tapOn: { id: home_ar_puja }
+- back
+- tapOn: { id: home_ar_aarti }
+- back
+# भक्ति साहित्य
+- scrollUntilVisible: { element: { id: home_aarti_0 }, direction: DOWN }
+- takeScreenshot: home_home_10
+- tapOn: { id: home_aarti_0 }
+- back
+- scrollUntilVisible: { element: { id: home_sh_chalisa }, direction: DOWN }
+- tapOn: { id: home_sh_chalisa }
+- assertVisible: { text: "हनुमान चालीसा", optional: true }
+- back
+- tapOn: { id: home_sh_bhajan }
+- back
+- tapOn: { id: home_sh_mantra }
+- back
+- scrollUntilVisible: { element: { id: home_all_sahitya }, direction: DOWN }
+- tapOn: { id: home_sh_katha }
+- back
+- tapOn: { id: home_all_sahitya }
+- back
+# टॉप मंदिर
+- scrollUntilVisible: { element: { id: home_temple_0 }, direction: DOWN }
+- assertVisible: "टॉप मंदिर"
+- tapOn: { id: home_temple_0 }
+- back
+- scrollUntilVisible: { element: { id: home_all_temples }, direction: DOWN }
+- tapOn: { id: home_all_temples }
+- tapOn: { id: nav_home }
+# आज का मंत्र
+- scrollUntilVisible: { element: { id: home_mantra_send }, direction: DOWN }
+- assertVisible: "आज का मंत्र"
+- tapOn: { id: home_mantra_send }
+- assertVisible: "WhatsApp शेयर: नमूना"
+- takeScreenshot: home_home_11
+- tapOn: { id: home_mantra_jaap }
+- assertVisible: { text: "जाप माला", optional: true }
+- back
+- assertVisible: "नमूना डेटा · असली गणना इंजन से आएगी"
