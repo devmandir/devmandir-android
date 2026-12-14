@@ -3,7 +3,7 @@ name: Virtual mandir (आज के दर्शन) - every button
 ---
 - runFlow:
     file: ../common/open.yaml
-    env: { SCREEN: mandir, THEME: ${THEME || 'light'} }
+    env: { SCREEN: mandir, THEME: light }
 - assertVisible: { id: aaj_ke_darshan_screen }
 - assertVisible: { id: nav_mandir }
 - takeScreenshot: mandir_vm_0_open
