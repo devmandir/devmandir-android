@@ -1,5 +1,6 @@
 package com.devmandir.app.ui.area.panchang
 
+import com.devmandir.app.panchang.atSunrise
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
     val range = rememberLoad(app, cityId, "range") { app.repo.range(cityId) }.get()
     val tithis = rememberLoad(app, cityId, month, "dp") {
         (1..month.lengthOfMonth()).map { k ->
-            try { app.repo.day(cityId, month.withDayOfMonth(k), null).tithis.first() } catch (e: Exception) { null }
+            try { app.repo.day(cityId, month.withDayOfMonth(k), null).let { it.atSunrise(it.tithis) } } catch (e: Exception) { null }
         }
     }.get().orEmpty()
     val today = app.today()

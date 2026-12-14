@@ -121,8 +121,14 @@ data class DayPanchang(
  * sunrise. One that runs past the next sunrise belongs to the next day's table, so no limb is listed on two
  * days (unless it runs through both sunrises).
  */
-fun DayPanchang.dayRows(list: List<NamedSpan>): List<NamedSpan> =
-    list.filterIndexed { i, s -> i == 0 || (s.end != null && s.end <= nextSunrise) }
+fun DayPanchang.dayRows(list: List<NamedSpan>): List<NamedSpan> {
+    // The data can start with one that ends exactly at sunrise (it belongs to the day before).
+    val fromSunrise = list.dropWhile { it.end != null && it.end <= sunrise }.ifEmpty { list }
+    return fromSunrise.filterIndexed { i, s -> i == 0 || (s.end != null && s.end <= nextSunrise) }
+}
+
+/** The one running at sunrise (skips one that ended exactly at sunrise). */
+fun DayPanchang.atSunrise(list: List<NamedSpan>): NamedSpan = dayRows(list).first()
 
 enum class EventKind { FESTIVAL, EKADASHI, VRAT, REGIONAL, GAND_MOOL, PANCHAK }
 

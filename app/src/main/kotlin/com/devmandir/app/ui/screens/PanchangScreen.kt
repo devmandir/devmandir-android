@@ -1,5 +1,6 @@
 package com.devmandir.app.ui.screens
 
+import com.devmandir.app.panchang.atSunrise
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -154,12 +155,12 @@ fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: St
 
 /** Next three dates with the same tithi (from the data), for the तिथि sheet. */
 private fun tithiOcc(app: AppState, d: DayPanchang): List<Occ> {
-    val ti = d.tithis.first().index ?: return emptyList()
+    val ti = d.atSunrise(d.tithis).index ?: return emptyList()
     val out = mutableListOf<Occ>()
     var k = 20L
     while (out.size < 3 && k < 120) {
         val x = try { app.repo.day(app.cityId, d.date.plusDays(k), null) } catch (e: Exception) { null } ?: break
-        if (x.tithis.first().index == ti) {
+        if (x.atSunrise(x.tithis).index == ti) {
             out += Occ("", shortDate(x.date), x.pakshaHi, S.wdShort(x.date))
             k += 25
         } else k++
@@ -172,7 +173,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     val c = Dm.c
     // City card: moon, city, "tithi, paksha पक्ष, masa", square button -> मेरी तिथि
     Spacer(Modifier.height(10.dp))
-    val t0 = d.tithis.first()
+    val t0 = d.atSunrise(d.tithis)
     DmCard(Modifier.fillMaxWidth().tag("pan_city"), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         onClick = { app.push(com.devmandir.app.ui.Route.CityPicker) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -346,7 +347,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         }
         Row(Modifier.fillMaxWidth().background(c.soft)) {
             val sunNak = d.sunNakshatraHi.substringBefore(" (")
-            val moonNak = d.nakshatras.first().name
+            val moonNak = d.atSunrise(d.nakshatras).name
             for ((l, v) in listOf(P2.sunNak to sunNak, P2.moonNak to moonNak)) {
                 Row(
                     Modifier.weight(1f).tag(if (l == P2.sunNak) "pan_sunnak" else "pan_moonnak").clickable { openPg(app, d, l, v) }.padding(horizontal = 4.dp, vertical = 5.dp),
@@ -375,8 +376,8 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     }
 
     // आज का चंद्रबल: signs counted from each birth sign to the moon's sign; 1,3,6,7,10,11 are good.
-    val moonR = d.moonSigns.first().index
-    val nakI = d.nakshatras.first().index
+    val moonR = d.atSunrise(d.moonSigns).index
+    val nakI = d.atSunrise(d.nakshatras).index
     if (moonR != null && nakI != null) {
         Spacer(Modifier.height(14.dp))
         DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {

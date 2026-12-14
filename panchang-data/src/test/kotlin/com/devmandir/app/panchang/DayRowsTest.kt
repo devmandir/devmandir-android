@@ -29,6 +29,8 @@ class DayRowsTest {
                     assertTrue(list.isNotEmpty(), "$city $date $limb empty")
                     val keys = list.map { key(d, it) }
                     assertEquals(keys.size, keys.toSet().size, "$city $date $limb listed twice: $list")
+                    // the first row is the one running at sunrise (not one that ended exactly at sunrise)
+                    list.first().end?.let { assertTrue(it > d.sunrise, "$city $date $limb first row ended at sunrise: ${list.first()}") }
                     // every row after the first ends before the next sunrise
                     list.drop(1).forEach { assertTrue(it.end!! <= d.nextSunrise, "$city $date $limb $it runs past next sunrise") }
                     // a row shown yesterday (other than one running through both sunrises) is not shown again today

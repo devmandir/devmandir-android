@@ -1,5 +1,6 @@
 package com.devmandir.app.ui.area.panchang
 
+import com.devmandir.app.panchang.atSunrise
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +102,7 @@ fun nextOccurrence(app: AppState, m: MtItem): LocalDate? {
     while (n < 400 && d <= range.endInclusive) {
         val day = try { app.repo.day(app.cityId, d, null) } catch (e: Exception) { return null }
         val masa = if (app.amanta) day.masaAmantaHi else day.masaPurnimantaHi
-        if (day.tithis.first().index == want && masa == masaName && !day.adhika) return d
+        if (day.atSunrise(day.tithis).index == want && masa == masaName && !day.adhika) return d
         d = d.plusDays(1); n++
     }
     return null
