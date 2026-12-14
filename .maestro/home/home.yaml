@@ -116,4 +116,4 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - tapOn: { id: home_mantra_jaap }
 - assertVisible: { text: "जाप माला", optional: true }
 - back
-- assertVisible: "नमूना डेटा · असली गणना इंजन से आएगी"
+- scrollUntilVisible: { element: "नमूना डेटा · असली गणना इंजन से आएगी", direction: DOWN }

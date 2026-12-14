@@ -45,6 +45,7 @@ name: Profile page (header profile icon)
 - tapOn: { id: acct_z2 }
 - takeScreenshot: home_acct_3
 - tapOn: { id: acct_z0 }
+- scrollUntilVisible: { element: "डार्क", direction: DOWN }
 - tapOn: "डार्क"
 - takeScreenshot: home_acct_4
 - tapOn: "लाइट"
