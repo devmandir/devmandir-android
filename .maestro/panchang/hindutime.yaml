@@ -17,6 +17,8 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - tapOn: { id: hindutime_gh }
 - eraseText: 5
 - inputText: "1"
+- hideKeyboard
+- scrollUntilVisible: { element: ".*1 घटी 35 पल 0 विपल.*" }
 - assertVisible: ".*1 घटी 35 पल 0 विपल = 0 घंटे 38 मिनट 0 सेकंड.*"
 - takeScreenshot: panchang_hindutime_2
 - hideKeyboard

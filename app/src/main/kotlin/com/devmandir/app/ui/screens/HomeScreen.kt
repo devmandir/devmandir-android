@@ -144,7 +144,7 @@ private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val pos by animateFloatAsState(page.toFloat(), tween(450), label = "hero")
-    LaunchedEffect(page, open) { if (!open) { delay(9000); page = (page + 1) % n } }
+    LaunchedEffect(page, open) { if (!open && !app.testMode) { delay(9000); page = (page + 1) % n } }
     val shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 22.dp, bottomStart = 22.dp)
     val limit = with(LocalDensity.current) { 50.dp.toPx() }
     Box(

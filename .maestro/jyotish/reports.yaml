@@ -43,6 +43,7 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - assertVisible: "रिपोर्ट मेरी रिपोर्ट्स में जुड़ गई"
 - assertVisible: "फिर से बनाएँ"
 - takeScreenshot: jyotish_rpd_2
+- scrollUntilVisible: { element: { id: rpd_myrep } }
 - tapOn: { id: rpd_myrep }
 - assertVisible: "मेरी रिपोर्ट्स"
 - assertVisible: "करियर रिपोर्ट · सीमा"

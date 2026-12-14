@@ -5,7 +5,7 @@ name: Tools / settings (सेटिंग्स)
     file: ../common/open.yaml
     env: { SCREEN: settings }
 - assertVisible: "सेटिंग्स"
-- assertVisible: "दिल्ली, भारत"
+- assertVisible: ".*दिल्ली, भारत"
 - takeScreenshot: tools_settings_0
 # माह प्रणाली
 - tapOn: "अमांत"

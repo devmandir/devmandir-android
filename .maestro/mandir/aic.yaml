@@ -5,8 +5,12 @@ name: Live AI chat (start, ask, end, rate) and chat history
     file: ../common/open.yaml
     env: { SCREEN: aichat }
 - tapOn: { id: aichat_card_1_chat }
-- assertVisible: "किसकी कुंडली से चैट करें?"
-- tapOn: { id: ai_pick_go }
+# with a default kundli the chat starts at once (prototype); otherwise the picker comes first
+- runFlow:
+    when:
+      visible: "किसकी कुंडली से चैट करें?"
+    commands:
+      - tapOn: { id: ai_pick_go }
 - assertVisible: "समाप्त"
 - assertVisible: "निःशुल्क चैट · शेष समय.*"
 - takeScreenshot: mandir_aic_0

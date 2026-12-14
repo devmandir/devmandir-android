@@ -16,4 +16,5 @@ name: Exit dialog on back at home
 - assertNotVisible: "ऐप से बाहर जाएँ?"
 - back
 - tapOn: { id: exit_go }
-- assertNotVisible: "देव मंदिर"
+# the app is closed (the launcher also shows a "देव मंदिर" icon label, so check the app itself)
+- assertNotVisible: { id: dm_root }

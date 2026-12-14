@@ -23,6 +23,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - tapOn: { id: pandit_rashi }
 - assertVisible: "अपनी राशि चुनें"
 - back
+- scrollUntilVisible: { element: { id: pandit_milan } }
 - tapOn: { id: pandit_milan }
 - assertVisible: "वर का विवरण"
 - back

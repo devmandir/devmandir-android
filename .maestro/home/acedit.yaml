@@ -22,6 +22,8 @@ name: Edit profile page
 - assertVisible: "पुरुष"
 - tapOn: { id: gender_1 }
 - assertVisible: "पुरुष"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: acedit_pob } }
 - tapOn: { id: acedit_pob }
 - inputText: "Jammu"
 - hideKeyboard

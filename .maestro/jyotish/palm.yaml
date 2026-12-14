@@ -34,7 +34,7 @@ name: Jyotish - palm reading
 - extendedWaitUntil:
     visible: "आपकी हथेली का पठन"
     timeout: 6000
-- assertVisible: "नमूना रिपोर्ट"
+- scrollUntilVisible: { element: "नमूना रिपोर्ट" }
 - takeScreenshot: jyotish_palm_3
 - scrollUntilVisible: { element: { id: palm_share } }
 - assertVisible: "सारांश"

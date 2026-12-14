@@ -26,6 +26,8 @@ name: Jyotish - kundli milan and mres
 - scrollUntilVisible: { element: { id: milan_g_name } }
 - tapOn: { id: milan_g_name }
 - inputText: "Sita"
+- hideKeyboard
+- scrollUntilVisible: { element: { id: milan_g_date } }
 - tapOn: { id: milan_g_date }
 - inputText: "03021993"
 - tapOn: { id: milan_g_time }

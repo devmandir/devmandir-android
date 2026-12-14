@@ -21,7 +21,8 @@ name: पंचांग चक्र - city, date, time, wheel, पंचक
 - scrollUntilVisible:
     element: { id: pchakra_pstate }
     direction: DOWN
-- assertVisible: "प्रकार"
+# the पंचक card shows a type only while a पंचक runs (depends on today's date)
+- assertVisible: { text: "प्रकार", optional: true }
 - takeScreenshot: panchang_pchakra_3
 - scrollUntilVisible:
     element: { id: pchakra_city }

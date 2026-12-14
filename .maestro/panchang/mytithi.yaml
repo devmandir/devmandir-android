@@ -18,7 +18,14 @@ name: मेरी तिथि - पुण्यतिथि toggle, list actio
 - tapOn: { id: mytithi_wish_0 }
 - assertVisible: "WhatsApp शुभकामना संदेश: नमूना"
 - tapOn: { id: mytithi_gc_0 }
-- assertVisible: { id: toast }
+# the phone's calendar app opens with the event filled in: come back to the app
+- repeat:
+    while:
+      notVisible: { id: mytithi_gc_0 }
+    times: 3
+    commands:
+      - back
+- assertVisible: { id: mytithi_gc_0 }
 - takeScreenshot: panchang_mytithi_2
 # delete with confirm: keep, then delete
 - tapOn: { id: mytithi_del_0 }

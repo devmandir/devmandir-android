@@ -1,5 +1,8 @@
 package com.devmandir.app.ui.area.jyotish
 
+import com.devmandir.app.ui.components.DmPopup
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -114,9 +117,13 @@ fun JyInput(
 ) {
     val c = Dm.c
     var focused by remember { mutableStateOf(false) }
+    // Keep the cursor: when the parent rewrites the text (date/time masks add "/" or ":"), put the cursor at the end,
+    // otherwise the next digit lands before the added separator.
+    var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (tfv.text == value) tfv else TextFieldValue(value, TextRange(value.length))
     Box(modifier.then(inputBox(bad)), contentAlignment = Alignment.CenterStart) {
         BasicTextField(
-            value = value, onValueChange = onValue, singleLine = true,
+            value = shown, onValueChange = { nv -> tfv = nv; if (nv.text != value) onValue(nv.text) }, singleLine = true,
             textStyle = style.copy(color = c.tx),
             cursorBrush = SolidColor(c.hl),
             keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
@@ -189,7 +196,7 @@ fun DateInput(app: AppState, value: String, onValue: (String) -> Unit, tag: Stri
         JyInput(value, { onValue(maskDate(it)) }, "DD/MM/YYYY", tag, bad = bad, numeric = true, style = Dm.t.s14,
             trailing = { DtButton(Ic.Cal, "${tag}_btn") { open = !open } },
             onBlur = { if (value.isNotEmpty() && parseDMY(value) == null) app.toast("तिथि इस रूप में लिखें: 14/08/1990") })
-        if (open) Popup(alignment = Alignment.TopStart, offset = IntOffset(0, popDy(56)), onDismissRequest = { open = false },
+        if (open) DmPopup(alignment = Alignment.TopStart, offset = IntOffset(0, popDy(56)), onDismissRequest = { open = false },
             properties = PopupProperties(focusable = true)) {
             CalendarPop(parseDMY(value), tag) { d -> onValue("%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)); open = false }
         }
@@ -278,7 +285,7 @@ fun TimeInput(app: AppState, value: String, onValue: (String) -> Unit, tag: Stri
         JyInput(value, { onValue(maskTime(it)) }, "00:00", tag, bad = bad, numeric = true, style = Dm.t.s14,
             trailing = { DtButton(Ic.Time, "${tag}_btn") { open = !open } },
             onBlur = { if (value.isNotEmpty() && parseHM(value) == null) app.toast("समय 24 घंटे में लिखें: 18:10") })
-        if (open) Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, popDy(56)), onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+        if (open) DmPopup(alignment = Alignment.TopEnd, offset = IntOffset(0, popDy(56)), onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
             val cur = parseHM(value) ?: (6 to 0)
             var h by remember { mutableStateOf((cur.first % 12).let { if (it == 0) 12 else it }) }
             var mi by remember { mutableStateOf(cur.second) }
@@ -325,7 +332,7 @@ fun JySelect(value: String, options: List<String>, onSelect: (String) -> Unit, t
             Tx(value, Dm.t.s16, color = c.tx, maxLines = 1, modifier = Modifier.weight(1f))
             DmIcon(Ic.Down, tint = c.tx, size = 16.dp, stroke = 2.6f)
         }
-        if (open) Popup(alignment = Alignment.TopStart, offset = IntOffset(0, popDy(52)), onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+        if (open) DmPopup(alignment = Alignment.TopStart, offset = IntOffset(0, popDy(52)), onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
             val shape = RoundedCornerShape(12.dp)
             Column(Modifier.widthIn(min = 160.dp).softShadow(shape, 8.dp).clip(shape).background(c.card).border(1.dp, c.bd, shape)) {
                 options.forEachIndexed { i, o ->

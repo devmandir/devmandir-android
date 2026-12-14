@@ -30,6 +30,11 @@ name: ज्योतिषी विवरण
 - tapOn: { id: aiprof_call }
 - assertVisible: "कॉल की सुविधा जल्द आएगी"
 - tapOn: { id: aiprof_chat }
-- assertVisible: "किसकी कुंडली से चैट करें?"
+# the default kundli starts the chat at once
+- runFlow:
+    when:
+      visible: "किसकी कुंडली से चैट करें?"
+    commands:
+      - tapOn: { id: ai_pick_go }
+- assertVisible: { id: aic_end }
 - takeScreenshot: mandir_aiprof_4
-- tapOn: { id: ai_pick_cancel }

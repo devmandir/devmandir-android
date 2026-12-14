@@ -37,9 +37,18 @@ name: चैट tab (AI ज्योतिषी)
 - assertVisible: "ज्योतिषी विवरण"
 - takeScreenshot: mandir_aichat_6
 - back
-# chat -> kundli picker
+# leaving a profile without following asks once to follow
+- runFlow:
+    when:
+      visible: { id: ai_follow_yes }
+    commands:
+      - tapOn: { id: ai_follow_yes }
+# chat: with the default kundli it starts at once
 - tapOn: { id: aichat_card_1_chat }
-- assertVisible: "किसकी कुंडली से चैट करें?"
+- runFlow:
+    when:
+      visible: "किसकी कुंडली से चैट करें?"
+    commands:
+      - tapOn: { id: ai_pick_go }
+- assertVisible: { id: aic_end }
 - takeScreenshot: mandir_aichat_7
-- tapOn: { id: ai_pick_cancel }
-- assertNotVisible: "किसकी कुंडली से चैट करें?"

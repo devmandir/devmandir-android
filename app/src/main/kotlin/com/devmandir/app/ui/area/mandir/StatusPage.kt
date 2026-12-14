@@ -136,7 +136,7 @@ fun StatusScreen(app: AppState) {
     }
 
     // 8 s auto-advance + progress of the current bar (paused while dragging, a sheet is open or the pill is open).
-    val paused = dragging || app.sheet != null || open || app.tab != Tab.Status || app.stack.isNotEmpty()
+    val paused = app.testMode || dragging || app.sheet != null || open || app.tab != Tab.Status || app.stack.isNotEmpty()
     LaunchedEffect(s.idx, s.arm, paused) {
         if (paused) { fill.stop(); return@LaunchedEffect }
         fill.snapTo(0f)

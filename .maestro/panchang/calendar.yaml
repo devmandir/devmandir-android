@@ -5,7 +5,7 @@ name: मासिक calendar - month head, date sheet, day cells, event rows
     file: ../common/open.yaml
     env: { SCREEN: calendar }
 - assertVisible: "मासिक"
-- assertVisible: "पूर्णिमा"
+- assertVisible: ".*पूर्णिमा"
 - takeScreenshot: panchang_calendar_0
 - tapOn: { id: cal_mnext }
 - tapOn: { id: cal_mprev }

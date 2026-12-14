@@ -16,3 +16,16 @@ appId: com.devmandir.app
       visible: ".*isn.t responding.*"
     commands:
       - tapOn: "Wait"
+# right after the emulator starts, the launcher can come back over the app: open it again (same page)
+- runFlow:
+    when:
+      notVisible: { id: dm_root }
+    commands:
+      - launchApp:
+          stopApp: true
+          arguments:
+            dm_city: delhi
+            dm_theme: ${THEME || 'light'}
+            dm_screen: ${SCREEN || 'home'}
+      - waitForAnimationToEnd:
+          timeout: 3000

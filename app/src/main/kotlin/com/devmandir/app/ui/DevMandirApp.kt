@@ -192,6 +192,8 @@ class AppState(
         private set
     /** How long a toast stays (prototype: 1.8 s). Debug test runs make it longer so a slow emulator can read it. */
     var toastMs = 1800L
+    /** Debug test runs (Maestro): no auto-advance of carousels/stories, so a check sees a known slide. */
+    var testMode = false
     /** Resolved dark mode of the last frame (theme pref + system), for the platform's status bar. */
     var isDark by mutableStateOf(false)
         internal set

@@ -15,6 +15,7 @@ name: Drawer - every row opens its page
 # search box opens feature search
 - tapOn: { id: drawer_search }
 - assertVisible: { id: search_input }
+- hideKeyboard
 - back
 - tapOn: { id: hdr_left }
 - tapOn: { id: drawer_calendar }

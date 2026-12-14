@@ -11,7 +11,11 @@ name: चैट इतिहास and chat view
 - assertVisible: "श्री कृष्णमूर्ति"
 # make one chat, then see it in history
 - tapOn: { id: aichat_card_1_chat }
-- tapOn: { id: ai_pick_go }
+- runFlow:
+    when:
+      visible: "किसकी कुंडली से चैट करें?"
+    commands:
+      - tapOn: { id: ai_pick_go }
 - tapOn: { id: aic_end }
 - tapOn: { id: aic_end_yes }
 - tapOn: { id: aic_ended_ok }

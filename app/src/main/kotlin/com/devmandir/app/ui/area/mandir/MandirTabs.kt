@@ -71,7 +71,8 @@ object MdT {
 @Composable
 fun MandirScreen(app: AppState, arg: String? = null) {
     val s = app.tp
-    if (arg == "dir" && s.seg != 2) s.seg = 2
+    // opened as the directory: start on its segment once; the user can still switch segments
+    androidx.compose.runtime.LaunchedEffect(arg) { if (arg == "dir") s.seg = 2 }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp).testTag("mandir_seg")) {
             Seg(MdT.seg, s.seg, { s.seg = it })

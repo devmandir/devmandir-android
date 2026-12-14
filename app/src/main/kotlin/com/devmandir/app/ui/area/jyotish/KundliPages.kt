@@ -1,5 +1,6 @@
 package com.devmandir.app.ui.area.jyotish
 
+import com.devmandir.app.ui.components.DmPopup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -266,7 +267,7 @@ private fun ListRow(app: AppState, av: String, title: String, sub: String, tag: 
                 DmIcon(Ic.Dots, tint = c.mut, size = 22.dp)
             }
         }
-        if (menu) Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(-popDy(6), popDy(52)), onDismissRequest = { menu = false },
+        if (menu) DmPopup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(-popDy(6), popDy(52)), onDismissRequest = { menu = false },
             properties = PopupProperties(focusable = true)) {
             val shape = RoundedCornerShape(12.dp)
             Column(Modifier.widthIn(min = 120.dp).clip(shape).background(c.card).border(1.dp, c.bd, shape)) {

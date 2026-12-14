@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.Font
@@ -99,6 +100,7 @@ class MainActivity : ComponentActivity() {
         }
 
         // Ami's virtual mandir ("आज के दर्शन") is the mandir tab on Android.
+        com.devmandir.app.ui.components.PlatformMods.popupRoot = Modifier.semantics { testTagsAsResourceId = true }
         PlatformPages.virtualMandir = { st -> VirtualMandirPage(st) }
 
         setContent {
@@ -111,7 +113,7 @@ class MainActivity : ComponentActivity() {
                     nowMinutes = { LocalTime.now(IST).let { it.hour * 60 + it.minute } },
                     requestLocation = requestLocation,
                     platform = platform,
-                ).also { if (BuildConfig.DEBUG) { if (intent?.hasExtra("dm_screen") == true) it.toastMs = 6000L; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
+                ).also { if (BuildConfig.DEBUG) { if (intent?.hasExtra("dm_screen") == true) { it.toastMs = 15000L; it.testMode = true }; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
             }
             // Status and navigation bars follow the app's theme (light, dark or system), not only the system.
             val onTemple = state.tab == Tab.Mandir && state.stack.isEmpty()
@@ -130,7 +132,7 @@ class MainActivity : ComponentActivity() {
             }
             CompositionLocalProvider(LocalDmFont provides notoSans) {
                 // Test tags become resource ids, so Maestro / UiAutomator can find buttons by id.
-                Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+                Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("dm_root")) {
                     DevMandirApp(state, systemDark = isSystemInDarkTheme(), images = images)
                 }
             }
