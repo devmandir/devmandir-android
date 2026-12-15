@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -81,7 +82,14 @@ fun HomeLower(app: AppState, d: DayPanchang?, nowMin: Int, hour: Long) {
 
     // ---- आज के आराध्य ----
     SecCard(H.aradhya, bannerNo(2, hour), tag = "home_sec_aradhya") {
-        Tx("${w.vara} · ${H.dayOf(w.deity)}", Dm.t.s18, color = c.tx, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+        Row(Modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            DevaPics.forTitle(w.deity)?.let { img(it) }?.let { pic ->
+                Image(pic, contentDescription = w.deity, contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).testTag("home_ar_pic"))
+                Spacer(Modifier.width(12.dp))
+            }
+            Tx("${w.vara} · ${H.dayOf(w.deity)}", Dm.t.s18, color = c.tx, maxLines = 1)
+        }
         NrRow(Ic.Sun, H.pujaOf(w.deity), H.pujaSub(w.color, w.bhog), "home_ar_puja") { app.open("deva") }
         NrRow(Ic.Lamp, H.startWith(w.aarti), H.listenRead, "home_ar_aarti") { app.open("lit", w.aarti) }
         Spacer(Modifier.height(10.dp))
@@ -177,7 +185,11 @@ private fun CardRow(items: List<Pair<String, String>>, icon: Ic, tagPrefix: Stri
                         .background(if (c.dark) Color(0xFF301D0F) else c.soft)
                         .border(1.dp, if (c.dark) Color(0xFF624424) else Color(0xFFEFE2C6), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center,
-                ) { DmIcon(icon, tint = c.hl.copy(alpha = .8f), size = 40.dp) }
+                ) {
+                    val pic = DevaPics.forTitle(title)?.let { img(it) }
+                    if (pic != null) Image(pic, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else DmIcon(icon, tint = c.hl.copy(alpha = .8f), size = 40.dp)
+                }
                 Spacer(Modifier.height(6.dp))
                 FitTx(title, Dm.t.s16, color = c.tx, bold = true)
                 Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)

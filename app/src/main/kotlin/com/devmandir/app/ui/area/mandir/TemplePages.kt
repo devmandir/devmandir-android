@@ -600,6 +600,11 @@ fun DevaScreen(app: AppState) {
                     Column(Modifier.fillMaxWidth().padding(top = 14.dp).softShadow(RoundedCornerShape(20.dp), 3.dp).clip(RoundedCornerShape(20.dp))
                         .background(Brush.linearGradient(listOf(wc1, wc2), Offset(0f, 0f), Offset(300f, 1100f))).padding(horizontal = 16.dp, vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
+                        com.devmandir.app.ui.area.home.DevaPics.byDay.getOrNull(s.wsel)?.let { com.devmandir.app.ui.components.img(it) }?.let { pic ->
+                            androidx.compose.foundation.Image(pic, contentDescription = w[1], contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.padding(bottom = 12.dp).size(150.dp).clip(RoundedCornerShape(24.dp))
+                                    .border(2.dp, Color(0x80FFE3A3), RoundedCornerShape(24.dp)).testTag("deva_pic"))
+                        }
                         Tx(TpT.todayVar, Dm.t.s14, color = Color(0xE6FFF1D6))
                         Tx(w[0] + "वार · " + w[1], Dm.t.s24, color = Color.White, bold = true, align = TextAlign.Center, modifier = Modifier.testTag("deva_title"))
                     }

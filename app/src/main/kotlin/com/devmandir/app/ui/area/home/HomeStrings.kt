@@ -226,3 +226,20 @@ object H {
         "खाता कैसे हटाएँ?" to "प्रोफ़ाइल में सबसे नीचे \"खाता हटाएँ\" चुनें।",
     )
 }
+
+/** Ami's deity pictures (assets/ui/deva_*.webp, 360x360), index 0 = रविवार like [H.wd]. */
+object DevaPics {
+    val byDay = listOf("deva_surya.webp", "deva_shiv.webp", "deva_hanuman.webp", "deva_ganesh.webp",
+        "deva_vishnu.webp", "deva_lakshmi.webp", "deva_shani.webp")
+    /** Picture for an aarti or deity title such as "गणेश आरती" or "शनि देव"; null when none fits. */
+    fun forTitle(t: String): String? = when {
+        t.startsWith("सूर्य") -> byDay[0]
+        t.startsWith("शिव") -> byDay[1]
+        t.startsWith("हनुमान") -> byDay[2]
+        t.startsWith("गणेश") -> byDay[3]
+        t.startsWith("विष्णु") -> byDay[4]
+        t.startsWith("लक्ष्मी") -> byDay[5]
+        t.startsWith("शनि") -> byDay[6]
+        else -> null
+    }
+}

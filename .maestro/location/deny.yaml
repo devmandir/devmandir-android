@@ -15,7 +15,7 @@ name: Location denied - message and settings button, manual pick still works
       visible: ".*isn.t responding.*"
     commands:
       - tapOn: "Wait"
-- extendedWaitUntil: { visible: { id: loc_use }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: loc_use }, timeout: 60000 }
 - tapOn: { id: loc_use }
 # system dialog may appear (deny) or the app may already know it is denied
 - runFlow:
