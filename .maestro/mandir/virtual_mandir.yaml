@@ -38,6 +38,10 @@ name: Virtual mandir (आज के दर्शन) - every button
       - swipe:
           from: { id: darshan_top_temple_chips_row }
           direction: LEFT
+# the pill can show only half at the right edge: one more swipe brings it fully on screen
+- swipe:
+    from: { id: darshan_top_temple_chips_row }
+    direction: LEFT
 - tapOn: { id: darshan_shrine_pill_btn }
 - assertVisible: "श्री दरबार एवं गर्भगृह दर्शन चुनें"
 - takeScreenshot: mandir_vm_7_shrines

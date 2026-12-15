@@ -32,6 +32,10 @@ sleep 25
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_HOME || true
 adb install -r "$APK"
+# Compile the app ahead of time, as a phone does for a Play Store app (baseline profile + background
+# compile). Fresh-installed code on the emulator runs interpreted and its first frame can take 10+ s,
+# long enough for Android to close the app as "not responding".
+timeout 300 adb shell cmd package compile -m speed -f com.devmandir.app || true
 # warm-up: open the app once so the launcher's first-start work is over before the first flow
 # keep opening it until it stays in front for 20 s (a fresh emulator's launcher can take the screen back for a while)
 for i in $(seq 1 6); do
