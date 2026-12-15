@@ -12,7 +12,8 @@ android {
         applicationId = "com.devmandir.app"      // placeholder package name; change before the Play Store
         minSdk = 26                              // Android 8.0+ (updater uses java.nio.file); covers ~97% of Indian phones
         targetSdk = 35
-        versionCode = 1
+        // CI sets the run number, so every new build installs over the one before it.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
         versionName = "0.1.0"
         // Panchang data update server. Placeholder until the domain exists: then no update check runs
         // and the app uses only the data inside the APK.
@@ -20,7 +21,19 @@ android {
         buildConfigField("String", "PANCHANG_DATA_KEY", "\"\"")   // base64 public key from publish.py keygen; "" = unsigned
     }
 
+    // One fixed debug key (app/debug.keystore) for every build, so a new debug APK installs over the
+    // previous one. Debug builds only; the Play Store build needs the owner's own release key.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug { signingConfig = signingConfigs.getByName("debug") }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
