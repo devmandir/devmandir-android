@@ -23,7 +23,7 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - eraseText: 5
 - inputText: "1"
 - hideKeyboard
-- scrollUntilVisible: { element: ".*1 घटी 35 पल 0 विपल.*" }
+- scrollUntilVisible: { element: ".*1 घटी 35 पल 0 विपल.*", centerElement: true }
 - assertVisible: ".*1 घटी 35 पल 0 विपल = 0 घंटे 38 मिनट 0 सेकंड.*"
 - takeScreenshot: panchang_hindutime_2
 - scrollUntilVisible:
@@ -33,7 +33,7 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - eraseText: 5
 - inputText: "1"
 - hideKeyboard
-- scrollUntilVisible: { element: ".*= 3 घटी 35 पल 0 विपल.*" }
+- scrollUntilVisible: { element: ".*= 3 घटी 35 पल 0 विपल.*", centerElement: true }
 - scrollUntilVisible:
     element: { id: hindutime_ik_time }
     direction: DOWN
@@ -45,5 +45,5 @@ name: वैदिक समय - clock, city, converters, इष्टकाल
 - tapOn: { id: hindutime_ik_date }
 - assertVisible: "तारीख़ चुनें"
 - tapOn: { id: dp_today }
-- scrollUntilVisible: { element: { id: hindutime_ikres } }
+- scrollUntilVisible: { element: { id: hindutime_ikres }, centerElement: true }
 - takeScreenshot: panchang_hindutime_3

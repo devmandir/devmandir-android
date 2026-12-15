@@ -48,17 +48,17 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - takeScreenshot: home_home_6
 - tapOn: { id: nav_home }
 # upcoming festivals: card opens the event sheet
-- scrollUntilVisible: { element: { id: home_event_0 }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_event_0 }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_event_0 }
 - takeScreenshot: home_home_7
 - back
-- scrollUntilVisible: { element: { id: home_all_fest }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_all_fest }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_all_fest }
 - assertVisible: "आगामी पर्व"
 - takeScreenshot: home_home_8
 - back
 # आज का विशेष
-- scrollUntilVisible: { element: { id: home_sp_todo }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_sp_todo }, direction: DOWN, centerElement: true }
 - assertVisible: "आज का विशेष"
 - tapOn: { id: home_sp_todo }
 - back
@@ -69,48 +69,48 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - tapOn: { id: home_sp_muhurat }
 - assertVisible: "चौघड़िया"
 - tapOn: { id: nav_home }
-- scrollUntilVisible: { element: { id: home_rahu_panchang }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_rahu_panchang }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_home_9
 - tapOn: { id: home_rahu_panchang }
 - assertVisible: { text: "राहु काल", optional: true }
 - tapOn: { id: nav_home }
 # आज के आराध्य
-- scrollUntilVisible: { element: { id: home_ar_aarti }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_ar_aarti }, direction: DOWN, centerElement: true }
 - assertVisible: "आज के आराध्य"
 - tapOn: { id: home_ar_puja }
 - back
 - tapOn: { id: home_ar_aarti }
 - back
 # भक्ति साहित्य
-- scrollUntilVisible: { element: { id: home_aarti_0 }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_aarti_0 }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_home_10
 - tapOn: { id: home_aarti_0 }
 - back
-- scrollUntilVisible: { element: { id: home_sh_chalisa }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_sh_chalisa }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_sh_chalisa }
 - assertVisible: { text: "हनुमान चालीसा", optional: true }
 - back
-- scrollUntilVisible: { element: { id: home_sh_bhajan }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_sh_bhajan }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_sh_bhajan }
 - back
-- scrollUntilVisible: { element: { id: home_sh_mantra }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_sh_mantra }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_sh_mantra }
 - back
-- scrollUntilVisible: { element: { id: home_all_sahitya }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_all_sahitya }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_sh_katha }
 - back
 - tapOn: { id: home_all_sahitya }
 - back
 # टॉप मंदिर
-- scrollUntilVisible: { element: { id: home_temple_0 }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_temple_0 }, direction: DOWN, centerElement: true }
 - assertVisible: "टॉप मंदिर"
 - tapOn: { id: home_temple_0 }
 - back
-- scrollUntilVisible: { element: { id: home_all_temples }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_all_temples }, direction: DOWN, centerElement: true }
 - tapOn: { id: home_all_temples }
 - tapOn: { id: nav_home }
 # आज का मंत्र
-- scrollUntilVisible: { element: { id: home_mantra_send }, direction: DOWN }
+- scrollUntilVisible: { element: { id: home_mantra_send }, direction: DOWN, centerElement: true }
 - assertVisible: "आज का मंत्र"
 - tapOn: { id: home_mantra_send }
 - assertVisible: "WhatsApp शेयर: जल्द उपलब्ध"
@@ -118,4 +118,4 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - tapOn: { id: home_mantra_jaap }
 - assertVisible: { text: "जाप माला", optional: true }
 - back
-- scrollUntilVisible: { element: "नमूना डेटा · असली गणना इंजन से आएगी", direction: DOWN }
+- scrollUntilVisible: { element: "नमूना डेटा · असली गणना इंजन से आएगी", direction: DOWN, centerElement: true }

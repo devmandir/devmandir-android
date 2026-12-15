@@ -44,33 +44,33 @@ name: Drawer - every row opens its page
 - tapOn: { id: drawer_muhurat_menu }
 - assertVisible: { id: drawer_muh_0 }
 - takeScreenshot: home_drawer_3
-- scrollUntilVisible: { element: { id: drawer_muh_2 }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_muh_2 }, direction: DOWN, centerElement: true }
 - tapOn: { id: drawer_muh_2 }
 - assertVisible: "चौघड़िया"
 - tapOn: { id: nav_home }
 - tapOn: { id: hdr_left }
-- scrollUntilVisible: { element: { id: drawer_hindutime }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_hindutime }, direction: DOWN, centerElement: true }
 - tapOn: { id: drawer_hindutime }
 - assertVisible: { text: "वैदिक समय", optional: true }
 - back
 - tapOn: { id: hdr_left }
-- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_drawer_4
 - tapOn: { id: drawer_ringtone }
 - assertVisible: { text: "भक्ति रिंगटोन", optional: true }
 - back
 - tapOn: { id: hdr_left }
-- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN, centerElement: true }
 - tapOn: { id: drawer_tools }
 - assertVisible: { text: "टूल्स", optional: true }
 - back
 - tapOn: { id: hdr_left }
-- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN, centerElement: true }
 - tapOn: { id: drawer_settings }
 - assertVisible: "सेटिंग्स"
 - back
 - tapOn: { id: hdr_left }
-- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN }
+- scrollUntilVisible: { element: { id: drawer_info }, direction: DOWN, centerElement: true }
 - tapOn: { id: drawer_info }
 - assertVisible: { text: "जानकारी", optional: true }
 - back

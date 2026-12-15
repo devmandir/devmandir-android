@@ -31,5 +31,5 @@ name: Tools / lit reader (पाठ)
 - scrollUntilVisible:
     element: "पढ़ने की विधि और लाभ"
     direction: DOWN
-- scrollUntilVisible: { element: "विज्ञापन-मुक्त पेज · नमूना" }
+- scrollUntilVisible: { element: "विज्ञापन-मुक्त पेज · नमूना", centerElement: true }
 - takeScreenshot: tools_lit_5

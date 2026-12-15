@@ -9,7 +9,7 @@ name: Refer and help pages
 - takeScreenshot: home_refer_1
 - tapOn: { id: refer_copy }
 - assertVisible: "कोड कॉपी हो गया"
-- scrollUntilVisible: { element: { text: "कैसे काम करता है" }, direction: DOWN }
+- scrollUntilVisible: { element: { text: "कैसे काम करता है" }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_refer_2
 - runFlow:
     file: ../common/open.yaml

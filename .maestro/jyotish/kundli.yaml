@@ -50,7 +50,7 @@ name: Jyotish - kundli (new / open tabs) and kres
 - tapOn: { id: kundli_place }
 - inputText: "Jammu"
 - hideKeyboard
-- scrollUntilVisible: { element: { id: kundli_go } }
+- scrollUntilVisible: { element: { id: kundli_go }, centerElement: true }
 - tapOn: { id: kundli_save }
 - tapOn: { id: kundli_save }
 - tapOn: { id: kundli_go }
@@ -59,7 +59,7 @@ name: Jyotish - kundli (new / open tabs) and kres
 - assertVisible: "लग्न कुंडली"
 - assertVisible: "Ram"
 - takeScreenshot: jyotish_kres_0
-- scrollUntilVisible: { element: "ग्रह स्थिति" }
+- scrollUntilVisible: { element: "ग्रह स्थिति", centerElement: true }
 - takeScreenshot: jyotish_kres_1
 - back
 # open tab: list, menu, delete, cloud

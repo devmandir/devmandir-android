@@ -25,7 +25,7 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - assertVisible: "रिपोर्ट विवरण"
 - assertVisible: "रिपोर्ट में क्या मिलेगा"
 - takeScreenshot: jyotish_rpd_0
-- scrollUntilVisible: { element: { id: rpd_go } }
+- scrollUntilVisible: { element: { id: rpd_go }, centerElement: true }
 - tapOn: { id: rpd_go }
 - assertVisible: "किसकी कुंडली से रिपोर्ट बनानी है?"
 - assertVisible: "अर्जुन"
@@ -43,7 +43,7 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - assertVisible: "रिपोर्ट मेरी रिपोर्ट्स में जुड़ गई"
 - assertVisible: "फिर से बनाएँ"
 - takeScreenshot: jyotish_rpd_2
-- scrollUntilVisible: { element: { id: rpd_myrep } }
+- scrollUntilVisible: { element: { id: rpd_myrep }, centerElement: true }
 - tapOn: { id: rpd_myrep }
 - assertVisible: "मेरी रिपोर्ट्स"
 - assertVisible: "करियर रिपोर्ट · सीमा"
@@ -53,7 +53,7 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - assertVisible: "PDF डाउनलोड: जल्द उपलब्ध"
 - tapOn: { id: myrep_sh0 }
 - assertVisible: "शेयर: जल्द उपलब्ध"
-- scrollUntilVisible: { element: { id: myrep_kpdf } }
+- scrollUntilVisible: { element: { id: myrep_kpdf }, centerElement: true }
 - takeScreenshot: jyotish_myrep_1
 - tapOn: { id: myrep_palm }
 - assertVisible: "पाम रीडिंग"
@@ -64,9 +64,9 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - tapOn: { id: myrep_kpdf }
 - assertVisible: "विस्तृत कुंडली रिपोर्ट"
 # two-profile report (milan): first, then second profile
-- scrollUntilVisible: { element: { id: kpdf_get_milan } }
+- scrollUntilVisible: { element: { id: kpdf_get_milan }, centerElement: true }
 - tapOn: { id: kpdf_get_milan }
-- scrollUntilVisible: { element: { id: rpd_go } }
+- scrollUntilVisible: { element: { id: rpd_go }, centerElement: true }
 - tapOn: { id: rpd_go }
 - assertVisible: "पहली कुंडली चुनें"
 - tapOn: { id: rpick_go }

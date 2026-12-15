@@ -23,11 +23,11 @@ name: Edit profile page
 - tapOn: { id: gender_1 }
 - assertVisible: "पुरुष"
 - hideKeyboard
-- scrollUntilVisible: { element: { id: acedit_pob } }
+- scrollUntilVisible: { element: { id: acedit_pob }, centerElement: true }
 - tapOn: { id: acedit_pob }
 - inputText: "Jammu"
 - hideKeyboard
-- scrollUntilVisible: { element: { id: acedit_save }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acedit_save }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_acedit_3
 - tapOn: { id: acedit_save }
 - assertVisible: "प्रोफ़ाइल सहेजी गई"

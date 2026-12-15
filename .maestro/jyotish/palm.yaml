@@ -10,10 +10,10 @@ name: Jyotish - palm reading
 - assertVisible: "अपनी हथेली की फ़ोटो जोड़ें"
 - takeScreenshot: jyotish_palm_0
 # button is disabled until a photo: tapping it shows nothing
-- scrollUntilVisible: { element: { id: palm_go } }
+- scrollUntilVisible: { element: { id: palm_go }, centerElement: true }
 - tapOn: { id: palm_go }
 - assertNotVisible: "आपकी हथेली की रेखाएँ पढ़ी जा रही हैं…"
-- scrollUntilVisible: { element: { id: palm_add }, direction: UP }
+- scrollUntilVisible: { element: { id: palm_add }, direction: UP, centerElement: true }
 - tapOn: { id: palm_add }
 - assertVisible: "हथेली की फ़ोटो जोड़ें"
 - assertVisible: "फ़ोटो खींचें"
@@ -29,14 +29,14 @@ name: Jyotish - palm reading
 - assertVisible: "हथेली की फ़ोटो जोड़ें"
 - tapOn: { id: photo_cam }
 - assertVisible: "बेहतर पठन के लिए"
-- scrollUntilVisible: { element: { id: palm_go } }
+- scrollUntilVisible: { element: { id: palm_go }, centerElement: true }
 - tapOn: { id: palm_go }
 - extendedWaitUntil:
     visible: "आपकी हथेली का पठन"
     timeout: 6000
-- scrollUntilVisible: { element: "नमूना रिपोर्ट" }
+- scrollUntilVisible: { element: "नमूना रिपोर्ट", centerElement: true }
 - takeScreenshot: jyotish_palm_3
-- scrollUntilVisible: { element: { id: palm_share } }
+- scrollUntilVisible: { element: { id: palm_share }, centerElement: true }
 - assertVisible: "सारांश"
 - takeScreenshot: jyotish_palm_4
 - tapOn: { id: palm_share }
@@ -45,11 +45,11 @@ name: Jyotish - palm reading
 # language switch re-renders the result
 - scrollUntilVisible: { element: { id: palm_lang_en }, direction: UP, centerElement: true }
 - tapOn: { id: palm_lang_en }
-- scrollUntilVisible: { element: "Life line" }
+- scrollUntilVisible: { element: "Life line", centerElement: true }
 - takeScreenshot: jyotish_palm_5
 - tapOn: { id: palm_lang_hi }
 - assertVisible: "जीवन रेखा"
-- scrollUntilVisible: { element: { id: palm_new } }
+- scrollUntilVisible: { element: { id: palm_new }, centerElement: true }
 - tapOn: { id: palm_new }
 - assertVisible: "हथेली की फ़ोटो जोड़ें"
 - tapOn: { id: photo_cancel }

@@ -28,37 +28,37 @@ name: Profile page (header profile icon)
 - tapOn: { id: acct_wallet }
 - assertVisible: "लेन-देन का इतिहास"
 - back
-- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_update }
 - assertVisible: "बदलाव सहेजें"
 - back
-- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_kprof }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_kprof }
 - assertVisible: { text: "जन्म प्रोफ़ाइल", optional: true }
 - back
-- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN, centerElement: true }
 - takeScreenshot: home_acct_2
 - tapOn: { id: acct_settings }
 - assertVisible: "सेटिंग्स"
 - back
-- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_theme }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_z2 }
 - takeScreenshot: home_acct_3
 - tapOn: { id: acct_z0 }
-- scrollUntilVisible: { element: "डार्क", direction: DOWN }
+- scrollUntilVisible: { element: "डार्क", direction: DOWN, centerElement: true }
 - tapOn: "डार्क"
 - takeScreenshot: home_acct_4
 - tapOn: "लाइट"
 - tapOn: "सिस्टम"
-- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_help }
 - assertVisible: "हमसे बात करें"
 - back
-- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_info }
 - assertVisible: { text: "जानकारी", optional: true }
 - back
-- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN }
+- scrollUntilVisible: { element: { id: acct_delete }, direction: DOWN, centerElement: true }
 - tapOn: { id: acct_logout }
 - assertVisible: "क्या आप लॉग आउट करना चाहते हैं?"
 - takeScreenshot: home_acct_5
@@ -74,6 +74,6 @@ name: Profile page (header profile icon)
 - inputText: "DELETE"
 - tapOn: { id: delacc_yes }
 - assertVisible: "खाता हटाना: प्रोटोटाइप में केवल संदेश"
-- scrollUntilVisible: { element: "नमूना · असली डेटा बैकएंड से जुड़ने पर आएगा", direction: DOWN }
+- scrollUntilVisible: { element: "नमूना · असली डेटा बैकएंड से जुड़ने पर आएगा", direction: DOWN, centerElement: true }
 - tapOn: { id: hdr_left }
 - assertVisible: "देव मंदिर"
