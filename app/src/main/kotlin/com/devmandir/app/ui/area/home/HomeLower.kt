@@ -94,10 +94,10 @@ fun HomeLower(app: AppState, d: DayPanchang?, nowMin: Int, hour: Long) {
         Tx(H.sahityaSub, Dm.t.s14, color = c.hl, maxLines = 1, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         CardRow(H.aartis, Ic.Lamp, "home_aarti") { title -> app.open("lit", title) }
         Spacer(Modifier.height(6.dp))
-        NrRow(Ic.Book, H.chalisa, H.chalisaSub, "home_sh_chalisa") { app.open("path", H.chalisa) }
-        NrRow(Ic.Music, H.bhajan, H.bhajanSub, "home_sh_bhajan") { app.open("sahitya", "भजन") }
-        NrRow(Ic.Star, H.mantraStotra, H.mantraStotraSub, "home_sh_mantra") { app.open("sahitya", "मंत्र") }
-        NrRow(Ic.Muhurt, H.katha, H.kathaSub, "home_sh_katha") { app.open("sahitya", "कथा") }
+        NrRow(Ic.Book, H.chalisa, H.chalisaSub, "home_sh_chalisa", image = "ico_sh_chalisa.webp") { app.open("path", H.chalisa) }
+        NrRow(Ic.Music, H.bhajan, H.bhajanSub, "home_sh_bhajan", image = "ico_sh_bhajan.webp") { app.open("sahitya", "भजन") }
+        NrRow(Ic.Star, H.mantraStotra, H.mantraStotraSub, "home_sh_mantra", image = "ico_sh_mantra.webp") { app.open("sahitya", "मंत्र") }
+        NrRow(Ic.Muhurt, H.katha, H.kathaSub, "home_sh_katha", image = "ico_sh_katha.webp") { app.open("sahitya", "कथा") }
         AllLink(H.allSahitya, "home_all_sahitya") { app.open("sahitya") }
         Spacer(Modifier.height(4.dp))
     }
