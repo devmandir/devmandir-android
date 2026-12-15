@@ -61,14 +61,17 @@ name: पंचांग tab - all 12 top tabs, date nav, limb sheets
 - assertVisible: "इस माह की भद्रा"
 - takeScreenshot: panchang_muhurat_bhadra
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
-- assertVisible: "सर्वार्थ सिद्धि योग"
+- assertVisible: "विवाह मुहूर्त"
 - takeScreenshot: panchang_muhurat_muhurat
+- scrollUntilVisible: { element: "सर्वार्थ सिद्धि योग", direction: DOWN }
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "लग्न तालिका"
 - takeScreenshot: panchang_muhurat_lagna
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "वर्तमान गोचर"
+- assertVisible: "शनि"
 - takeScreenshot: panchang_muhurat_gochar
+- scrollUntilVisible: { element: { id: goc_next }, direction: DOWN }
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "कुछ पूछना है?"
 - takeScreenshot: panchang_muhurat_ask

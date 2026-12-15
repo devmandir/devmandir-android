@@ -1,5 +1,14 @@
 package com.devmandir.app.ui.screens
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import com.devmandir.app.panchang.atSunrise
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -155,6 +164,7 @@ private fun DayPage(app: AppState, body: @Composable ColumnScope.(DayPanchang, I
             onToday = { app.panchangDate = app.today() },
             isToday = date == app.today(),
             p = "pan",
+            sizeFor = remember(date.year) { S.monthsHi.flatMap { m -> S.weekdaysHi.map { w -> "28 $m ${date.year}, $w" } } },
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, bottom = 24.dp)) {
             val d = load.get()
@@ -472,6 +482,24 @@ private fun WrapRow(i: Int, label: String, value: String, bad: Boolean) {
     }
 }
 
+/**
+ * Ami, 15 Dec: when the hora / choghadiya page opens, scroll the running slot into view, with some rows
+ * above and below it, so the reader does not have to look for it. Once per page (key [key]).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ScrollHere(key: String, content: @Composable () -> Unit) {
+    val req = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    var h by remember { mutableIntStateOf(0) }
+    Box(Modifier.fillMaxWidth().bringIntoViewRequester(req).onSizeChanged { h = it.height }) { content() }
+    LaunchedEffect(key) {
+        delay(250)
+        val pad = with(density) { 220.dp.toPx() }
+        try { req.bringIntoView(Rect(0f, -pad, 1f, h + pad)) } catch (_: Exception) {}
+    }
+}
+
 /** Choghadiya / hora: day and night cards; the running slot is marked when the date is today. */
 @Composable
 private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, nightList: List<NamedSpan>, now: Int?, quality: Boolean, p: String) {
@@ -484,7 +512,9 @@ private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, night
             list.forEachIndexed { i, s ->
                 val bad = quality && s.good == false
                 val tg = if (!quality) null else when (s.good) { true -> S.good; false -> S.bad; else -> null }
-                SlotRow(s.name, F.nspan(s), zebra(i), now = i == cur, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
+                if (i == cur) ScrollHere(p) {
+                    SlotRow(s.name, F.nspan(s), zebra(i), now = true, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
+                } else SlotRow(s.name, F.nspan(s), zebra(i), now = false, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
             }
         }
     }

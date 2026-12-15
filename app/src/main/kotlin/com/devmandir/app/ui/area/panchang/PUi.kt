@@ -1,5 +1,9 @@
 package com.devmandir.app.ui.area.panchang
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,15 +95,20 @@ fun PTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, prefix: S
                         .onGloballyPositioned { xs[i] = it.positionInParent().x.toInt() to it.size.width }
                         .tag("${prefix}_$i")
                         .clickable { onSelect(i) }
+                        // Ami, 15 Dec: a red line, in the selected label's own colour, under the open page.
+                        // (Drawn here: a fillMaxWidth child had no width in this sideways-scrolling row.)
+                        .drawBehind {
+                            if (on) {
+                                val lw = size.width - 12.dp.toPx(); val lh = 3.dp.toPx()
+                                drawRoundRect(c.hl, topLeft = Offset((size.width - lw) / 2, size.height - lh),
+                                    size = Size(lw, lh), cornerRadius = CornerRadius(lh / 2))
+                            }
+                        }
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = if (on) c.hl else c.mut,
                         weight = if (on) FontWeight.Medium else FontWeight.Normal, maxLines = 1, modifier = Modifier.offset(y = 2.dp))
-                    if (on) Box(
-                        Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.56f).height(3.dp)
-                            .clip(RoundedCornerShape(2.dp)).background(c.hlb)
-                    )
                 }
             }
         }
@@ -117,7 +126,8 @@ private fun ArrowBtn(icon: Ic, onClick: (() -> Unit)?, tag: String) {
 
 /** Peach date pill with ‹ › and "आज" (prototype .dn), with test tags "<p>_prev/_date/_next/_today". */
 @Composable
-fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick: () -> Unit, onToday: () -> Unit, isToday: Boolean, p: String) {
+fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick: () -> Unit, onToday: () -> Unit, isToday: Boolean, p: String,
+             sizeFor: List<String>? = null) {
     val c = Dm.c
     Row(Modifier.fillMaxWidth().padding(horizontal = Dm.s.page).padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         ArrowBtn(Ic.Back, onPrev, "${p}_prev")
@@ -129,9 +139,10 @@ fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick:
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Ami, 15 Dec: keep the date on one line (it had wrapped to two); shrink a little if it must.
-                FitTx(text, Dm.t.px(18f * 0.94f, 1.25f), color = c.tx, align = TextAlign.Center, minScale = 0.7f,
-                    modifier = Modifier.weight(1f, fill = false))
+                // Ami, 15 Dec: the date stays on one line and at one size for every day of the year (it had
+                // wrapped, at a bigger size, on long month/weekday names): the size is set by the widest date.
+                FitTx(text, Dm.t.px(18f * 0.94f, 1.25f), color = c.tx, align = TextAlign.Center, minScale = 0.55f,
+                    wrapLines = 1, sizeFor = sizeFor, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
                 Tx("▾", Dm.t.s14, color = c.hl)
             }

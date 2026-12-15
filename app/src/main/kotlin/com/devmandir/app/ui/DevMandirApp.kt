@@ -173,7 +173,13 @@ class AppState(
     val nowMinutes: () -> Int,
     private val requestLocation: (onResult: (LocResult) -> Unit) -> Unit,
     val platform: Platform = NoPlatform,
+    private val gocharText: () -> String? = { null },
 ) {
+    /** Planet positions for gochar and the muhurat rules (assets/gochar.json); null if missing or unreadable. */
+    val gochar: com.devmandir.app.panchang.GocharData? by lazy {
+        try { gocharText()?.let { com.devmandir.app.panchang.GocharData.parse(it) } } catch (e: Exception) { null }
+    }
+
     var savedCityId by mutableStateOf(prefs.get(PrefKeys.CITY))
         private set
     var savedState by mutableStateOf(prefs.get(PrefKeys.STATE))

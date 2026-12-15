@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.panchang.DayPanchang
 import com.devmandir.app.panchang.EventKind
+import com.devmandir.app.panchang.Muhurat
 import com.devmandir.app.panchang.Span
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.S
@@ -57,8 +58,8 @@ object P2 {
     const val doghatiNote = "दिन और रात के 15-15 मुहूर्त · सूर्योदय-सूर्यास्त और सूर्यास्त-अगले सूर्योदय को 15 बराबर भागों में बाँटकर"
     const val panchakNote = "समय पंचांग डेटा से · प्रकार आरंभ के वार से"
     const val bhadraNote = "समय पंचांग डेटा से · निवास भद्रा आरंभ के समय चंद्र राशि से"
-    const val muhuratNote = "सर्वार्थ सिद्धि और अमृत सिद्धि योग इस माह के पंचांग से गिने गए हैं। विवाह, गृह प्रवेश जैसे बाकी मुहूर्त जल्द जुड़ेंगे।"
-    const val gocharNote = "सूर्य और चंद्र की राशि पंचांग से है। बाकी ग्रहों का गोचर जल्द जुड़ेगा।"
+    const val muhuratNote = "तिथियाँ शास्त्रीय नियमों से गिनी गई हैं: तिथि, नक्षत्र, वार, सूर्य राशि (खरमास), चातुर्मास और गुरु-शुक्र अस्त, चुने गए शहर के पंचांग से। लग्न और व्यक्तिगत कुंडली नहीं देखी गई है, इसलिए शुभ कार्य से पहले पंडित जी से पुष्टि कर लें।"
+    const val gocharNote = "ग्रहों की स्थिति पंचांग इंजन (लाहिड़ी अयनांश) से, चुनी गई तारीख़ को सुबह 5:30 की। चंद्र अभी के समय का। समय भारतीय समय में।"
     /** Bhadra residence by the moon's sign (0 = मेष): स्वर्ग / पाताल / पृथ्वी. */
     fun bhadraLok(rashi: Int): String = when (rashi) {
         0, 1, 2, 7 -> "स्वर्ग"
@@ -198,24 +199,35 @@ fun BhadraTab(app: AppState) {
     }
 }
 
-/** मुहूर्त: month's muhurat dates per kind (prototype MUHD sample) + सर्वार्थ / अमृत सिद्धि योग days from the data. */
+/** मुहूर्त: this month's days for each kind (Muhurat rules over the city's panchang and gochar.json) + सर्वार्थ / अमृत सिद्धि योग days. */
 @Composable
 fun MuhuratTab(app: AppState) {
     val c = Dm.c
     val month = app.panchangDate.withDayOfMonth(1)
     val cityId = app.cityId
-    val yogaDays = rememberLoad(app, cityId, month, "yogadays") {
+    val all = rememberLoad(app, cityId, month, "muhurat2") {
+        val g = app.gochar
         val sa = mutableListOf<Int>(); val am = mutableListOf<Int>()
+        val per = Muhurat.kinds.map { mutableListOf<Int>() }
         for (k in 1..month.lengthOfMonth()) {
-            val d = try { app.repo.day(cityId, month.withDayOfMonth(k), null) } catch (e: Exception) { null } ?: continue
+            val date = month.withDayOfMonth(k)
+            val d = try { app.repo.day(cityId, date, null) } catch (e: Exception) { null } ?: continue
             if (d.specialYogas.any { it.name.contains("सर्वार्थ") }) sa += k
             if (d.specialYogas.any { it.name.contains("अमृत सिद्धि") }) am += k
+            if (g != null) {
+                val sun = g.sign("Su", date)
+                Muhurat.kinds.forEachIndexed { i, kind -> if (Muhurat.ok(kind, d, sun, g)) per[i] += k }
+            }
         }
-        sa to am
+        val cards = mutableListOf<Pair<String, List<Int>>>()
+        if (g != null) Muhurat.kinds.forEachIndexed { i, kind -> cards += kind.nameHi to per[i] }
+        cards += P.sarvarthaSiddhi to sa
+        cards += P.amritSiddhi to am
+        cards
     }.get()
     MonthTabPage(app, month) {
-        val cards = listOf(P.sarvarthaSiddhi to (yogaDays?.first ?: emptyList()), P.amritSiddhi to (yogaDays?.second ?: emptyList()))
-        cards.forEachIndexed { i, (name, days) ->
+        if (all == null) ErrorCard(onRetry = { app.reload++ })
+        else all.forEachIndexed { i, (name, days) ->
             DmCard(Modifier.fillMaxWidth().padding(top = 10.dp).tag("muh_$i"), shadow = 0.dp, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Tx(name, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.weight(1f))
@@ -234,44 +246,66 @@ fun MuhuratTab(app: AppState) {
     }
 }
 
-/** गोचर: sun and moon signs from the data, other planets from the prototype sample. */
+private val PLANETS = listOf("Su" to "सूर्य", "Ma" to "मंगल", "Me" to "बुध", "Ju" to "गुरु", "Ve" to "शुक्र", "Sa" to "शनि", "Ra" to "राहु", "Ke" to "केतु")
+
+private fun degMin(lon: Double): String {
+    val inSign = ((lon % 30) + 30) % 30
+    var dg = inSign.toInt(); var mn = Math.round((inSign - dg) * 60).toInt()
+    if (mn == 60) { dg += 1; mn = 0 }
+    return "$dg°${mn.toString().padStart(2, '0')}′"
+}
+
+/** गोचर: all nine planets for the chosen day, and what changes next (sign entries, वक्री / मार्गी), from gochar.json and the day file. */
 @Composable
 fun ColumnScope.GocharTab(app: AppState, d: DayPanchang) {
     val c = Dm.c
-    val cityId = app.cityId
-    // Next sun sign change: first later date whose sun sign differs (data).
-    val nextSun = rememberLoad(app, cityId, d.date, "nextsun") {
-        var k = 1L
-        var hit: DayPanchang? = null
-        while (k < 35 && hit == null) {
-            val x = try { app.repo.day(cityId, d.date.plusDays(k), null) } catch (e: Exception) { null }
-            if (x == null) break
-            if (x.sunSignHi != d.sunSignHi) hit = x
-            k++
-        }
-        hit
-    }.get()
+    val g = app.gochar
     Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
+    DmCard(Modifier.fillMaxWidth().tag("goc_now"), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(P.gocharNow)
-        val rows = listOf(Triple(P.sun, d.sunSignHi, ""), Triple(P.moon, d.moonSigns.first().name, ""))
+        val rows = mutableListOf<Triple<String, String, String>>()
+        fun add(code: String, name: String) {
+            val lon = g?.longitude(code, d.date)
+            if (lon == null) { if (code == "Su") rows += Triple(name, d.sunSignHi, ""); return }
+            val rs = P.rashis[rashiOfLon(lon)] + (if (code != "Ra" && code != "Ke" && g.retro(code, d.date)) " (वक्री)" else "")
+            rows += Triple(name, rs, degMin(lon))
+        }
+        add("Su", P.sun)
+        val m = if (d.date == app.today()) app.nowMinutes() else d.sunrise
+        val ml = moonLon(d, m)
+        rows += Triple(P.moon, ml?.let { P.rashis[rashiOfLon(it)] } ?: d.moonSigns.first().name, ml?.let { degMin(it) } ?: "")
+        PLANETS.drop(1).forEach { (code, name) -> add(code, name) }
         rows.forEachIndexed { i, (pl, r, deg) ->
-            KvRow(pl, zebra(i), labelWidth = 132.dp) {
-                Tx("$r ${P.rashiWord}", Dm.t.s18, color = c.good, maxLines = 1)
-                if (deg.isNotEmpty()) Tx(deg, Dm.t.s18, color = c.hl, bold = true, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+            KvRow(pl, zebra(i), labelWidth = 96.dp) {
+                Tx(r, Dm.t.s18, color = c.good, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                if (deg.isNotEmpty()) Tx(deg, Dm.t.s16, color = c.hl, bold = true, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
     Spacer(Modifier.height(14.dp))
-    DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
+    DmCard(Modifier.fillMaxWidth().tag("goc_next"), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(P.gocharNext)
-        val m0 = d.moonSigns.first()
-        val moonNext = d.moonSigns.getOrNull(1)
-        val rows = mutableListOf<Triple<String, String, String>>()
-        if (nextSun != null) rows += Triple(P.sun, P.enters(nextSun.sunSignHi), S.dateShort(nextSun.date))
-        if (moonNext != null && m0.end != null) rows += Triple(P.moon, P.enters(moonNext.name), F.t(m0.end))
-        rows.forEachIndexed { i, (pl, what, whenT) ->
-            KvRow(pl, zebra(i), time = whenT, labelWidth = 132.dp) { Tx(what, Dm.t.s18, color = c.good, maxLines = 1) }
+        val names = PLANETS.toMap()
+        class R(val t: java.time.LocalDateTime, val pl: String, val what: String)
+        val rows = mutableListOf<R>()
+        val m0 = d.moonSigns.first(); val moonNext = d.moonSigns.getOrNull(1)
+        if (moonNext != null && m0.end != null) rows += R(d.date.atStartOfDay().plusMinutes(m0.end!!.toLong()), P.moon, P.enters(moonNext.name))
+        if (g != null) {
+            val from = d.date.atStartOfDay()
+            PLANETS.forEach { (code, name) ->
+                g.ingresses.firstOrNull { it.planet == code && it.time.isAfter(from) }?.let { rows += R(it.time, name, P.enters(P.rashis[it.toSign])) }
+            }
+            listOf("Ma", "Me", "Ju", "Ve", "Sa").forEach { code ->
+                g.stations.firstOrNull { it.planet == code && it.time.isAfter(from) }?.let { rows += R(it.time, names.getValue(code), if (it.retro) "वक्री होंगे" else "मार्गी होंगे") }
+            }
+        }
+        rows.sortBy { it.t }
+        val horizon = d.date.plusMonths(12).atStartOfDay()
+        val shown = rows.filter { it.t.isBefore(horizon) }.take(10).ifEmpty { rows.take(3) }
+        shown.forEachIndexed { i, r ->
+            val dt = r.t.toLocalDate()
+            val whenT = if (dt == d.date) F.t(r.t.hour * 60 + r.t.minute) else if (dt.year == d.date.year) S.dateShort(dt) else S.dateLong(dt)
+            KvRow(r.pl, zebra(i), time = whenT, labelWidth = 76.dp) { Tx(r.what, Dm.t.s18, color = c.good, maxLines = 1) }
         }
     }
     Note(P2.gocharNote)

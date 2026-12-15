@@ -1,5 +1,6 @@
 package com.devmandir.app.ui.components
 
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.foundation.Image
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -169,6 +170,7 @@ fun FitTx(
     align: TextAlign? = null,
     minScale: Float = 0.72f,
     wrapLines: Int = 2,
+    sizeFor: List<String>? = null,
 ) {
     val base = style.copy(color = color, fontWeight = if (bold) FontWeight.Bold else style.fontWeight, textAlign = TextAlign.Start)
     TextAudit.sink?.invoke(text.text, base, (base.fontWeight ?: FontWeight.Normal) >= FontWeight.SemiBold)
@@ -179,6 +181,9 @@ fun FitTx(
     // does not fit, then draw it. Cheap enough for long lists and the first frame of home.
     val res = remember { arrayOfNulls<TextLayoutResult>(1) }
     val pos = remember { IntArray(2) }
+    // Widest of [sizeFor] per (width, font size): the font is picked to fit that one, so every value
+    // (each date of the year, say) is drawn at the same size instead of only the long ones shrinking.
+    val widest = remember(sizeFor) { HashMap<Long, Int>() }
     Spacer(
         modifier
             .semantics { this.text = text }
@@ -187,7 +192,11 @@ fun FitTx(
                 val maxW = c.maxWidth
                 var st = base
                 if (c.hasBoundedWidth) {
-                    val w = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width
+                    val own = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width
+                    val w = if (sizeFor.isNullOrEmpty()) own else maxOf(own,
+                        widest.getOrPut((maxW.toLong() shl 32) or base.fontSize.value.toBits().toLong().and(0xffffffffL)) {
+                            sizeFor.maxOf { measurer.measure(it, base, softWrap = false, maxLines = 1).size.width }
+                        })
                     if (w > maxW) {
                         val k = (maxW.toFloat() / w * 0.99f).coerceIn(minScale, 1f)
                         st = base.copy(fontSize = base.fontSize * k, lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * k else base.lineHeight)
@@ -225,7 +234,8 @@ fun FitTx(
     align: TextAlign? = null,
     minScale: Float = 0.72f,
     wrapLines: Int = 2,
-) = FitTx(AnnotatedString(text), style, modifier, color, bold, align, minScale, wrapLines)
+    sizeFor: List<String>? = null,
+) = FitTx(AnnotatedString(text), style, modifier, color, bold, align, minScale, wrapLines, sizeFor)
 
 /** "label <b>value</b>" helper: plain parts and coloured bold parts. */
 fun rich(vararg parts: Pair<String, SpanStyle?>): AnnotatedString {
@@ -336,6 +346,15 @@ fun TabStrip(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifi
                         .let { if (fill) it.weight(1f) else it }
                         .onGloballyPositioned { xs[i] = it.positionInParent().x.toInt() to it.size.width }
                         .clickable { onSelect(i) }
+                        // Ami, 15 Dec: a red line, in the selected label's own colour, under the open page.
+                        // (Drawn here: a fillMaxWidth child had no width in this sideways-scrolling row.)
+                        .drawBehind {
+                            if (on) {
+                                val lw = size.width - 12.dp.toPx(); val lh = 3.dp.toPx()
+                                drawRoundRect(c.hl, topLeft = Offset((size.width - lw) / 2, size.height - lh),
+                                    size = Size(lw, lh), cornerRadius = CornerRadius(lh / 2))
+                            }
+                        }
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -344,10 +363,6 @@ fun TabStrip(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifi
                         Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = if (on) c.hl else c.mut,
                             weight = if (on) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
                     }
-                    if (on) Box(
-                        Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.56f).height(3.dp)
-                            .clip(RoundedCornerShape(2.dp)).background(c.hlb)
-                    )
                 }
             }
         }

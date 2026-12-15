@@ -119,7 +119,8 @@ fun main(args: Array<String>) {
     for (s in shots) {
         if (only != null && only.none { s.name.startsWith(it) }) continue
         val prefs = MapPrefs("city_id" to s.city, "state_code" to s.state, "theme" to "system", *s.prefs.toTypedArray())
-        val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) })
+        val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) },
+            gocharText = { File(imagesDir.parentFile, "gochar.json").takeIf { it.isFile }?.readText() })
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
         val audit = if (System.getenv("AUDIT") != null) LinkedHashMap<String, String>() else null
