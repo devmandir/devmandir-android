@@ -76,6 +76,11 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.S
@@ -148,24 +153,39 @@ fun FitTx(
     align: TextAlign? = null,
     minScale: Float = 0.72f,
 ) {
-    val base = style.copy(color = color, fontWeight = if (bold) FontWeight.Bold else style.fontWeight)
-        .let { if (align != null) it.copy(textAlign = align) else it }
-    val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier, contentAlignment = if (align == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
-        val maxW = constraints.maxWidth
-        val scale = if (maxW == Constraints.Infinity) 1f else {
-            val w = measurer.measure(text, base.copy(textAlign = TextAlign.Start), softWrap = false, maxLines = 1).size.width
-            if (w <= maxW) 1f else (maxW.toFloat() / w * 0.99f).coerceIn(minScale, 1f)
-        }
-        BasicText(
-            text = text,
-            style = if (scale == 1f) base else base.copy(fontSize = base.fontSize * scale,
-                lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * scale else base.lineHeight),
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    val base = style.copy(color = color, fontWeight = if (bold) FontWeight.Bold else style.fontWeight, textAlign = TextAlign.Start)
+    val measurer = rememberTextMeasurer(cacheSize = 4)
+    val center = align == TextAlign.Center
+    val endAl = align == TextAlign.End || align == TextAlign.Right
+    // One plain layout (no sub-composition): measure the line at full size, shrink the font only if it
+    // does not fit, then draw it. Cheap enough for long lists and the first frame of home.
+    val res = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val pos = remember { IntArray(2) }
+    Spacer(
+        modifier
+            .semantics { this.text = text }
+            .drawBehind { if (text.length >= 0 && base.color.alpha >= 0f) res[0]?.let { drawText(it, topLeft = Offset(pos[0].toFloat(), pos[1].toFloat())) } }
+            .layout { m, c ->
+                val maxW = c.maxWidth
+                var st = base
+                if (c.hasBoundedWidth) {
+                    val w = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width
+                    if (w > maxW) {
+                        val k = (maxW.toFloat() / w * 0.99f).coerceIn(minScale, 1f)
+                        st = base.copy(fontSize = base.fontSize * k, lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * k else base.lineHeight)
+                    }
+                }
+                val r = measurer.measure(text, st, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1,
+                    constraints = if (c.hasBoundedWidth) Constraints(maxWidth = maxW) else Constraints())
+                res[0] = r
+                val w = maxOf(c.minWidth, r.size.width).coerceAtMost(maxW)
+                val h = maxOf(c.minHeight, r.size.height).coerceAtMost(c.maxHeight)
+                pos[0] = when { center -> (w - r.size.width) / 2; endAl -> w - r.size.width; else -> 0 }
+                pos[1] = (h - r.size.height) / 2
+                val pl = m.measure(Constraints.fixed(w, h))
+                layout(w, h) { pl.place(0, 0) }
+            },
+    )
 }
 
 @Composable

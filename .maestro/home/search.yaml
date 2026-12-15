@@ -4,6 +4,21 @@ name: Feature search (header search icon)
 - runFlow:
     file: ../common/open.yaml
     env: { SCREEN: home }
+# the very first flow on a slow, fresh emulator: the first frame of home can take a while
+- extendedWaitUntil:
+    visible: { id: hdr_search }
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: { id: hdr_search }
+    commands:
+      - runFlow:
+          file: ../common/open.yaml
+          env: { SCREEN: home }
+      - extendedWaitUntil:
+          visible: { id: hdr_search }
+          timeout: 40000
 - tapOn: { id: hdr_search }
 # the very first flow on a fresh emulator: the launcher can come back once more
 - runFlow:
