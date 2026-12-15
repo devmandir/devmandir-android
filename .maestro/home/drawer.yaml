@@ -1,11 +1,15 @@
 appId: com.devmandir.app
 name: Drawer - every row opens its page
 ---
-- runFlow:
-    file: ../common/open.yaml
-    env: { SCREEN: home }
-- tapOn: { id: hdr_left }
-- assertVisible: { id: drawer }
+# See home.yaml: on a fresh emulator the app can be closed just after its first slow frame.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: ../common/open.yaml
+          env: { SCREEN: home }
+      - tapOn: { id: hdr_left }
+      - assertVisible: { id: drawer }
 - assertVisible: "फ़ीचर खोजें"
 - takeScreenshot: home_drawer_1
 # text size chips

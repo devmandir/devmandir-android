@@ -45,6 +45,15 @@ for i in $(seq 1 6); do
   echo "warm-up: launcher in front, retry $i"
 done
 adb shell am force-stop com.devmandir.app || true
+# Second warm-up from cleared data, the way every flow starts (clearState). The first clean start
+# on a fresh emulator draws its first frame for 6-8 s (software GPU), and with error dialogs hidden
+# Android then closes the app as "not responding". Take that hit here, not in the first flow.
+for i in 1 2; do
+  adb shell pm clear com.devmandir.app >/dev/null 2>&1 || true
+  adb shell am start -n com.devmandir.app/.android.MainActivity --es dm_city delhi --es dm_screen home >/dev/null 2>&1 || true
+  sleep 25
+  adb shell am force-stop com.devmandir.app || true
+done
 adb shell input keyevent KEYCODE_HOME || true
 adb logcat -G 16M || true
 adb logcat -c

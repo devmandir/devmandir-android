@@ -1,15 +1,20 @@
 appId: com.devmandir.app
 name: Home tab - hero, ringtone strip, tiles, sections
 ---
-- runFlow:
-    file: ../common/open.yaml
-    env: { SCREEN: home }
-- assertVisible: "देव मंदिर"
-- assertVisible: { id: home_vedic }
-- takeScreenshot: home_home_1
-# karana pill expands the "more" box, second tap closes it
-- tapOn: { id: home_karana }
-- assertVisible: { id: home_more }
+# Often the first flow on a fresh emulator: the app can be closed as "not responding" just after its
+# first slow frame. Open it again then.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: ../common/open.yaml
+          env: { SCREEN: home }
+      - assertVisible: "देव मंदिर"
+      - assertVisible: { id: home_vedic }
+      - takeScreenshot: home_home_1
+      # karana pill expands the "more" box, second tap closes it
+      - tapOn: { id: home_karana }
+      - assertVisible: { id: home_more }
 - takeScreenshot: home_home_2
 - tapOn: { id: home_karana }
 - assertNotVisible: { id: home_more }
