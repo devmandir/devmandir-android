@@ -50,9 +50,9 @@ name: Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports 
 - takeScreenshot: jyotish_myrep_0
 - tapOn: { id: myrep_dl0 }
 - assertVisible: { id: toast }
-- assertVisible: "PDF डाउनलोड: नमूना"
+- assertVisible: "PDF डाउनलोड: जल्द उपलब्ध"
 - tapOn: { id: myrep_sh0 }
-- assertVisible: "शेयर: नमूना"
+- assertVisible: "शेयर: जल्द उपलब्ध"
 - scrollUntilVisible: { element: { id: myrep_kpdf } }
 - takeScreenshot: jyotish_myrep_1
 - tapOn: { id: myrep_palm }

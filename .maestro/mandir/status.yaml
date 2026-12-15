@@ -11,8 +11,6 @@ name: स्टेटस tab
 - assertVisible: "पसंद में जोड़ा"
 - tapOn: { id: status_like_0 }
 - assertVisible: "पसंद हटाई"
-- tapOn: { id: status_photo_0 }
-- assertVisible: { id: toast }
 - takeScreenshot: mandir_status_1
 - tapOn: { id: status_name_0 }
 - assertVisible: "शुभकामना में आपका नाम"

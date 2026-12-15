@@ -8,7 +8,7 @@ name: मंदिर दर्शन (directory page; desktop मंदिर t
 - assertVisible: "13 मंदिर · पास से दूर"
 - takeScreenshot: mandir_dir_0
 - tapOn: { id: mandir_city_change }
-- assertVisible: "शहर बदलना: नमूना"
+- assertVisible: "शहर बदलना: जल्द उपलब्ध"
 - tapOn: { id: mandir_mode_dev }
 - tapOn: { id: mandir_f_1 }
 - takeScreenshot: mandir_dir_1

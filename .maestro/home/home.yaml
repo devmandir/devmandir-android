@@ -113,7 +113,7 @@ name: Home tab - hero, ringtone strip, tiles, sections
 - scrollUntilVisible: { element: { id: home_mantra_send }, direction: DOWN }
 - assertVisible: "आज का मंत्र"
 - tapOn: { id: home_mantra_send }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "WhatsApp शेयर: जल्द उपलब्ध"
 - takeScreenshot: home_home_11
 - tapOn: { id: home_mantra_jaap }
 - assertVisible: { text: "जाप माला", optional: true }

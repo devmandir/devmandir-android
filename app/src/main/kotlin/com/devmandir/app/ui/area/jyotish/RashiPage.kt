@@ -96,7 +96,7 @@ fun RashiPage(app: AppState) {
                 JyData.RAREA.forEachIndexed { i, a ->
                     JyCard(Modifier.padding(top = 12.dp).testTag("rashi_area$i")) {
                         Tx(a, Dm.t.s18, color = c.tx, bold = true)
-                        Tx("[राशिफल का पाठ आगे जुड़ेगा]", Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.6f), color = c.mut, modifier = Modifier.padding(top = 6.dp))
+                        Tx("राशिफल का पाठ जल्द जुड़ेगा।", Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.6f), color = c.mut, modifier = Modifier.padding(top = 6.dp))
                     }
                 }
             }

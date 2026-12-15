@@ -63,9 +63,9 @@ object TpT {
     // live
     const val viewers = "1.2 हज़ार भक्त देख रहे हैं"
     const val official = "आधिकारिक प्रसारण"
-    const val playToast = "लाइव प्रसारण: नमूना"
-    const val favToast = "पसंदीदा में जोड़ा: नमूना"
-    const val waToast = "WhatsApp शेयर: नमूना"
+    const val playToast = "लाइव प्रसारण: जल्द उपलब्ध"
+    const val favToast = "पसंदीदा में जोड़ा"
+    const val waToast = "शेयर: जल्द उपलब्ध"
     const val nextAarti = "अगली आरती"
     const val sandhya = "संध्या आरती"
     const val remSet = "रिमाइंडर लगाएँ"
@@ -75,21 +75,21 @@ object TpT {
     const val remAdded = "रिमाइंडर लगा"
     const val remGone = "रिमाइंडर हटा"
     const val offer = "भाव अर्पित करें"
-    const val offerNote = "आज इतने भक्तों ने अर्पित किया · नमूना संख्या · निःशुल्क"
+    const val offerNote = "निःशुल्क"
     const val moreLive = "अन्य लाइव मंदिर"
     const val seeInfo = "मंदिर की जानकारी देखें"
-    const val liveNote = "इस पेज पर विज्ञापन नहीं · प्रसारण आधिकारिक चैनल से · नमूना"
+    const val liveNote = "इस पेज पर विज्ञापन नहीं · प्रसारण आधिकारिक चैनल से"
     // vd
-    const val vdNote = "इस पेज पर विज्ञापन नहीं · चित्र नमूना"
+    const val vdNote = "इस पेज पर विज्ञापन नहीं"
     // profile
     const val picture = "मंदिर का चित्र"
-    const val verified = "अंतिम सत्यापन: [तारीख़]"
+    const val verified = "अंतिम सत्यापन: जल्द"
     const val saveThis = "इस मंदिर को सहेजें"
     const val savedThis = "सहेजा हुआ · हटाने के लिए दबाएँ"
     const val savedT = "सहेजा गया"
     const val unsavedT = "सहेजा हुआ हटाया"
     const val intro = "परिचय"
-    const val introP = "[मंदिर का संक्षिप्त इतिहास और महत्व यहाँ आएगा]"
+    const val introP = "इस मंदिर का इतिहास और महत्व जल्द जोड़ा जाएगा।"
     const val darshan = "दर्शन और आरती"
     const val crowd = "भीड़ का अनुमान"
     const val fests = "आगामी उत्सव"
@@ -99,7 +99,7 @@ object TpT {
     const val nearTemples = "पास के मंदिर"
     const val save = "सहेजें"
     const val wrong = "गलत जानकारी?"
-    const val wrongToast = "जानकारी की रिपोर्ट: नमूना"
+    const val wrongToast = "रिपोर्ट करना: जल्द उपलब्ध"
     const val profNote = "बुकिंग ऐप में नहीं · केवल आधिकारिक साइट का लिंक"
     // deva
     const val todayDo = "आज क्या करें"
@@ -108,7 +108,7 @@ object TpT {
     const val jaap = "जाप माला"
     const val jaapToast = "जाप माला जल्द आएगी"
     const val shareCard = "शेयर कार्ड"
-    const val shareCardToast = "शेयर कार्ड: नमूना"
+    const val shareCardToast = "शेयर कार्ड: जल्द उपलब्ध"
 }
 
 /** Directory temple (prototype DT): name, city, state, deity, circuits, km from Jammu. */
@@ -428,14 +428,14 @@ fun VdScreen(app: AppState) {
             Spacer(Modifier.height(110.dp))
         }
         Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            VdBtn(Ic.Lamp, "vd_aarti") { app.toast("आरती: नमूना") }
-            VdBtn(Ic.Flower, "vd_flower") { app.toast("फूल अर्पित: नमूना") }
-            VdBtn(Ic.Shell, "vd_shankh") { app.toast("शंख: नमूना") }
+            VdBtn(Ic.Lamp, "vd_aarti") { app.toast("आरती: जल्द उपलब्ध") }
+            VdBtn(Ic.Flower, "vd_flower") { app.toast("फूल अर्पित: जल्द उपलब्ध") }
+            VdBtn(Ic.Shell, "vd_shankh") { app.toast("शंख: जल्द उपलब्ध") }
             VdBtn(Ic.Cal, "vd_panchang") { app.open("panchang") }
         }
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            VdBtn(Ic.Sun, "vd_jyoti") { app.toast("अखंड ज्योति: नमूना") }
-            VdBtn(Ic.Music, "vd_bhajan") { app.toast("भजन: नमूना") }
+            VdBtn(Ic.Sun, "vd_jyoti") { app.toast("अखंड ज्योति: जल्द उपलब्ध") }
+            VdBtn(Ic.Music, "vd_bhajan") { app.toast("भजन: जल्द उपलब्ध") }
         }
         Tx(TpT.vdNote, Dm.t.s12, color = Color(0xCCFFF1D6), align = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 16.dp))
@@ -477,8 +477,8 @@ fun ProfileScreen(app: AppState, arg: String?) {
         }
         // quick actions (.qa)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Triple(Ic.Route, "दिशा", "दिशा (मैप): नमूना"), Triple(null, "कॉल", "कॉल: नमूना"),
-                Triple(Ic.Globe, "वेबसाइट", "आधिकारिक वेबसाइट: नमूना"), Triple(Ic.Share, "शेयर", TpT.waToast)).forEachIndexed { k, (ic, l, t) ->
+            listOf(Triple(Ic.Route, "दिशा", "दिशा (मैप): जल्द उपलब्ध"), Triple(null, "कॉल", "कॉल: जल्द उपलब्ध"),
+                Triple(Ic.Globe, "वेबसाइट", "आधिकारिक वेबसाइट जल्द जुड़ेगी"), Triple(Ic.Share, "शेयर", TpT.waToast)).forEachIndexed { k, (ic, l, t) ->
                 Column(Modifier.weight(1f).testTag("profile_qa_$k").clip(RoundedCornerShape(16.dp)).background(c.soft).clickable { app.toast(t) }
                     .padding(vertical = 10.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (ic != null) DmIcon(ic, tint = c.hl, size = 24.dp) else MIcon(MIc.Phone, tint = c.hl, size = 24.dp)
@@ -500,12 +500,12 @@ fun ProfileScreen(app: AppState, arg: String?) {
         MCard {
             Ct2(TpT.intro)
             Tx(TpT.introP, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.55f), color = c.mut, modifier = Modifier.padding(bottom = 6.dp))
-            KvText("देवता", "[देवता]", false); KvText("स्थापना", "[विवरण]", true)
+            KvText("देवता", "—", false); KvText("स्थापना", "—", true)
         }
         Spacer(Modifier.height(12.dp))
         MCardFlat {
             Ct2(TpT.darshan, true)
-            listOf("दर्शन का समय" to "[सीज़न के अनुसार]", "मंगला आरती" to "[समय]", "संध्या आरती" to "[समय]", "एंट्री शुल्क" to "[विवरण]")
+            listOf("दर्शन का समय" to "—", "मंगला आरती" to "—", "संध्या आरती" to "—", "एंट्री शुल्क" to "—")
                 .forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
         }
         Spacer(Modifier.height(12.dp))
@@ -517,18 +517,18 @@ fun ProfileScreen(app: AppState, arg: String?) {
         Spacer(Modifier.height(12.dp))
         MCardFlat {
             Ct2(TpT.fests, true)
-            KvText("[तारीख़]", "[उत्सव का नाम]", false); KvText("[तारीख़]", "[उत्सव का नाम]", true)
+            KvText("उत्सव", "सूची जल्द जुड़ेगी", false)
         }
         Spacer(Modifier.height(12.dp))
         MCardFlat {
             Ct2(TpT.reach, true)
-            listOf("रेल" to "[विवरण]", "हवाई" to "[विवरण]", "सड़क" to "[विवरण]", "पता" to "[पूरा पता]").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
+            listOf("रेल" to "—", "हवाई" to "—", "सड़क" to "—", "पता" to "—").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
         }
         Spacer(Modifier.height(12.dp))
         MCard {
             Ct2(TpT.near)
-            val fac = listOf(Triple(Ic.Bed, "ठहरना", "ठहरने की जगह: नमूना"), Triple(Ic.Food, "भोजन", "भोजन: नमूना"),
-                Triple(Ic.Car, "पार्किंग", "पार्किंग: नमूना"), Triple(Ic.Plus, "चिकित्सा", "चिकित्सा: नमूना"))
+            val fac = listOf(Triple(Ic.Bed, "ठहरना", "ठहरने की जगह: जल्द उपलब्ध"), Triple(Ic.Food, "भोजन", "भोजन: जल्द उपलब्ध"),
+                Triple(Ic.Car, "पार्किंग", "पार्किंग: जल्द उपलब्ध"), Triple(Ic.Plus, "चिकित्सा", "चिकित्सा: जल्द उपलब्ध"))
             for (r in 0..1) {
                 Row(Modifier.fillMaxWidth().padding(top = if (r == 1) 8.dp else 0.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (k in 0..1) {
@@ -538,7 +538,7 @@ fun ProfileScreen(app: AppState, arg: String?) {
                             DmIcon(ic, tint = c.hl, size = 24.dp)
                             Spacer(Modifier.height(4.dp))
                             Tx(l, Dm.t.s16, color = c.tx, bold = true)
-                            Tx("[दूरी]", Dm.t.s14, color = c.mut)
+                            Tx("—", Dm.t.s14, color = c.mut)
                         }
                     }
                 }
@@ -547,7 +547,7 @@ fun ProfileScreen(app: AppState, arg: String?) {
         Spacer(Modifier.height(12.dp))
         MCardFlat {
             Ct2(TpT.rules, true)
-            listOf("ड्रेस कोड" to "[विवरण]", "मोबाइल / फ़ोटो" to "[विवरण]", "जूते-चप्पल" to "[विवरण]").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
+            listOf("ड्रेस कोड" to "—", "मोबाइल / फ़ोटो" to "—", "जूते-चप्पल" to "—").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
         }
         H2l(TpT.nearTemples)
         TileRow {

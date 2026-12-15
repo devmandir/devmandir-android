@@ -157,6 +157,11 @@ interface Platform {
     fun vibrate(ms: Long = 30) {}
     /** Closes the app (prototype's exit dialog "हाँ"). */
     fun exit() {}
+    /** Opens the phone's photo picker; the picked photo is kept for the स्टेटस cards (null = cancelled / not available). */
+    fun pickPhoto(onResult: (androidx.compose.ui.graphics.ImageBitmap?) -> Unit) { onResult(null) }
+    /** The kept स्टेटस photo, if any. */
+    fun savedPhoto(): androidx.compose.ui.graphics.ImageBitmap? = null
+    fun clearPhoto() {}
 }
 object NoPlatform : Platform
 

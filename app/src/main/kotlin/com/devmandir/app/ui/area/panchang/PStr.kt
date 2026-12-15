@@ -46,7 +46,7 @@ object P {
     const val ends = "समाप्ति"
     const val nextDates = "आगामी तारीख़ें"
     const val share = "साझा करें"
-    const val genericInfo = "इस अंग का विस्तृत विवरण असली डेटा जुड़ने पर यहाँ दिखेगा।"
+    const val genericInfo = ""
     const val fullDay = "पूरे दिन"
 
     // Slots
@@ -97,7 +97,7 @@ object P {
     // मुहूर्त tab
     fun nDays(n: Int) = "$n दिन"
     const val noMuhurat = "इस माह कोई मुहूर्त नहीं"
-    const val muhuratNote = "नमूना तिथियाँ · असली तिथियाँ पंचांग इंजन से आएँगी (सर्वार्थ सिद्धि और अमृत सिद्धि योग पंचांग डेटा से)"
+    const val muhuratNote = "सर्वार्थ सिद्धि और अमृत सिद्धि योग इस माह के पंचांग से गिने गए हैं। विवाह, गृह प्रवेश जैसे बाकी मुहूर्त जल्द जुड़ेंगे।"
     const val sarvarthaSiddhi = "सर्वार्थ सिद्धि योग"
     const val amritSiddhi = "अमृत सिद्धि योग"
     /** Prototype sample (MUHD): name, Nov 2026, Dec 2026, Jan 2027 day lists. */
@@ -119,7 +119,7 @@ object P {
     const val gocharNext = "आने वाले गोचर"
     const val rashiWord = "राशि"
     fun enters(r: String) = "$r में प्रवेश"
-    const val gocharNote = "सूर्य-चंद्र की राशि पंचांग डेटा से, अंश प्रोटोटाइप गणना से · बाकी ग्रह नमूना डेटा · असली स्थिति पंचांग इंजन से आएगी"
+    const val gocharNote = "सूर्य और चंद्र की राशि पंचांग से है। बाकी ग्रहों का गोचर जल्द जुड़ेगा।"
     /** Prototype sample (GN) for the planets the data does not have. */
     val gocharSample = listOf(
         Triple("मंगल", "मकर", "12°10′"), Triple("बुध", "वृश्चिक", "21°05′"), Triple("गुरु", "कर्क", "8°30′"),
@@ -153,7 +153,7 @@ object P {
     const val reminderOff = "रिमाइंडर हटा"
     const val whatsapp = "WhatsApp पर भेजें"
     const val whatsappToast = "WhatsApp खुल रहा है"
-    const val festDesc = "यह पर्व परंपरा के अनुसार मनाया जाता है। विस्तृत विधि, मुहूर्त और कथा असली डेटा जुड़ने पर यहाँ दिखेगी।"
+    const val festDesc = "यह पर्व परंपरा के अनुसार मनाया जाता है।"
     const val addedFrom = "देव मंदिर ऐप से जोड़ा गया"
     const val festNote = "पंचांग डेटा से · क्षेत्रीय पर्व आपके राज्य के अनुसार"
 
@@ -167,7 +167,7 @@ object P {
     const val gcalAdd = "Google Calendar में जोड़ें"
     const val gcalAdded = "कैलेंडर में जुड़ा"
     const val wish = "शुभकामना भेजें"
-    const val wishToast = "WhatsApp शुभकामना संदेश: नमूना"
+    const val wishToast = "शुभकामना संदेश भेजना: जल्द उपलब्ध"
     const val remove = "हटाएँ"
     const val addNew = "नया अवसर जोड़ें"
     const val gcalCardText = "किसी भी अवसर को हर साल दोहराने वाले कार्यक्रम के रूप में अपने Google Calendar में जोड़ सकते हैं। यह आपकी इच्छा पर है।"

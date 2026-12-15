@@ -8,11 +8,11 @@ name: लाइव दर्शन
 - assertVisible: "काशी विश्वनाथ"
 - takeScreenshot: mandir_live_0
 - tapOn: { id: live_play }
-- assertVisible: "लाइव प्रसारण: नमूना"
+- assertVisible: "लाइव प्रसारण: जल्द उपलब्ध"
 - tapOn: { id: live_fav }
-- assertVisible: "पसंदीदा में जोड़ा: नमूना"
+- assertVisible: "पसंदीदा में जोड़ा"
 - tapOn: { id: live_share }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "शेयर: जल्द उपलब्ध"
 - tapOn: { id: live_rem }
 - assertVisible: "रिमाइंडर लगा है"
 - takeScreenshot: mandir_live_1

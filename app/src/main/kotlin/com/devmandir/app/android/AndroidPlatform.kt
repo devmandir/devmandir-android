@@ -14,7 +14,10 @@ import android.provider.Settings
 import com.devmandir.app.ui.Platform
 
 /** Phone actions for the UI (settings screens, share, links, copy, vibration, exit). */
-class AndroidPlatform(private val activity: Activity) : Platform {
+class AndroidPlatform(
+    private val activity: Activity,
+    private val photoPicker: ((androidx.compose.ui.graphics.ImageBitmap?) -> Unit) -> Unit = { it(null) },
+) : Platform {
     private fun start(i: Intent): Boolean = try { activity.startActivity(i); true } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
 
     override fun openLocationSettings() { start(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
@@ -44,4 +47,8 @@ class AndroidPlatform(private val activity: Activity) : Platform {
     }
 
     override fun exit() { activity.finishAffinity() }
+
+    override fun pickPhoto(onResult: (androidx.compose.ui.graphics.ImageBitmap?) -> Unit) = photoPicker(onResult)
+    override fun savedPhoto() = PhotoStore.load(activity)
+    override fun clearPhoto() = PhotoStore.clear(activity)
 }

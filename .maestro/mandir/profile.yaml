@@ -8,13 +8,13 @@ name: मंदिर विवरण
 - assertVisible: "काशी विश्वनाथ"
 - takeScreenshot: mandir_profile_0
 - tapOn: { id: profile_qa_0 }
-- assertVisible: "दिशा (मैप): नमूना"
+- assertVisible: "दिशा (मैप): जल्द उपलब्ध"
 - tapOn: { id: profile_qa_1 }
-- assertVisible: "कॉल: नमूना"
+- assertVisible: "कॉल: जल्द उपलब्ध"
 - tapOn: { id: profile_qa_2 }
-- assertVisible: "आधिकारिक वेबसाइट: नमूना"
+- assertVisible: "आधिकारिक वेबसाइट जल्द जुड़ेगी"
 - tapOn: { id: profile_qa_3 }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "शेयर: जल्द उपलब्ध"
 - tapOn: { id: profile_save_top }
 - assertVisible: "सहेजा गया"
 - assertVisible: "सहेजा हुआ · हटाने के लिए दबाएँ"
@@ -25,13 +25,13 @@ name: मंदिर विवरण
     element: { id: profile_fac_0 }
     direction: DOWN
 - tapOn: { id: profile_fac_0 }
-- assertVisible: "ठहरने की जगह: नमूना"
+- assertVisible: "ठहरने की जगह: जल्द उपलब्ध"
 - tapOn: { id: profile_fac_1 }
-- assertVisible: "भोजन: नमूना"
+- assertVisible: "भोजन: जल्द उपलब्ध"
 - tapOn: { id: profile_fac_2 }
-- assertVisible: "पार्किंग: नमूना"
+- assertVisible: "पार्किंग: जल्द उपलब्ध"
 - tapOn: { id: profile_fac_3 }
-- assertVisible: "चिकित्सा: नमूना"
+- assertVisible: "चिकित्सा: जल्द उपलब्ध"
 - takeScreenshot: mandir_profile_2
 - scrollUntilVisible:
     element: { id: profile_wrong }
@@ -39,7 +39,7 @@ name: मंदिर विवरण
 - tapOn: { id: profile_save }
 - assertVisible: "सहेजा गया"
 - tapOn: { id: profile_wrong }
-- assertVisible: "जानकारी की रिपोर्ट: नमूना"
+- assertVisible: "रिपोर्ट करना: जल्द उपलब्ध"
 - takeScreenshot: mandir_profile_3
 - tapOn: { id: profile_near_2 }
 - assertVisible: "वैष्णो देवी"

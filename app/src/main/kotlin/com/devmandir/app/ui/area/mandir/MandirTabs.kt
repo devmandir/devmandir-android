@@ -47,7 +47,7 @@ object MdT {
     const val liveNow = "सुबह की आरती · लाइव"
     const val liveNext = "अगली आरती [समय]"
     const val liveChip = "लाइव"
-    const val liveNote = "प्रसारण आधिकारिक चैनल से एम्बेड होंगे · नमूना"
+    const val liveNote = "प्रसारण आधिकारिक चैनल से जुड़ेंगे"
     const val virtBn = "वर्चुअल मंदिर"
     const val virtSub = "घर बैठे आरती, फूल, शंख और दीप"
     const val openOwn = "अपना मंदिर खोलें"
@@ -56,7 +56,7 @@ object MdT {
     val modes = listOf("near" to "मेरे पास", "dev" to "देवता", "cir" to "सर्किट", "st" to "राज्य", "sv" to "सहेजे हुए")
     const val yourCity = "आपका शहर: जम्मू"
     const val change = "बदलें"
-    const val changeToast = "शहर बदलना: नमूना"
+    const val changeToast = "शहर बदलना: जल्द उपलब्ध"
     const val all = "सभी"
     const val temples = " मंदिर"
     const val nearFar = " · पास से दूर"
@@ -64,7 +64,7 @@ object MdT {
     const val noneSaved = "अभी कोई मंदिर सहेजा नहीं। किसी मंदिर के बगल का निशान दबाएँ।"
     const val none = "कुछ नहीं मिला"
     const val suggest = "कोई मंदिर छूटा है? सुझाएँ"
-    const val suggestToast = "मंदिर सुझाव: नमूना · सत्यापन के बाद जुड़ेगा"
+    const val suggestToast = "मंदिर सुझाव भेजना: जल्द उपलब्ध"
     const val dirNote = "नमूना सूची · हर मंदिर पर अंतिम सत्यापन की तारीख़ रहेगी"
 }
 

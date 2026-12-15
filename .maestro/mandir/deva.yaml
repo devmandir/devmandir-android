@@ -18,5 +18,5 @@ name: वार के आराध्य
 - tapOn: { id: deva_jaap }
 - assertVisible: "जाप माला जल्द आएगी"
 - tapOn: { id: deva_share }
-- assertVisible: "शेयर कार्ड: नमूना"
+- assertVisible: "शेयर कार्ड: जल्द उपलब्ध"
 - takeScreenshot: mandir_deva_2

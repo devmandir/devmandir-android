@@ -9,7 +9,7 @@ name: ज्योतिषी विवरण
 - assertVisible: "परामर्श शुल्क"
 - takeScreenshot: mandir_aiprof_0
 - tapOn: { id: aiprof_share }
-- assertVisible: "शेयर: नमूना"
+- assertVisible: "शेयर: जल्द उपलब्ध"
 - tapOn: { id: aiprof_follow }
 - assertVisible: "फ़ॉलो करें"
 - takeScreenshot: mandir_aiprof_1

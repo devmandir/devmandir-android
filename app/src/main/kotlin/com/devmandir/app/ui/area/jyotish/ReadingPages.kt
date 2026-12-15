@@ -195,7 +195,7 @@ private fun Result(app: AppState, k: String, en: Boolean) {
         Tx(if (en) C.sumE else C.sum, body, color = c.tx)
     }
     Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Fab(if (en) "Share" else "शेयर", "${k}_share", Modifier.weight(1f), icon = Ic.Share, fill = Dm.c.green, top = 0.dp) { app.toast("WhatsApp शेयर: नमूना") }
+        Fab(if (en) "Share" else "शेयर", "${k}_share", Modifier.weight(1f), icon = Ic.Share, fill = Dm.c.green, top = 0.dp) { app.toast("WhatsApp शेयर: जल्द उपलब्ध") }
         Btn2(if (en) "New photo" else "नई फ़ोटो", "${k}_new", Modifier.weight(1f)) { app.jy.res[k] = null; photoSheet(app, k) }
     }
 }

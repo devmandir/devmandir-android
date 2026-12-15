@@ -50,7 +50,7 @@ object H {
     fun mantraLine(deity: String, vara: String) = "$deity को समर्पित बीज-मंत्र · $vara के लिए"
     const val send = "भेजें"
     const val jaapMala = "जाप माला"
-    const val waSample = "WhatsApp शेयर: नमूना"
+    const val waSample = "WhatsApp शेयर: जल्द उपलब्ध"
     const val sampleNote = "नमूना डेटा · असली गणना इंजन से आएगी"
     const val noUpcoming = "अगले 60 दिनों में कोई पर्व नहीं"
 

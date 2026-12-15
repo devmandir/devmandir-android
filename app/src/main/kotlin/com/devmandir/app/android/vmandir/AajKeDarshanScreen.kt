@@ -661,7 +661,7 @@ fun AajKeDarshanScreen(
             },
             onOpenFullPanchang = {
                 activeModal = DarshanModalSheet.NONE
-                viewModel.selectTab(BottomNavTab.PANCHANG)
+                viewModel.openFullPanchang()
             },
             onOpenTempleDetail = { templeId ->
                 activeModal = DarshanModalSheet.NONE

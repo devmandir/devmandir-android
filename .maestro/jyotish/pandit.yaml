@@ -114,7 +114,7 @@ name: Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow
 - assertVisible: { id: toast }
 - scrollUntilVisible: { element: { id: fr_share } }
 - tapOn: { id: fr_share }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "WhatsApp शेयर: जल्द उपलब्ध"
 - takeScreenshot: jyotish_fr_1
 - tapOn: { id: fr_ff0 }
 - assertVisible: "आपका सवाल"

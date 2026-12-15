@@ -16,7 +16,7 @@ name: मेरी तिथि - पुण्यतिथि toggle, list actio
 - assertVisible: "पुण्यतिथि सुविधा बंद"
 # शुभकामना / calendar
 - tapOn: { id: mytithi_wish_0 }
-- assertVisible: "WhatsApp शुभकामना संदेश: नमूना"
+- assertVisible: "शुभकामना संदेश भेजना: जल्द उपलब्ध"
 - tapOn: { id: mytithi_gc_0 }
 # the phone's calendar app opens with the event filled in: come back to the app
 - repeat:

@@ -80,7 +80,10 @@ object StT {
     const val photoGone = "फ़ोटो हटा दी"
     const val liked = "पसंद में जोड़ा"
     const val unliked = "पसंद हटाई"
-    const val photoSoon = "फ़ोटो चुनना: नमूना · असली ऐप में फ़ोन की गैलरी खुलेगी"
+    const val photoAdded = "फ़ोटो जुड़ गई"
+    const val photoNone = "फ़ोन पर फ़ोटो चुनने की सुविधा नहीं मिली"
+    const val changePhoto = "दूसरी फ़ोटो चुनें"
+    const val photoTitle = "शुभकामना में आपकी फ़ोटो"
     const val app = "देव मंदिर"
 }
 
@@ -101,6 +104,7 @@ val STORIES = listOf(
 class StatusState(app: AppState) {
     var idx by mutableStateOf(0)
     var name by mutableStateOf(app.prefs.get("mandir_st_name") ?: "")
+    var photo by mutableStateOf(runCatching { app.platform.savedPhoto() }.getOrNull())
     val liked = HashSet<Int>()
     var likeRev by mutableStateOf(0)
     /** Bumped to restart the 8 s timer (after a sheet closes, a tap ...). */
@@ -243,8 +247,10 @@ private fun StoryCard(app: AppState, i: Int, open: Boolean, setOpen: (Boolean) -
                 .padding(start = if (showText) 6.dp else 0.dp, end = if (showText) 16.dp else 0.dp, top = if (showText) 6.dp else 0.dp, bottom = if (showText) 6.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(46.dp).clip(CircleShape).background(Color(0x40FFFFFF)).border(2.dp, gold, CircleShape), contentAlignment = Alignment.Center) {
-                if (has) Tx(s.name.take(1), Dm.t.s20, color = Color.White, bold = true) else DmIcon(Ic.Person, tint = Color.White, size = 24.dp)
+            val ph = s.photo
+            Box(Modifier.size(if (ph != null) 58.dp else 46.dp).clip(CircleShape).background(Color(0x40FFFFFF)).border(2.dp, gold, CircleShape), contentAlignment = Alignment.Center) {
+                if (ph != null) androidx.compose.foundation.Image(ph, null, Modifier.fillMaxSize().testTag("status_photo_img"), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                else if (has) Tx(s.name.take(1), Dm.t.s20, color = Color.White, bold = true) else DmIcon(Ic.Person, tint = Color.White, size = 24.dp)
             }
             if (showText) {
                 Spacer(Modifier.width(10.dp))
@@ -258,7 +264,7 @@ private fun StoryCard(app: AppState, i: Int, open: Boolean, setOpen: (Boolean) -
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val likeOn = s.likeRev >= 0 && i in s.liked
-            RAct(StT.photo, Ic.Plus, false, "status_photo_$i") { app.toast(StT.photoSoon) }
+            RAct(StT.photo, Ic.Plus, s.photo != null, "status_photo_$i") { if (s.photo == null) pickStatusPhoto(app) else photoSheet(app) }
             RAct(StT.like, Ic.Star, likeOn, "status_like_$i") {
                 if (i in s.liked) s.liked.remove(i) else s.liked.add(i)
                 s.likeRev++
@@ -279,6 +285,33 @@ private fun RAct(label: String, icon: Ic, on: Boolean, tag: String, onClick: () 
             contentAlignment = Alignment.Center) { DmIcon(icon, tint = if (on) Color(0xFF8A2E00) else Color.White, size = 24.dp) }
         Spacer(Modifier.height(3.dp))
         Tx(label, Dm.t.s12.copy(shadow = Shadow(Color(0x99000000), Offset(0f, 1f), 4f)), color = Color.White)
+    }
+}
+
+/** Opens the phone's photo picker and keeps the picked photo for the cards. */
+fun pickStatusPhoto(app: AppState) {
+    app.platform.pickPhoto { bmp ->
+        val s = app.st
+        if (bmp != null) { s.photo = bmp; app.toast(StT.photoAdded) }
+        s.arm++
+    }
+}
+
+/** When a photo is set: choose another, or remove it. */
+fun photoSheet(app: AppState) {
+    app.sheet = Sheet.Custom("status_photo", StT.photoTitle) { a ->
+        val s = a.st
+        val c = Dm.c
+        val shape = RoundedCornerShape(14.dp)
+        Column(Modifier.fillMaxWidth()) {
+            MFab(StT.changePhoto, "status_photo_change", Modifier.fillMaxWidth(), height = 50.dp) { a.sheet = null; pickStatusPhoto(a) }
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().testTag("status_photo_remove").clip(shape).background(c.soft).border(1.dp, c.bd, shape)
+                .clickable { s.photo = null; a.platform.clearPhoto(); a.sheet = null; a.toast(StT.photoGone); s.arm++ }
+                .padding(12.dp), contentAlignment = Alignment.Center) {
+                Tx(StT.rmPhoto, Dm.t.s16, color = c.bad, bold = true)
+            }
+        }
     }
 }
 

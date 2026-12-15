@@ -13,15 +13,15 @@ name: वर्चुअल मंदिर (vd)
 - assertVisible: "श्री हनुमान"
 - takeScreenshot: mandir_vd_1
 - tapOn: { id: vd_aarti }
-- assertVisible: "आरती: नमूना"
+- assertVisible: "आरती: जल्द उपलब्ध"
 - tapOn: { id: vd_flower }
-- assertVisible: "फूल अर्पित: नमूना"
+- assertVisible: "फूल अर्पित: जल्द उपलब्ध"
 - tapOn: { id: vd_shankh }
-- assertVisible: "शंख: नमूना"
+- assertVisible: "शंख: जल्द उपलब्ध"
 - tapOn: { id: vd_jyoti }
-- assertVisible: "अखंड ज्योति: नमूना"
+- assertVisible: "अखंड ज्योति: जल्द उपलब्ध"
 - tapOn: { id: vd_bhajan }
-- assertVisible: "भजन: नमूना"
+- assertVisible: "भजन: जल्द उपलब्ध"
 - tapOn: { id: vd_panchang }
 - assertVisible: "दैनिक पंचांग"
 - takeScreenshot: mandir_vd_2

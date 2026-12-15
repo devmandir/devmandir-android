@@ -251,7 +251,7 @@ fun InfoBody(
                 Tx(P.addToCal, Dm.t.s14, color = c.hl, maxLines = 1)
             }
         }
-        Tx(desc, Dm.t.s16, color = c.tx, modifier = Modifier.padding(top = 14.dp))
+        if (desc.isNotBlank()) Tx(desc, Dm.t.s16, color = c.tx, modifier = Modifier.padding(top = 14.dp))
         if (extra.isNotEmpty()) Tx(extra, Dm.t.s14, color = c.hl, modifier = Modifier.padding(top = 8.dp))
         if (occ.isNotEmpty()) {
             Tx(P.nextDates, Dm.t.s16, color = c.hl, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))

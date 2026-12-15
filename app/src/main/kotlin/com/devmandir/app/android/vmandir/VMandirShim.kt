@@ -41,6 +41,8 @@ class DevMandirViewModel(private val app: AppState) {
         }
     )
     fun openTempleDetail(templeId: String) = app.open("profile", templeId)
+    /** "संपूर्ण विस्तृत पंचांग": today's daily panchang, whatever tab was open last. */
+    fun openFullPanchang() = app.openPanchang(app.today())
 }
 
 /** The screen with this app's state. */

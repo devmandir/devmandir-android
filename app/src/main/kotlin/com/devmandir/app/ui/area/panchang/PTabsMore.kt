@@ -57,8 +57,8 @@ object P2 {
     const val doghatiNote = "दिन और रात के 15-15 मुहूर्त · सूर्योदय-सूर्यास्त और सूर्यास्त-अगले सूर्योदय को 15 बराबर भागों में बाँटकर"
     const val panchakNote = "समय पंचांग डेटा से · प्रकार आरंभ के वार से"
     const val bhadraNote = "समय पंचांग डेटा से · निवास भद्रा आरंभ के समय चंद्र राशि से"
-    const val muhuratNote = "विवाह से संपत्ति तक: नमूना तिथियाँ · असली तिथियाँ पंचांग इंजन से आएँगी · सर्वार्थ सिद्धि और अमृत सिद्धि योग पंचांग डेटा से"
-    const val gocharNote = "सूर्य-चंद्र की राशि पंचांग डेटा से · बाकी ग्रह नमूना डेटा · असली स्थिति पंचांग इंजन से आएगी"
+    const val muhuratNote = "सर्वार्थ सिद्धि और अमृत सिद्धि योग इस माह के पंचांग से गिने गए हैं। विवाह, गृह प्रवेश जैसे बाकी मुहूर्त जल्द जुड़ेंगे।"
+    const val gocharNote = "सूर्य और चंद्र की राशि पंचांग से है। बाकी ग्रहों का गोचर जल्द जुड़ेगा।"
     /** Bhadra residence by the moon's sign (0 = मेष): स्वर्ग / पाताल / पृथ्वी. */
     fun bhadraLok(rashi: Int): String = when (rashi) {
         0, 1, 2, 7 -> "स्वर्ग"
@@ -213,10 +213,8 @@ fun MuhuratTab(app: AppState) {
         }
         sa to am
     }.get()
-    val mi = (month.year - 2026) * 12 + month.monthValue - 11      // 0 = Nov 2026 (sample months)
     MonthTabPage(app, month) {
-        val cards = P.muhuratSample.map { it.first to (it.third.getOrNull(mi) ?: emptyList()) } +
-            listOf(P.sarvarthaSiddhi to (yogaDays?.first ?: emptyList()), P.amritSiddhi to (yogaDays?.second ?: emptyList()))
+        val cards = listOf(P.sarvarthaSiddhi to (yogaDays?.first ?: emptyList()), P.amritSiddhi to (yogaDays?.second ?: emptyList()))
         cards.forEachIndexed { i, (name, days) ->
             DmCard(Modifier.fillMaxWidth().padding(top = 10.dp).tag("muh_$i"), shadow = 0.dp, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,7 +254,7 @@ fun ColumnScope.GocharTab(app: AppState, d: DayPanchang) {
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(P.gocharNow)
-        val rows = listOf(Triple(P.sun, d.sunSignHi, ""), Triple(P.moon, d.moonSigns.first().name, "")) + P.gocharSample
+        val rows = listOf(Triple(P.sun, d.sunSignHi, ""), Triple(P.moon, d.moonSigns.first().name, ""))
         rows.forEachIndexed { i, (pl, r, deg) ->
             KvRow(pl, zebra(i), labelWidth = 132.dp) {
                 Tx("$r ${P.rashiWord}", Dm.t.s18, color = c.good, maxLines = 1)
@@ -272,7 +270,6 @@ fun ColumnScope.GocharTab(app: AppState, d: DayPanchang) {
         val rows = mutableListOf<Triple<String, String, String>>()
         if (nextSun != null) rows += Triple(P.sun, P.enters(nextSun.sunSignHi), S.dateShort(nextSun.date))
         if (moonNext != null && m0.end != null) rows += Triple(P.moon, P.enters(moonNext.name), F.t(m0.end))
-        rows += P.gocharNextSample
         rows.forEachIndexed { i, (pl, what, whenT) ->
             KvRow(pl, zebra(i), time = whenT, labelWidth = 132.dp) { Tx(what, Dm.t.s18, color = c.good, maxLines = 1) }
         }

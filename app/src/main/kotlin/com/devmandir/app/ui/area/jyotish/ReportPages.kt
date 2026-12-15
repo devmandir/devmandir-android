@@ -254,9 +254,9 @@ fun MyrepPage(app: AppState) {
                                 Tx("${r.d} · ${r.s}", Dm.t.s14, color = c.mut)
                             }
                             Spacer(Modifier.width(8.dp))
-                            SqBtn("myrep_dl$i", { PIcon(P_DOWNLOAD, c.hl, 22.dp) }) { app.toast("PDF डाउनलोड: नमूना") }
+                            SqBtn("myrep_dl$i", { PIcon(P_DOWNLOAD, c.hl, 22.dp) }) { app.toast("PDF डाउनलोड: जल्द उपलब्ध") }
                             Spacer(Modifier.width(6.dp))
-                            SqBtn("myrep_sh$i", { DmIcon(Ic.Share, tint = c.hl, size = 22.dp) }) { app.toast("शेयर: नमूना") }
+                            SqBtn("myrep_sh$i", { DmIcon(Ic.Share, tint = c.hl, size = 22.dp) }) { app.toast("शेयर: जल्द उपलब्ध") }
                         }
                     }
                 }

@@ -41,7 +41,7 @@ name: Jyotish - face reading
 - takeScreenshot: jyotish_face_4
 - tapOn: { id: face_share }
 - assertVisible: { id: toast }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "WhatsApp शेयर: जल्द उपलब्ध"
 # language switch re-renders the result
 - scrollUntilVisible: { element: { id: face_lang_en }, direction: UP }
 - tapOn: { id: face_lang_en }

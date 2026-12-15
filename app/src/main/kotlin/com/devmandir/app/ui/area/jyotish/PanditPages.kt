@@ -510,7 +510,7 @@ fun FrPage(app: AppState) {
             }
         }
         Note("नमूना उत्तर · यह मार्गदर्शन है, निश्चित भविष्यवाणी नहीं")
-        Fab("शेयर करें", "fr_share", icon = Ic.Share, fill = c.green) { app.toast("WhatsApp शेयर: नमूना") }
+        Fab("शेयर करें", "fr_share", icon = Ic.Share, fill = c.green) { app.toast("WhatsApp शेयर: जल्द उपलब्ध") }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Fab("पंडित जी से पूछें", "fr_ask", Modifier.weight(1f), icon = Ic.Chat, top = 0.dp, small = true) { app.open("aichat") }
             Btn2("दूसरा सवाल पूछें", "fr_again", Modifier.weight(1f), small = true) {

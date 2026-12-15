@@ -41,7 +41,7 @@ name: Jyotish - palm reading
 - takeScreenshot: jyotish_palm_4
 - tapOn: { id: palm_share }
 - assertVisible: { id: toast }
-- assertVisible: "WhatsApp शेयर: नमूना"
+- assertVisible: "WhatsApp शेयर: जल्द उपलब्ध"
 # language switch re-renders the result
 - scrollUntilVisible: { element: { id: palm_lang_en }, direction: UP, centerElement: true }
 - tapOn: { id: palm_lang_en }

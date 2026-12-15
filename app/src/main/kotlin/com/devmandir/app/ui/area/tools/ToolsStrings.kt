@@ -65,7 +65,7 @@ object TS {
     // lit
     const val listen = "सुनें"
     const val share = "शेयर"
-    const val waShare = "WhatsApp शेयर: नमूना"
+    const val waShare = "WhatsApp शेयर: जल्द उपलब्ध"
     const val zoomOut = "अ−"
     const val zoomIn = "अ+"
     const val litNote2 = "नमूना पाठ · असली अधिकृत पाठ समीक्षा के बाद जुड़ेगा"
@@ -73,7 +73,7 @@ object TS {
     const val how1 = "दीपक जलाकर, शांत मन से, देवता के सामने पढ़ें।"
     const val how2 = "सुबह या संध्या का समय उत्तम माना जाता है।"
     const val litNote = "विज्ञापन-मुक्त पेज · नमूना"
-    const val audioSample = "ऑडियो: नमूना"
+    const val audioSample = "ऑडियो: जल्द उपलब्ध"
 
     // path
     const val todayStart = "आज की शुरुआत"
@@ -151,7 +151,7 @@ object TS {
     const val cpLive = "फ़ोन को सपाट रखकर घुमाएँ · ऊपर की दिशा पढ़ें"
     const val cpStart = "दिशा यंत्र चालू करें"
     const val cpStarting = "सेंसर शुरू हो रहा है…"
-    const val cpNoSensor = "इस उपकरण पर सेंसर नहीं मिला · नमूना मोड: नीचे स्लाइडर से घुमाएँ"
+    const val cpNoSensor = "इस फ़ोन में दिशा सेंसर नहीं मिला · नीचे स्लाइडर से दिशा घुमाएँ"
     const val cpWhere = "आप किस दिशा में हैं"
     const val cpLord = "दिशा स्वामी"
     const val cpTipsTitle = "सही रीडिंग के लिए"

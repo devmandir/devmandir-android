@@ -59,6 +59,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var pendingPhoto: ((androidx.compose.ui.graphics.ImageBitmap?) -> Unit)? = null
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val cb = pendingPhoto ?: return@registerForActivityResult
+        pendingPhoto = null
+        cb(uri?.let { PhotoStore.save(this, it) })
+    }
+
     private val notoSans = FontFamily(
         Font(R.font.noto_sans_devanagari_regular, FontWeight.Normal),
         Font(R.font.noto_sans_devanagari_bold, FontWeight.Bold),
@@ -72,7 +79,11 @@ class MainActivity : ComponentActivity() {
         val app = application as DevMandirApplication
         val prefs = AndroidPrefs(this)
         val images = AssetImages(assets)
-        val platform = AndroidPlatform(this)
+        val platform = AndroidPlatform(this) { cb ->
+            pendingPhoto = cb
+            runCatching { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                .onFailure { pendingPhoto = null; cb(null) }
+        }
         // Debug builds only: tests preset the city/theme and open one page
         // (adb shell am start ... --es dm_city delhi --es dm_theme dark --es dm_screen kundli).
         if (BuildConfig.DEBUG) {
