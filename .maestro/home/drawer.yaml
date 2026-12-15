@@ -21,6 +21,12 @@ name: Drawer - every row opens its page
 - assertVisible: { id: search_input }
 - hideKeyboard
 - back
+# a slow keyboard can take the first back: leave search again if it is still open
+- runFlow:
+    when:
+      visible: { id: search_input }
+    commands:
+      - back
 - tapOn: { id: hdr_left }
 - tapOn: { id: drawer_calendar }
 - assertVisible: { text: "मासिक", optional: true }
