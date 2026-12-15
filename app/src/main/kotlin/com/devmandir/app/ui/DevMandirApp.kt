@@ -176,7 +176,7 @@ class AppState(
     private val gocharText: () -> String? = { null },
     private val muhuratListsText: () -> String? = { null },
 ) {
-    /** Published muhurat lists used to cross-check the computed days (assets/muhurat_lists.txt); null if missing. */
+    /** Checked muhurat days (our own computed days already matched with a published list) (assets/muhurat_checked.txt); null if missing. */
     val muhuratLists: com.devmandir.app.panchang.MuhuratLists? by lazy {
         try { muhuratListsText()?.let { com.devmandir.app.panchang.MuhuratLists.parse(it) } } catch (e: Exception) { null }
     }

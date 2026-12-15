@@ -3,9 +3,9 @@ package com.devmandir.app.panchang
 import java.time.YearMonth
 
 /**
- * Published muhurat lists (assets/muhurat_lists.txt), used only to cross-check our own computed days:
- * a day is shown when our rules give it AND the published list for that month has it.
- * Lines: "kind YYYY-MM: d,d,d" (an empty list means the source gives no day that month); "#" starts a comment.
+ * Checked muhurat days (assets/muhurat_checked.txt): our own computed days that have already been matched
+ * with a published list. A day is shown when our rules give it for the chosen city AND it is in this file.
+ * Lines: "kind YYYY-MM: d,d,d" (an empty list means no checked day that month); "#" starts a comment.
  */
 class MuhuratLists(private val byKind: Map<String, Map<YearMonth, Set<Int>>>) {
     /** Days of [month] in the published list for [kind], or null when no list covers that month. */
@@ -24,7 +24,7 @@ class MuhuratLists(private val byKind: Map<String, Map<YearMonth, Set<Int>>>) {
                 val line = raw.trim()
                 if (line.isEmpty() || line.startsWith("#")) continue
                 val sp = line.indexOf(' '); val colon = line.indexOf(':')
-                if (sp <= 0 || colon <= sp) throw PanchangDataException("muhurat_lists: bad line: $line")
+                if (sp <= 0 || colon <= sp) throw PanchangDataException("muhurat_checked: bad line: $line")
                 val kind = line.substring(0, sp)
                 val ym = YearMonth.parse(line.substring(sp + 1, colon).trim())
                 val days = line.substring(colon + 1).split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { it.toInt() }.toSet()
