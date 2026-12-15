@@ -34,6 +34,10 @@ import kotlin.math.pow
 /** Screenshots of the brand area (names start with "brand_"). Render only these with SHOTS=brand_ sh ui-preview/render.sh
  *  The brand area has no app pages: its previews (launcher icon + splash) come from [BrandPreview] below. */
 fun brandShots(): List<Shot> = listOf(
+    Shot("brand_splash_light", setup = { splashDone = false }),
+    Shot("brand_splash_dark", dark = true, setup = { splashDone = false }),
+    Shot("brand_drawer_logo", setup = { drawerOpen = true }),
+    Shot("brand_info_logo", setup = { open("info") }),
 )
 
 /**

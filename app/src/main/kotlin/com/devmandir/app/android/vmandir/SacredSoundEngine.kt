@@ -58,7 +58,11 @@ import kotlin.math.sin
 object SacredSoundEngine {
     private val scope = CoroutineScope(Dispatchers.Default)
 
+    /** Off by default (Ami: sounds stay off until the speaker button turns them on). The vibration still plays. */
+    @Volatile var soundOn = false
+
     fun playTempleBell(context: Context) {
+        if (!soundOn) { triggerHaptic(context, 30); return }
         triggerHaptic(context, 45)
         try {
             val mp = MediaPlayer.create(context.applicationContext, R.raw.temple_bell)
@@ -83,6 +87,7 @@ object SacredSoundEngine {
     }
 
     fun playShankhNaad(context: Context) {
+        if (!soundOn) { triggerHaptic(context, 30); return }
         triggerHaptic(context, 80)
         try {
             val mp = MediaPlayer.create(context.applicationContext, R.raw.shankh)
@@ -113,6 +118,7 @@ object SacredSoundEngine {
 
     fun playRudrakshaClick(context: Context) {
         triggerHaptic(context, 20)
+        if (!soundOn) return
         scope.launch {
             try {
                 val sampleRate = 22050

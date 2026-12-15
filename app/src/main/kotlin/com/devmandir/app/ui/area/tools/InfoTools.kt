@@ -30,9 +30,7 @@ fun InfoScreen(app: AppState) {
     Page(top = 14.dp) {
         DmCard(Modifier.fillMaxWidth(), radius = 20.dp, padding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)).background(c.hlb), contentAlignment = Alignment.Center) {
-                    Tx(TS.logo, Dm.t.s24, color = c.onHl, bold = true, maxLines = 1)
-                }
+                com.devmandir.app.ui.components.DmLogo(84.dp, dark = app.isDark)
                 Spacer(Modifier.height(10.dp))
                 Tx(TS.appName, Dm.t.s20, color = c.hl, bold = true, maxLines = 1)
                 Tx(TS.version, Dm.t.s14, color = c.mut, maxLines = 1)

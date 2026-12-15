@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -168,10 +171,15 @@ fun AajKeDarshanScreen(
         }
     }
 
-    // Auto-stop flower shower after 5 seconds
+    // Flower shower: a clock from the moment it starts; it stops once the last flower has landed.
+    var showerT by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(isFlowerShowerActive) {
         if (isFlowerShowerActive) {
-            delay(5000)
+            val t0 = withFrameNanos { it }
+            showerT = 0f
+            while (showerT < 6.4f) {
+                showerT = (withFrameNanos { it } - t0) / 1e9f
+            }
             isFlowerShowerActive = false
         }
     }
@@ -297,36 +305,60 @@ fun AajKeDarshanScreen(
                         }
                     }
 
-                    // Falling Marigold (गेंदा) & Rose (गुलाब) Flowers from the Golden Arch
+                    // Falling marigold (गेंदा) flowers and loose rose (गुलाब) petals: each one has its own
+                    // start, speed, size, sway and spin, fades in at the arch and out near the floor.
                     if (isFlowerShowerActive) {
-                        val flowerCount = 26
-                        for (i in 0 until flowerCount) {
-                            val seedX = ((i * 41 + 13) % 76) / 100f + 0.12f
-                            val progress = (petalFallPhase + (i * 0.08f)) % 1f
-                            val fx = w * seedX + sin(progress * 6f + i) * 22f
-                            val fy = h * (0.08f + progress * 0.78f)
-                            val isMarigold = i % 2 == 0
-                            val petalColor = if (isMarigold) {
-                                if (i % 4 == 0) Color(0xFFFF9800) else Color(0xFFFFC107)
+                        val t = showerT
+                        for (i in 0 until 34) {
+                            fun rnd(k: Int): Float { val x = sin((i * 12.9898f + k * 78.233f)) * 43758.547f; return x - kotlin.math.floor(x) }
+                            val start = rnd(1) * 2.6f
+                            val dur = 2.6f + rnd(2) * 1.6f
+                            val p = (t - start) / dur
+                            if (p <= 0f || p >= 1f) continue
+                            val baseX = w * (0.10f + rnd(3) * 0.80f)
+                            val swayAmp = w * (0.025f + rnd(4) * 0.04f)
+                            val fx = baseX + sin(p * (5f + rnd(5) * 4f) + i) * swayAmp
+                            val fy = h * (0.06f + p * p * 0.25f + p * 0.62f)     // eases in like something light starting to fall
+                            val alpha = (minOf(p / 0.12f, (1f - p) / 0.18f, 1f)).coerceIn(0f, 1f)
+                            val spin = rnd(6) * 360f + p * (rnd(7) * 2f - 1f) * 540f
+                            val tilt = 0.55f + 0.45f * kotlin.math.abs(cos(p * 7f + i))   // turning in the air
+                            if (i % 3 != 2) {
+                                // marigold: two rings of ruffled petals around a darker centre
+                                val r = (9f + rnd(8) * 7f) * density.density / 2.6f
+                                val orange = if (i % 2 == 0) Color(0xFFFF8F00) else Color(0xFFFFB300)
+                                val deep = if (i % 2 == 0) Color(0xFFE65100) else Color(0xFFFF8F00)
+                                rotate(spin, Offset(fx, fy)) {
+                                    scale(1f, tilt, Offset(fx, fy)) {
+                                        for (ring in 0..1) {
+                                            val n = if (ring == 0) 12 else 9
+                                            val rr = r * (if (ring == 0) 1f else 0.62f)
+                                            for (k in 0 until n) {
+                                                val a = (k * 360f / n + ring * 17f) * (PI.toFloat() / 180f)
+                                                val cx = fx + cos(a) * rr * 0.62f
+                                                val cy = fy + sin(a) * rr * 0.62f
+                                                rotate(k * 360f / n + ring * 17f, Offset(cx, cy)) {
+                                                    drawOval(
+                                                        color = (if (ring == 0) deep else orange).copy(alpha = alpha),
+                                                        topLeft = Offset(cx - rr * 0.42f, cy - rr * 0.26f),
+                                                        size = androidx.compose.ui.geometry.Size(rr * 0.84f, rr * 0.52f)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        drawCircle(Color(0xFFBF360C).copy(alpha = alpha), r * 0.22f, Offset(fx, fy))
+                                    }
+                                }
                             } else {
-                                Color(0xFFE91E63)
+                                // loose rose petal: a soft rounded petal with a lighter edge
+                                val r = (8f + rnd(9) * 6f) * density.density / 2.6f
+                                val rose = if (rnd(10) > 0.5f) Color(0xFFC2185B) else Color(0xFFD81B60)
+                                rotate(spin, Offset(fx, fy)) {
+                                    scale(1f, tilt, Offset(fx, fy)) {
+                                        drawOval(rose.copy(alpha = alpha), Offset(fx - r, fy - r * 0.8f), androidx.compose.ui.geometry.Size(r * 2f, r * 1.6f))
+                                        drawOval(Color(0xFFF48FB1).copy(alpha = alpha * 0.55f), Offset(fx - r * 0.6f, fy - r * 0.7f), androidx.compose.ui.geometry.Size(r * 1.2f, r * 0.7f))
+                                    }
+                                }
                             }
-                            for (p in 0 until 6) {
-                                val ang = (p * 60f) * (PI / 180f)
-                                drawCircle(
-                                    color = petalColor,
-                                    radius = 9f,
-                                    center = Offset(
-                                        fx + cos(ang).toFloat() * 7f,
-                                        fy + sin(ang).toFloat() * 7f
-                                    )
-                                )
-                            }
-                            drawCircle(
-                                color = Color(0xFFFFF59D),
-                                radius = 5f,
-                                center = Offset(fx, fy)
-                            )
                         }
                     }
                 }
@@ -543,6 +575,29 @@ fun AajKeDarshanScreen(
                     }
                     .testTag("darshan_btn_bhajan")
             )
+
+            // Speaker button (top right, below the status bar): temple sounds on / off, off by default.
+            val soundOn = viewModel.soundOn
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 8.dp, end = 12.dp)
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x99000000))
+                    .border(1.5.dp, Color(0xFFD9A436), CircleShape)
+                    .clickable { viewModel.toggleSound(); if (viewModel.soundOn) SacredSoundEngine.playTempleBell(context) }
+                    .testTag("darshan_sound"),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (soundOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                    contentDescription = if (soundOn) "आवाज़ बंद करें" else "आवाज़ चालू करें",
+                    tint = Color(0xFFFFD54F),
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
 
         // 8. Bottom Temple Toggle Chips Row directly above the footer (all chips 11.5sp)

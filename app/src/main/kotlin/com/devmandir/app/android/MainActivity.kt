@@ -9,7 +9,20 @@ import com.devmandir.app.android.vmandir.VirtualMandirPage
 import com.devmandir.app.ui.area.mandir.PlatformPages
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -75,6 +88,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Edge to edge on every Android version (Android 15 forces it anyway); the UI pads for the bars itself.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         location = LocationHelper(this)
         val app = application as DevMandirApplication
         val prefs = AndroidPrefs(this)
@@ -126,26 +141,36 @@ class MainActivity : ComponentActivity() {
                     platform = platform,
                 ).also { st -> st.headingSource = { cb -> HeadingSensor.start(this@MainActivity, cb) } }
                 .also { if (BuildConfig.DEBUG) { if (intent?.hasExtra("dm_screen") == true) { it.toastMs = 15000L; it.testMode = true }; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
+                .also { if (!it.testMode && savedInstanceState == null) it.splashDone = false }
             }
             // Status and navigation bars follow the app's theme (light, dark or system), not only the system.
             val onTemple = state.tab == Tab.Mandir && state.stack.isEmpty()
-            LaunchedEffect(state.isDark, onTemple) {
-                val dark = state.isDark
-                window.statusBarColor = when {
-                    onTemple -> 0xFF211308.toInt()   // the temple stage runs to the top of the screen
-                    dark -> 0xFF16100A.toInt()
-                    else -> 0xFFFCF8EE.toInt()
-                }
-                window.navigationBarColor = if (dark) 0xFF20170F.toInt() else 0xFFFFFFFF.toInt()
+            val dark = state.isDark
+            LaunchedEffect(dark, onTemple) {
+                // The app draws its own bar backgrounds (edge to edge), so the system bars stay see-through.
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark && !onTemple
                     isAppearanceLightNavigationBars = !dark
                 }
             }
+            val topBg = Color(if (dark) 0xFF16100A else 0xFFFCF8EE)
+            val navBg = Color(if (dark) 0xFF20170F else 0xFFFFFFFF)
             CompositionLocalProvider(LocalDmFont provides notoSans) {
-                // Test tags become resource ids, so Maestro / UiAutomator can find buttons by id.
-                Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("dm_root")) {
-                    DevMandirApp(state, systemDark = isSystemInDarkTheme(), images = images)
+                Column(Modifier.fillMaxSize().background(if (onTemple) Color(0xFF211308) else topBg)) {
+                    // On the virtual mandir the temple stage runs up under the status bar (to the camera);
+                    // every other page starts below it.
+                    if (!onTemple) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(topBg))
+                    // Test tags become resource ids, so Maestro / UiAutomator can find buttons by id.
+                    Box(
+                        Modifier.fillMaxWidth().weight(1f)
+                            .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars))
+                            .semantics { testTagsAsResourceId = true }.testTag("dm_root"),
+                    ) {
+                        DevMandirApp(state, systemDark = isSystemInDarkTheme(), images = images)
+                    }
+                    Spacer(Modifier.fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars).background(navBg))
                 }
             }
         }

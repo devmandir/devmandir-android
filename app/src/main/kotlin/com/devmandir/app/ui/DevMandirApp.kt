@@ -200,6 +200,8 @@ class AppState(
     var toastMs = 1800L
     /** Debug test runs (Maestro): no auto-advance of carousels/stories, so a check sees a known slide. */
     var testMode = false
+    /** False while the opening logo animation plays (the activity sets it on a normal cold start). */
+    var splashDone by mutableStateOf(true)
     /** दिशा यंत्र: starts the phone's heading sensor (null reading = no sensor); returns a stop function. Set by the activity. */
     var headingSource: ((onHeading: (Float?) -> Unit) -> (() -> Unit))? = null
     /** Home tab scroll position, kept while a page is open over home so back returns to the same place. */
@@ -372,6 +374,7 @@ private fun AppBody(app: AppState, systemDark: Boolean) {
             if (app.drawerOpen) Drawer(app)
             SheetHost(app)
             ToastHost(app)
+            if (!app.splashDone) com.devmandir.app.ui.components.SplashOverlay(app)
         }
     }
 }

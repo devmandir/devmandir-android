@@ -43,3 +43,15 @@ tasks.register<JavaExec>("render") {
         project.findProperty("images")?.toString() ?: "/mnt/project-files/devmandir-android/app/src/main/assets/ui",
     )
 }
+
+// Launcher icon + splash previews from the real vector drawables:  gradle -q brand -Pres=<app/src/main/res> -Pout=<dir>
+tasks.register<JavaExec>("brand") {
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("preview.BrandPreview")
+    systemProperty("java.awt.headless", "true")
+    args = listOf(
+        project.findProperty("res")?.toString() ?: "../app/src/main/res",
+        project.findProperty("out")?.toString() ?: "/tmp/brand",
+        project.findProperty("fonts")?.toString() ?: "fonts",
+    )
+}

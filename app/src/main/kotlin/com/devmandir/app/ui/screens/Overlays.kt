@@ -103,9 +103,7 @@ fun Drawer(app: AppState) {
         ) {
             // header: logo, name, city · masa system
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.hlb), contentAlignment = Alignment.Center) {
-                    Tx("द", Dm.t.s18, color = c.onHl, bold = true)
-                }
+                com.devmandir.app.ui.components.DmLogo(48.dp, dark = app.isDark)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(H.appName, Dm.t.s20.copy(lineHeight = Dm.t.s20.fontSize * 1.2f), color = c.tx, bold = true, maxLines = 1)

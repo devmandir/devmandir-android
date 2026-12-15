@@ -1,5 +1,7 @@
 package com.devmandir.app.android.vmandir
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -30,6 +32,16 @@ data class DevMandirUiState(
 )
 
 class DevMandirViewModel(private val app: AppState) {
+    /** Temple sounds (bell, shankh, mala click): off until the person turns them on; kept in prefs. */
+    var soundOn by androidx.compose.runtime.mutableStateOf(app.prefs.get("vm_sound") == "on")
+        private set
+    fun toggleSound() {
+        soundOn = !soundOn
+        SacredSoundEngine.soundOn = soundOn
+        app.prefs.put("vm_sound", if (soundOn) "on" else null)
+        app.toast(if (soundOn) "मंदिर की आवाज़ चालू" else "मंदिर की आवाज़ बंद")
+    }
+    init { SacredSoundEngine.soundOn = soundOn }
     fun navigateBack() { if (!app.back()) app.goTab(Tab.Home) }
     fun selectTab(t: BottomNavTab) = app.goTab(
         when (t) {
