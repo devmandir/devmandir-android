@@ -1,17 +1,10 @@
 appId: com.devmandir.app
 name: Feature search (header search icon)
 ---
-- runFlow:
-    file: ../common/open.yaml
-    env: { SCREEN: home }
-# the very first flow on a slow, fresh emulator: the first frame of home can take a while
-- extendedWaitUntil:
-    visible: { id: hdr_search }
-    timeout: 40000
-    optional: true
-- runFlow:
-    when:
-      notVisible: { id: hdr_search }
+# The very first flow on a fresh, busy emulator: the debug build's first frame can be so slow that
+# Android closes the app ("not responding") just after it shows. Open home and try again then.
+- retry:
+    maxRetries: 2
     commands:
       - runFlow:
           file: ../common/open.yaml
@@ -19,16 +12,10 @@ name: Feature search (header search icon)
       - extendedWaitUntil:
           visible: { id: hdr_search }
           timeout: 40000
-- tapOn: { id: hdr_search }
-# the very first flow on a fresh emulator: the launcher can come back once more
-- runFlow:
-    when:
-      notVisible: { id: search_input }
-    commands:
-      - runFlow:
-          file: ../common/open.yaml
-          env: { SCREEN: home }
       - tapOn: { id: hdr_search }
+      - extendedWaitUntil:
+          visible: { id: search_input }
+          timeout: 15000
 - assertVisible: { id: search_input }
 - assertVisible: "जल्दी खोलें"
 - takeScreenshot: home_search_1
