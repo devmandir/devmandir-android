@@ -56,6 +56,9 @@ import com.devmandir.app.ui.area.panchang.AskTab
 import com.devmandir.app.ui.area.panchang.BhadraTab
 import com.devmandir.app.ui.area.panchang.DoghatiBody
 import com.devmandir.app.ui.area.panchang.FootBox
+import com.devmandir.app.ui.area.panchang.LimbNext
+import com.devmandir.app.ui.area.panchang.limbNext
+import com.devmandir.app.ui.area.panchang.sunSignNext
 import com.devmandir.app.ui.area.panchang.GocharTab
 import com.devmandir.app.ui.area.panchang.H2c
 import com.devmandir.app.ui.area.panchang.LgIcon
@@ -180,7 +183,7 @@ private fun DayPage(app: AppState, body: @Composable ColumnScope.(DayPanchang, I
 // Rows per limb: DayPanchang.dayRows (panchang-data), the prototype rule; no limb shows on two days.
 
 /** The prototype's PGI sheet for one panchang row (label, value, end time). */
-fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: String = "", occ: List<Occ> = emptyList()) {
+fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: String = "", next: LimbNext? = null) {
     val info = PGI[label]
     val icon = when (label) {
         S.nakshatra, P2.sunNak, P2.moonNak -> Ic.Star
@@ -190,27 +193,17 @@ fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: St
         S.vara, S.sunSign, S.ritu, S.ayana, P.sauraPravishte, S.sunrise, S.sunset -> Ic.Sun
         else -> Ic.Cal
     }
+    // Ami, 15 Dec: the popup says when this one ends, which comes after it, and when it comes again.
+    val ends = time.ifEmpty { next?.endsAt ?: "" }
     openInfoSheet(
         app, "pg", icon, title = value.ifEmpty { label }, badge = info?.first ?: label, bad = false,
-        weekday = S.weekday(d.date), date = S.dateLong(d.date), time = if (time.isNotEmpty()) "${P.ends}: $time" else "",
-        desc = info?.second ?: P.genericInfo, occ = occ, calDate = d.date,
+        weekday = S.weekday(d.date), date = S.dateLong(d.date), time = if (ends.isNotEmpty()) "${P.ends}: $ends" else "",
+        desc = info?.second ?: P.genericInfo, extra = next?.after ?: "", occ = next?.occ ?: emptyList(), calDate = d.date,
     )
 }
 
-/** Next three dates with the same tithi (from the data), for the तिथि sheet. */
-private fun tithiOcc(app: AppState, d: DayPanchang): List<Occ> {
-    val ti = d.atSunrise(d.tithis).index ?: return emptyList()
-    val out = mutableListOf<Occ>()
-    var k = 20L
-    while (out.size < 3 && k < 120) {
-        val x = try { app.repo.day(app.cityId, d.date.plusDays(k), null) } catch (e: Exception) { null } ?: break
-        if (x.atSunrise(x.tithis).index == ti) {
-            out += Occ("", shortDate(x.date), x.pakshaHi, S.wdShort(x.date))
-            k += 25
-        } else k++
-    }
-    return out
-}
+/** A minute of the day inside [n] (for [limbNext]). */
+private fun inside(d: DayPanchang, n: NamedSpan): Int = n.end?.let { it - 1 } ?: n.start ?: d.sunrise
 
 @Composable
 private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
@@ -239,17 +232,21 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     Spacer(Modifier.height(14.dp))
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
         var i = 0
-        @Composable fun row(label: String, value: String, time: String, occ: Boolean = false, content: @Composable RowScope.() -> Unit) {
+        @Composable fun row(label: String, value: String, time: String, next: (() -> LimbNext?)? = null, content: @Composable RowScope.() -> Unit) {
             val k = i++
-            Box(Modifier.fillMaxWidth().tag("pan_limb_$k").clickable { openPg(app, d, label, value, time, if (occ) tithiOcc(app, d) else emptyList()) }) {
+            Box(Modifier.fillMaxWidth().tag("pan_limb_$k").clickable { openPg(app, d, label, value, time, next?.let { f -> try { f() } catch (e: Exception) { null } }) }) {
                 KvRow(label, zebra(k), time = time, value = content)
             }
         }
-        for (t in d.dayRows(d.tithis)) row(S.tithi, F.tithiPlain(t.name), F.end(t), occ = true) { KvValue(F.tithiPlain(t.name)) }
-        row(S.paksha, F.pakshaPlain(d.pakshaHi), "") { KvValue(F.pakshaPlain(d.pakshaHi)) }
-        for (n in d.dayRows(d.nakshatras)) row(S.nakshatra, n.name, F.end(n)) { Tag(n.name, Ic.Star) }
-        for (y in d.dayRows(d.yogas)) row(S.yoga, y.name, F.end(y)) { KvValue(y.name) }
-        for (k in d.dayRows(d.karanas)) row(S.karana, k.name, F.end(k)) { KvValue(k.name) }
+        for (t in d.dayRows(d.tithis)) row(S.tithi, F.tithiPlain(t.name), F.end(t),
+            next = { limbNext(app, d, inside(d, t), { it.tithis }) }) { KvValue(F.tithiPlain(t.name)) }
+        row(S.paksha, F.pakshaPlain(d.pakshaHi), "", next = {
+            limbNext(app, d, d.sunrise, { it.tithis }, key = { (it.index ?: 1) <= 15 },
+                label = { if ((it.index ?: 1) <= 15) "शुक्ल पक्ष" else "कृष्ण पक्ष" }, n = 3)
+        }) { KvValue(F.pakshaPlain(d.pakshaHi)) }
+        for (n in d.dayRows(d.nakshatras)) row(S.nakshatra, n.name, F.end(n), next = { limbNext(app, d, inside(d, n), { it.nakshatras }) }) { Tag(n.name, Ic.Star) }
+        for (y in d.dayRows(d.yogas)) row(S.yoga, y.name, F.end(y), next = { limbNext(app, d, inside(d, y), { it.yogas }) }) { KvValue(y.name) }
+        for (k in d.dayRows(d.karanas)) row(S.karana, k.name, F.end(k), next = { limbNext(app, d, inside(d, k), { it.karanas }, maxDays = 20) }) { KvValue(k.name) }
         row(S.vara, d.varaHi, "") { KvValue(d.varaHi) }
     }
 
@@ -258,9 +255,9 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
         var i = 0
         val adh = if (d.adhika) "${S.adhik} " else ""
-        @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null) {
+        @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null, next: (() -> LimbNext?)? = null) {
             val k = i++
-            Box(Modifier.fillMaxWidth().tag("pan_month_$k").clickable { openPg(app, d, label, value, time) }) {
+            Box(Modifier.fillMaxWidth().tag("pan_month_$k").clickable { openPg(app, d, label, value, time, next?.let { f -> try { f() } catch (e: Exception) { null } }) }) {
                 KvRow(label, zebra(k, sel), labelBold = sel, time = time) {
                     if (tagIcon != null) Tag(value, tagIcon) else KvValue(value)
                 }
@@ -269,8 +266,9 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         row(S.masaAmanta, adh + d.masaAmantaHi, sel = app.amanta)
         row(S.masaPurnimanta, adh + d.masaPurnimantaHi, sel = !app.amanta)
         val ms = d.dayRows(d.moonSigns)
-        for (m in ms) row(S.moonSign, m.name, time = if (ms.size > 1) F.end(m) else "", tagIcon = Ic.Wheel)
-        row(S.sunSign, d.sunSignHi, tagIcon = Ic.Wheel)
+        for (m in ms) row(S.moonSign, m.name, time = if (ms.size > 1) F.end(m) else "", tagIcon = Ic.Wheel,
+            next = { limbNext(app, d, inside(d, m), { it.moonSigns }, label = { "${it.name} राशि" }) })
+        row(S.sunSign, d.sunSignHi, tagIcon = Ic.Wheel, next = { sunSignNext(app, d) })
         row(S.ritu, d.rituHi)
         row(S.ayana, d.ayanaHi)
         row(S.samvatsara, d.vikramSamvat.nameHi)

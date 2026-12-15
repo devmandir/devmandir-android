@@ -53,6 +53,7 @@ object P2 {
     const val startT = "समय शुरू"
     const val endT = "समय समाप्त"
     const val today = "आज"
+    const val panchakToday = "आज का पंचक"
     const val doghatiDay = "दोघटी मुहूर्त, दिन"
     const val doghatiNight = "दोघटी मुहूर्त, रात"
     const val doghatiNote = "दिन और रात के 15-15 मुहूर्त · सूर्योदय-सूर्यास्त और सूर्यास्त-अगले सूर्योदय को 15 बराबर भागों में बाँटकर"
@@ -80,6 +81,8 @@ private fun MonthTabPage(app: AppState, month: LocalDate, body: @Composable Colu
             onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.panchangDate = month.plusMonths(1) }) else null,
             onPick = { openDatePicker(app, month, null, onMonth = { app.panchangDate = it }) { d -> app.panchangDate = d.withDayOfMonth(1) } },
             p = "pm",
+            onToday = { app.panchangDate = app.today() },
+            isCurrent = month == app.today().withDayOfMonth(1),
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 6.dp, bottom = 24.dp), content = body)
     }
@@ -128,7 +131,7 @@ fun PanchakTab(app: AppState) {
     MonthTabPage(app, month) {
         if (today != null) {
             val p = today.periods.firstOrNull { it.kind == EventKind.PANCHAK }
-            NowCard(P2.today, if (p != null) P.panchakOn else P.panchakNone,
+            NowCard(P2.panchakToday, if (p != null) P.panchakOn else P.panchakNone,
                 p?.period?.let { "${F.at(p.date, it.start)} – ${F.at(p.date, it.end)}" },
                 P.moonIn(today.moonSigns.first().name), "pnk_now", bigColor = if (p != null) c.bad else c.hl)
         }

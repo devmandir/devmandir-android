@@ -161,7 +161,10 @@ fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick:
 
 /** Peach month pill with ‹ › (prototype .mhead); tags "<p>_mprev/_month/_mnext". */
 @Composable
-fun PMonthHead(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick: (() -> Unit)?, p: String, modifier: Modifier = Modifier) {
+fun PMonthHead(
+    text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick: (() -> Unit)?, p: String, modifier: Modifier = Modifier,
+    onToday: (() -> Unit)? = null, isCurrent: Boolean = true,
+) {
     val c = Dm.c
     Row(modifier.fillMaxWidth().padding(horizontal = Dm.s.page), verticalAlignment = Alignment.CenterVertically) {
         ArrowBtn(Ic.Back, onPrev, "${p}_mprev")
@@ -175,6 +178,16 @@ fun PMonthHead(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPic
         }
         Spacer(Modifier.width(4.dp))
         ArrowBtn(Ic.Fwd, onNext, "${p}_mnext")
+        // Ami, 15 Dec: a आज button on month pages brings the current month back.
+        if (onToday != null) {
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.height(38.dp).widthIn(min = 64.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (isCurrent) c.card else c.hlb)
+                    .border(1.5.dp, c.hl, RoundedCornerShape(14.dp)).tag("${p}_mtoday").clickable(onClick = onToday).padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { Tx(S.today, Dm.t.px(15f, 1.2f), color = if (isCurrent) c.hl else c.onHl, bold = true, maxLines = 1) }
+        }
     }
 }
 

@@ -139,7 +139,8 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
     }
     Spacer(Modifier.height(12.dp))
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PillButton(P.todayDate, { app.sheet = null; onPick(today) }, Modifier.tag("dp_today"), filled = false)
+        // On a month page this brings that page back to the current month (Ami, 15 Dec); on a day page it opens today.
+        PillButton(P.todayDate, { app.sheet = null; if (onMonth != null) onMonth(today.withDayOfMonth(1)) else onPick(today) }, Modifier.tag("dp_today"), filled = false)
     }
 }
 

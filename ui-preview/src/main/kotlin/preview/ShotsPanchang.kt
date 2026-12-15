@@ -46,8 +46,29 @@ fun panchangShots(): List<Shot> {
         Shot("panchang_s_datepicker", setup = { tab = Tab.Panchang; panchangTab = PTab.DAILY; com.devmandir.app.ui.screens.pickPanchangDate(this) }),
         Shot("panchang_s_tithi", setup = { r ->
             tab = Tab.Panchang; panchangTab = PTab.DAILY
-            com.devmandir.app.ui.screens.openPg(this, r.day(cityId, today(), stateCode), S.tithi, "त्रयोदशी", "26:37*")
+            val d = r.day(cityId, today(), stateCode); val t = d.tithis.first { (it.end ?: 9999) > d.sunrise }
+            com.devmandir.app.ui.screens.openPg(this, d, S.tithi, "त्रयोदशी", "26:37*",
+                com.devmandir.app.ui.area.panchang.limbNext(this, d, (t.end ?: d.sunrise + 1) - 1, { it.tithis }))
         }),
+        Shot("panchang_s_moonsign", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode); val m = d.moonSigns.first()
+            com.devmandir.app.ui.screens.openPg(this, d, S.moonSign, m.name, "",
+                com.devmandir.app.ui.area.panchang.limbNext(this, d, (m.end ?: d.sunrise + 1) - 1, { it.moonSigns }, label = { "${it.name} राशि" }))
+        }),
+        Shot("panchang_s_paksha", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode)
+            com.devmandir.app.ui.screens.openPg(this, d, S.paksha, d.pakshaHi, "",
+                com.devmandir.app.ui.area.panchang.limbNext(this, d, d.sunrise, { it.tithis }, key = { (it.index ?: 1) <= 15 },
+                    label = { if ((it.index ?: 1) <= 15) "शुक्ल पक्ष" else "कृष्ण पक्ष" }, n = 3))
+        }),
+        Shot("panchang_s_sunsign", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode)
+            com.devmandir.app.ui.screens.openPg(this, d, S.sunSign, d.sunSignHi, "", com.devmandir.app.ui.area.panchang.sunSignNext(this, d))
+        }),
+        Shot("panchang_calmonth_today", setup = { tab = Tab.Panchang; panchangTab = PTab.MONTH; calendarMonth = java.time.LocalDate.of(2028, 3, 1) }),
         Shot("panchang_s_mytithi_add", setup = { open("mytithi"); com.devmandir.app.ui.area.panchang.openAddSheet(this, true) { _, _ -> } }),
         Shot("panchang_t_mytithi_pun_full", full = true, prefs = listOf("panchang_pun" to "1"), setup = page("mytithi")),
         Shot("panchang_s_event", setup = { r ->

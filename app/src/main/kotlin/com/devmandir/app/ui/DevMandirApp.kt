@@ -215,7 +215,14 @@ class AppState(
     /** Resolved dark mode of the last frame (theme pref + system), for the platform's status bar. */
     var isDark by mutableStateOf(false)
         internal set
-    var panchangTab by mutableStateOf(PTab.DAILY)
+    private var panchangTabState by mutableStateOf(PTab.DAILY)
+    /** Ami, 15 Dec: leaving the मासिक page brings it back to the current month next time. */
+    var panchangTab: Int
+        get() = panchangTabState
+        set(v) {
+            if (panchangTabState == PTab.MONTH && v != PTab.MONTH) calendarMonth = today().withDayOfMonth(1)
+            panchangTabState = v
+        }
     var panchangDate by mutableStateOf(today())
     var calendarMonth by mutableStateOf(today().withDayOfMonth(1))
     var festMonth by mutableStateOf(today().withDayOfMonth(1))
@@ -246,7 +253,10 @@ class AppState(
     fun clearToastPublic(id: Int) { if (id == toastId) toastMsg = null }
     fun push(r: Route) { drawerOpen = false; sheet = null; stack.add(r) }
     fun pop() { if (stack.isNotEmpty()) stack.removeAt(stack.size - 1) }
-    fun goTab(t: Tab) { drawerOpen = false; sheet = null; stack.clear(); tab = t }
+    fun goTab(t: Tab) {
+        if (tab == Tab.Panchang && t != Tab.Panchang) calendarMonth = today().withDayOfMonth(1)
+        drawerOpen = false; sheet = null; stack.clear(); tab = t
+    }
 
     /**
      * Opens a page by its prototype id: a tab id ("home", "panchang", "aichat", "mandir", "status"),

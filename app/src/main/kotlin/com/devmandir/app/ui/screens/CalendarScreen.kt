@@ -103,6 +103,8 @@ fun MonthTab(app: AppState) {
             onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.calendarMonth = month.plusMonths(1) }) else null,
             onPick = { openDatePicker(app, month, null, onMonth = { app.calendarMonth = it }) { d -> app.openPanchang(d) } },
             p = "cal",
+            onToday = { app.calendarMonth = app.today().withDayOfMonth(1) },
+            isCurrent = month == app.today().withDayOfMonth(1),
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 12.dp, bottom = 24.dp)) {
             if (md == null) { ErrorCard(onRetry = { app.reload++ }); return@Column }

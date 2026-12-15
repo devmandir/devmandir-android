@@ -54,11 +54,13 @@ fun StChip(kind: Char) {
 
 /** Prototype .nowc inside a card: small caption, big name, time, small line. */
 @Composable
-fun NowBox(small: String, big: String, time: String?, sub: String?, bigColor: Color = Dm.c.hl) {
+fun NowBox(small: String, big: String, time: String?, sub: String?, bigColor: Color = Dm.c.hl, labelOnTop: Boolean = false) {
     val c = Dm.c
-    // Ami, 15 Dec: four stacked lines made these cards tall. Name and time share the first line,
-    // "अभी चल रहा · समाप्ति में …" is the second.
+    // Ami, 15 Dec: four stacked lines made these cards tall. Name and time share one line.
+    // Ami, 15 Dec (later): a label like "आज की भद्रा" goes above its value ("भद्रा नहीं है"), never under it.
+    // Cards with a title keep "अभी चल रहा · समाप्ति में …" under the name, as a status line.
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        if (labelOnTop && small.isNotEmpty()) Tx(small, Dm.t.s14, color = c.mut, maxLines = 1, modifier = Modifier.padding(bottom = 2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             FitTx(big, Dm.t.s20, color = bigColor, bold = true, modifier = Modifier.weight(1f), minScale = 0.8f)
             if (!time.isNullOrEmpty()) {
@@ -66,7 +68,7 @@ fun NowBox(small: String, big: String, time: String?, sub: String?, bigColor: Co
                 Tx(time, Dm.t.s18, color = c.tx, maxLines = 1)
             }
         }
-        val line = listOfNotNull(small.ifEmpty { null }, sub?.ifEmpty { null }).joinToString(" · ")
+        val line = listOfNotNull(if (labelOnTop) null else small.ifEmpty { null }, sub?.ifEmpty { null }).joinToString(" · ")
         if (line.isNotEmpty()) Tx(line, Dm.t.s14, color = c.mut, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
     }
 }
@@ -76,7 +78,7 @@ fun NowBox(small: String, big: String, time: String?, sub: String?, bigColor: Co
 fun NowCard(small: String, big: String, time: String?, sub: String?, tag: String, bigColor: Color = Dm.c.hl, title: String? = null) {
     DmCard(Modifier.fillMaxWidth().tag(tag), padding = PaddingValues(start = 14.dp, end = 14.dp, top = if (title != null) 0.dp else 12.dp, bottom = 12.dp)) {
         if (title != null) com.devmandir.app.ui.components.CardTitle(title)
-        NowBox(small, big, time, sub, bigColor)
+        NowBox(small, big, time, sub, bigColor, labelOnTop = title == null)
     }
 }
 
