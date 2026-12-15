@@ -82,15 +82,8 @@ fun HomeLower(app: AppState, d: DayPanchang?, nowMin: Int, hour: Long) {
 
     // ---- आज के आराध्य ----
     SecCard(H.aradhya, bannerNo(2, hour), tag = "home_sec_aradhya") {
-        Row(Modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            DevaPics.forTitle(w.deity)?.let { img(it) }?.let { pic ->
-                Image(pic, contentDescription = w.deity, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).testTag("home_ar_pic"))
-                Spacer(Modifier.width(12.dp))
-            }
-            Tx("${w.vara} · ${H.dayOf(w.deity)}", Dm.t.s18, color = c.tx, maxLines = 1)
-        }
-        NrRow(Ic.Sun, H.pujaOf(w.deity), H.pujaSub(w.color, w.bhog), "home_ar_puja") { app.open("deva") }
+        Tx("${w.vara} · ${H.dayOf(w.deity)}", Dm.t.s18, color = c.tx, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+        NrRow(Ic.Sun, H.pujaOf(w.deity), H.pujaSub(w.color, w.bhog), "home_ar_puja", image = DevaPics.faceFor(w.deity), round = true) { app.open("deva") }
         NrRow(Ic.Lamp, H.startWith(w.aarti), H.listenRead, "home_ar_aarti") { app.open("lit", w.aarti) }
         Spacer(Modifier.height(10.dp))
     }
@@ -179,15 +172,17 @@ private fun CardRow(items: List<Pair<String, String>>, icon: Ic, tagPrefix: Stri
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items.forEachIndexed { i, (title, sub) ->
-            Column(Modifier.width(130.dp).clip(RoundedCornerShape(16.dp)).testTag("${tagPrefix}_$i").clickable { onClick(title) }) {
+            Column(Modifier.width(112.dp).clip(RoundedCornerShape(16.dp)).testTag("${tagPrefix}_$i").clickable { onClick(title) }) {
+                val pic = DevaPics.forTitle(title)?.let { img(it) }
                 Box(
-                    Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(18.dp))
+                    Modifier.fillMaxWidth().height(if (pic != null) 116.dp else 104.dp).clip(RoundedCornerShape(18.dp))
                         .background(if (c.dark) Color(0xFF301D0F) else c.soft)
                         .border(1.dp, if (c.dark) Color(0xFF624424) else Color(0xFFEFE2C6), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val pic = DevaPics.forTitle(title)?.let { img(it) }
-                    if (pic != null) Image(pic, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    // Deity pictures have room above the crown, and the box is almost square, so the head is never cut.
+                    if (pic != null) Image(pic, contentDescription = title, contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                     else DmIcon(icon, tint = c.hl.copy(alpha = .8f), size = 40.dp)
                 }
                 Spacer(Modifier.height(6.dp))

@@ -152,7 +152,7 @@ private fun Banner(title: String, n: Int) {
 
 /** Soft list row with round icon, bold title and a line (prototype .nr in a section). */
 @Composable
-fun NrRow(icon: Ic, title: String, sub: String, tag: String, image: String? = null, onClick: () -> Unit) {
+fun NrRow(icon: Ic, title: String, sub: String, tag: String, image: String? = null, round: Boolean = false, onClick: () -> Unit) {
     val c = Dm.c
     val shape = RoundedCornerShape(18.dp)
     Row(
@@ -163,7 +163,9 @@ fun NrRow(icon: Ic, title: String, sub: String, tag: String, image: String? = nu
     ) {
         // A colour picture (assets/ui, Ami's icons) when given and present; otherwise the line icon in a circle.
         val pic = image?.let { img(it) }
-        if (pic != null) Image(pic, null, Modifier.size(42.dp), contentScale = ContentScale.Fit)
+        if (pic != null && round) Image(pic, null, Modifier.size(42.dp).clip(CircleShape).border(1.5.dp, Color(0xFFE9C46A), CircleShape),
+            contentScale = ContentScale.Crop)
+        else if (pic != null) Image(pic, null, Modifier.size(42.dp), contentScale = ContentScale.Fit)
         else Box(Modifier.size(36.dp).clip(CircleShape).background(c.card), contentAlignment = Alignment.Center) {
             DmIcon(icon, tint = if (c.dark) Color(0xFFEFE4CE) else c.tx, size = 21.dp)
         }

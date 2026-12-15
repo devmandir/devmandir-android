@@ -242,4 +242,6 @@ object DevaPics {
         t.startsWith("शनि") -> byDay[6]
         else -> null
     }
+    /** The same deity's face only (deva_face_*.webp, 144x144), for small round icons. */
+    fun faceFor(t: String): String? = forTitle(t)?.replace("deva_", "deva_face_")
 }
