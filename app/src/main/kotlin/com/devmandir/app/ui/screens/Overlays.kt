@@ -22,6 +22,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -178,30 +198,79 @@ private fun Item(app: AppState, m: Mi, trailing: Ic? = null, onClick: (() -> Uni
  */
 @Composable
 fun SheetHost(app: AppState) {
-    val sheet = app.sheet ?: return
+    val current = app.sheet
     val c = Dm.c
+    // Ami, 15 Dec: sheets slide up and down, and a downward swipe closes them.
+    var shown by remember { mutableStateOf<Sheet?>(null) }
+    val progress = remember { Animatable(1f) }          // 0 = open, 1 = hidden below the screen
+    var drag by remember { mutableStateOf(0f) }           // px pulled down by the finger
+    var h by remember { mutableStateOf(1200) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(current) {
+        if (current != null) {
+            shown = current
+            if (app.testMode) progress.snapTo(0f) else progress.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
+            drag = 0f
+        } else if (shown != null) {
+            if (!app.testMode) progress.animateTo(1f, tween(200, easing = FastOutLinearInEasing))
+            shown = null; drag = 0f
+        }
+    }
+    val sheet = current ?: shown ?: return
+    val conn = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < 0f && drag > 0f) { val d = maxOf(available.y, -drag); drag += d; return Offset(0f, d) }
+                return Offset.Zero
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (available.y > 0f && source == NestedScrollSource.Drag) { drag += available.y; return Offset(0f, available.y) }
+                return Offset.Zero
+            }
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (drag <= 0f) return Velocity.Zero
+                if (drag > h * 0.25f || available.y > 1500f) app.sheet = null
+                else animate(drag, 0f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { v, _ -> drag = v }
+                return available
+            }
+        }
+    }
+    val shut = (progress.value + drag / h.coerceAtLeast(1)).coerceIn(0f, 1f)
     if (sheet is Sheet.Custom && sheet.key.startsWith("dlg_")) {
         Box(
-            Modifier.fillMaxSize().background(c.scrim).testTag("dlg_scrim")
+            Modifier.fillMaxSize().graphicsLayer { alpha = 1f - progress.value }.background(c.scrim).testTag("dlg_scrim")
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { app.sheet = null },
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 Modifier.padding(20.dp).widthIn(max = 400.dp).fillMaxWidth().testTag(sheet.key)
+                    .graphicsLayer { val k = 0.92f + 0.08f * (1f - progress.value); scaleX = k; scaleY = k }
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
             ) { sheet.body(app) }
         }
         return
     }
     Box(
-        Modifier.fillMaxSize().background(c.scrim)
+        Modifier.fillMaxSize().graphicsLayer { alpha = 1f - shut }.background(c.scrim)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { app.sheet = null },
-        contentAlignment = Alignment.BottomCenter,
-    ) {
+    )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(c.card)
+            Modifier.fillMaxWidth()
+                .onSizeChanged { h = it.height.coerceAtLeast(1) }
+                .graphicsLayer { translationY = progress.value * h + drag }
+                .clip(shape).background(c.card)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                .draggable(
+                    rememberDraggableState { d -> drag = (drag + d).coerceAtLeast(0f) },
+                    Orientation.Vertical,
+                    onDragStopped = { v ->
+                        if (drag > h * 0.25f || v > 1500f) app.sheet = null
+                        else scope.launch { animate(drag, 0f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { x, _ -> drag = x } }
+                    },
+                )
+                .nestedScroll(conn)
                 .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp)
                 .let { if (sheet is Sheet.Custom) it.testTag("sheet_" + sheet.key) else it },
         ) {
