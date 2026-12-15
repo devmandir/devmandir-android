@@ -456,7 +456,11 @@ fun ProfileScreen(app: AppState, arg: String?) {
     val c = Dm.c
     val (title, sub) = TpData.resolve(arg, full = true)
     MPage(tag = "profile_scroll") {
-        Column(Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).background(c.soft),
+        val photo = com.devmandir.app.ui.area.home.TemplePics.forName(title)?.let { com.devmandir.app.ui.components.img(it) }
+        if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = title,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).testTag("profile_photo"))
+        else Column(Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).background(c.soft),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             DmIcon(Ic.Mandir, tint = c.mut, size = 40.dp)
             Spacer(Modifier.height(6.dp))

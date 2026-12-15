@@ -172,7 +172,7 @@ private fun CardRow(items: List<Pair<String, String>>, icon: Ic, tagPrefix: Stri
     ) {
         items.forEachIndexed { i, (title, sub) ->
             Column(Modifier.width(112.dp).clip(RoundedCornerShape(16.dp)).testTag("${tagPrefix}_$i").clickable { onClick(title) }) {
-                val pic = DevaPics.forTitle(title)?.let { img(it) }
+                val pic = (DevaPics.forTitle(title) ?: TemplePics.forName(title))?.let { img(it) }
                 Box(
                     Modifier.fillMaxWidth().height(if (pic != null) 116.dp else 104.dp).clip(RoundedCornerShape(18.dp))
                         .background(if (c.dark) Color(0xFF301D0F) else c.soft)

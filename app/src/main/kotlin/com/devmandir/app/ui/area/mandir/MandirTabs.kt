@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -228,7 +229,11 @@ private fun DirPanel(app: AppState) {
         val k = TpData.DT.indexOf(t)
         Box(Modifier.padding(top = 8.dp)) {
             SoftRow("mandir_row_$k", radius = 22, card = true, onClick = { app.open("profile", TpData.arg(t.n, "${t.city} · ${t.dev}")) }) {
-                Ico(Ic.Mandir, size = 44.dp, bg = c.soft, tint = c.tx)
+                val photo = com.devmandir.app.ui.area.home.TemplePics.forName(t.n)?.let { com.devmandir.app.ui.components.img(it) }
+                if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)))
+                else Ico(Ic.Mandir, size = 44.dp, bg = c.soft, tint = c.tx)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(t.n, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)

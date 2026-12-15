@@ -245,3 +245,10 @@ object DevaPics {
     /** The same deity's face only (deva_face_*.webp, 144x144), for small round icons. */
     fun faceFor(t: String): String? = forTitle(t)?.replace("deva_", "deva_face_")
 }
+
+/** Ami's temple photos (assets/ui/mandir_*.webp, 560x560), by the temple's name. */
+object TemplePics {
+    private val byName = mapOf("काशी विश्वनाथ" to "mandir_kashi.webp", "सिद्धिविनायक" to "mandir_siddhivinayak.webp",
+        "वैष्णो देवी" to "mandir_vaishno.webp", "महाकालेश्वर" to "mandir_mahakal.webp", "बद्रीनाथ" to "mandir_badrinath.webp")
+    fun forName(n: String): String? = byName[n]
+}
