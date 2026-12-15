@@ -73,11 +73,12 @@ fun SettingsScreen(app: AppState) {
     val states = rememberLoad(app, "states") { app.repo.states() }.get()
     val stateName = states?.firstOrNull { it.code == app.stateCode }?.nameHi ?: S.chooseState
     val info = rememberLoad(app, "info") { app.repo.dataInfo() }.get()
-    var h12 by remember { mutableStateOf(app.prefs.get("tools_time_format") == "12") }
+    var h12 by remember { mutableStateOf(TimeStyle.h12) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 24.dp)) {
         DmCard(Modifier.fillMaxWidth(), radius = 20.dp) {
-            SetRow(Ic.Pin, S.place, app.city?.let { "${it.nameHi}, ${S.india}" } ?: S.chooseCity, chevron = true, tag = "set_place") { app.push(Route.CityPicker) }
-            SetRow(Ic.Flag, S.myState, stateName, chevron = true, tag = "set_state") { app.push(Route.StatePicker) }
+            // Ami, 15 Dec: "स्थान" and "मेरा राज्य" looked like the same setting twice. One row now: the city,
+            // whose state follows it (the monthly calendar's state chip can still pick another state).
+            SetRow(Ic.Pin, S.place, app.city?.let { "${it.nameHi}, $stateName" } ?: S.chooseCity, chevron = true, tag = "set_place") { app.push(Route.CityPicker) }
             SetRow(Ic.Cal, S.masaSystem, S.masaSystemSub)
             SegBox { Seg(listOf(S.purnimantaShort, S.amantaShort), if (app.amanta) 1 else 0, { app.setAmantaPref(it == 1) }, Modifier.testTag("set_masa")) }
             SetRow(Ic.Globe, S.language, S.languageSub)
@@ -87,6 +88,7 @@ fun SettingsScreen(app: AppState) {
                 Seg(listOf(S.h12, S.h24), if (h12) 0 else 1, {
                     h12 = it == 0
                     app.prefs.put("tools_time_format", if (h12) "12" else "24")
+                    TimeStyle.h12 = h12
                 }, Modifier.testTag("set_time"))
             }
             SetRow(Ic.Bell, S.notifications, S.notifSub, chevron = true, tag = "set_notif") { openNotifSheet(app) }

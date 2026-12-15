@@ -179,6 +179,7 @@ class AppState(
         private set
     var amanta by mutableStateOf(prefs.get(PrefKeys.MASA) == "amanta")
         private set
+    init { com.devmandir.app.ui.screens.TimeStyle.h12 = prefs.get("tools_time_format") == "12" }
 
     var tab by mutableStateOf(Tab.Home)
     val stack = mutableStateListOf<Route>()
@@ -221,7 +222,7 @@ class AppState(
     /** "मेरा राज्य": saved choice, else the city's state. */
     val stateCode: String? get() = savedState ?: city?.state
 
-    fun setCity(c: City) { savedCityId = c.id; prefs.put(PrefKeys.CITY, c.id); reload++ }
+    fun setCity(c: City) { savedCityId = c.id; prefs.put(PrefKeys.CITY, c.id); setState(null); reload++ }  // the state follows the city
     fun setState(code: String?) { savedState = code; prefs.put(PrefKeys.STATE, code) }
     fun setThemePref(v: String) { theme = v; prefs.put(PrefKeys.THEME, v) }
     fun setTextSizePref(v: Int) { textSize = v.coerceIn(0, 2); prefs.put(PrefKeys.TEXT_SIZE, textSize.toString()) }

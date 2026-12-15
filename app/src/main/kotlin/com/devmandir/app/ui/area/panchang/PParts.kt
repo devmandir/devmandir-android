@@ -107,7 +107,7 @@ fun SlotRow(label: String, value: String, bg: Color, now: Boolean, tag: String?,
             Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.25f), color = c.hl, bold = now, align = TextAlign.End, modifier = Modifier.width(labelWidth))
         }
         Spacer(Modifier.width(8.dp))
-        Tx(value, Dm.t.s18, color = if (bad) c.bad else c.good, maxLines = 1, modifier = Modifier.weight(1f))
+        FitTx(value, Dm.t.s18, color = if (bad) c.bad else c.good, modifier = Modifier.weight(1f))
         if (now) NowChip(S.now)
         else if (!tag.isNullOrEmpty()) {
             Spacer(Modifier.width(8.dp))

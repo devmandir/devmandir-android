@@ -144,7 +144,7 @@ object PanchangEngine {
         val d = r.day(cityId, date, stateCode)
         val now = (time.hour * 60 + time.minute).let { if (it < d.sunrise) it + 1440 else it }
         fun at(l: List<NamedSpan>) = l.firstOrNull { (it.start ?: Int.MIN_VALUE) <= now && now < (it.end ?: Int.MAX_VALUE) } ?: l.first()
-        fun end(s: NamedSpan) = s.end?.let { TimeFmt.label(it) } ?: "—"
+        fun end(s: NamedSpan) = s.end?.let { com.devmandir.app.ui.screens.F.t(it) } ?: "—"
         val t = at(d.tithis)
         val tithiOnly = t.name.removePrefix("शुक्ल ").removePrefix("कृष्ण ")
         val n = at(d.nakshatras)
@@ -158,10 +158,10 @@ object PanchangEngine {
             nakshatraEndTime = end(n),
             yogaName = LText(at(d.yogas).name, ""),
             karanaName = LText(at(d.karanas).name, ""),
-            sunrise = TimeFmt.label(d.sunrise),
-            sunset = TimeFmt.label(d.sunset),
-            shubhKaals = listOf(KaalWindow(TimeFmt.span(d.brahmaMuhurta)), KaalWindow(d.abhijit?.let { TimeFmt.span(it) } ?: "—")),
-            ashubhKaals = listOf(KaalWindow(TimeFmt.span(d.rahuKaal))),
+            sunrise = com.devmandir.app.ui.screens.F.t(d.sunrise),
+            sunset = com.devmandir.app.ui.screens.F.t(d.sunset),
+            shubhKaals = listOf(KaalWindow(com.devmandir.app.ui.screens.F.span(d.brahmaMuhurta)), KaalWindow(d.abhijit?.let { com.devmandir.app.ui.screens.F.span(it) } ?: "—")),
+            ashubhKaals = listOf(KaalWindow(com.devmandir.app.ui.screens.F.span(d.rahuKaal))),
         )
     }
 }

@@ -5,7 +5,7 @@ name: Tools / settings (सेटिंग्स)
     file: ../common/open.yaml
     env: { SCREEN: settings }
 - assertVisible: "सेटिंग्स"
-- assertVisible: ".*दिल्ली, भारत"
+- assertVisible: ".*दिल्ली, दिल्ली.*"
 - takeScreenshot: tools_settings_0
 # माह प्रणाली
 - tapOn: "अमांत"
@@ -44,17 +44,12 @@ name: Tools / settings (सेटिंग्स)
 - tapOn: "A\\+"
 - takeScreenshot: tools_settings_7
 - tapOn: "A"
-# स्थान -> city picker, मेरा राज्य -> state picker
+# स्थान -> city picker
 - scrollUntilVisible:
     element: { id: set_place }
     direction: UP
 - tapOn: { id: set_place }
 - assertVisible: "शहर चुनें"
 - takeScreenshot: tools_settings_8
-- back
-- assertVisible: "सेटिंग्स"
-- tapOn: { id: set_state }
-- assertVisible: "राज्य चुनें"
-- takeScreenshot: tools_settings_9
 - back
 - assertVisible: "सेटिंग्स"

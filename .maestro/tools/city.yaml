@@ -17,14 +17,16 @@ name: Tools / city and state pickers
 - assertVisible: { id: city_jammu }
 - tapOn: { id: city_jammu }
 - assertVisible: "सेटिंग्स"
-- assertVisible: "जम्मू, भारत"
+- assertVisible: "जम्मू, जम्मू और कश्मीर"
 - takeScreenshot: tools_city_2
-- tapOn: { id: set_state }
+# The state picker (opened from the monthly calendar's state chip)
+- runFlow:
+    file: ../common/open.yaml
+    env: { SCREEN: state }
 - assertVisible: "राज्य चुनें"
 - scrollUntilVisible:
     element: { id: state_JK }
     direction: DOWN
 - tapOn: { id: state_JK }
-- assertVisible: "सेटिंग्स"
-- assertVisible: "जम्मू और कश्मीर"
+- assertNotVisible: "राज्य चुनें"
 - takeScreenshot: tools_city_3

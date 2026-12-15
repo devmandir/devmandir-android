@@ -56,4 +56,13 @@ object TimeFmt {
     }
 
     fun starSpan(s: Span): String = "${star(s.start)} – ${star(s.end)}"
+
+    /** 12-hour forms of [label] and [star] (settings "12 घंटे"): "1:18 PM", after midnight "2:37 AM*". */
+    fun label12(m: Mins): String = dayMarker(m)?.let { "${hhmm12(m)} ($it)" } ?: hhmm12(m)
+
+    fun star12(m: Mins): String = when {
+        m < 0 || m >= 2880 -> label12(m)
+        m >= 1440 -> hhmm12(m) + STAR
+        else -> hhmm12(m)
+    }
 }

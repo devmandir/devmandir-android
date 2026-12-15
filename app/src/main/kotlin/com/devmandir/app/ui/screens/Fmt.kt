@@ -1,6 +1,8 @@
 package com.devmandir.app.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import com.devmandir.app.panchang.CalendarEvent
 import com.devmandir.app.panchang.DayPanchang
@@ -32,10 +34,15 @@ fun <T> Load<T>.get(): T? = (this as? Load.Ok)?.v
  * Formatting only. Times use the prototype's panchang notation: 24-hour, no seconds, and a time after
  * midnight but before the next sunrise as 24 + hours with "*" ("26:36*").
  */
+/** Settings "समय प्रारूप": 12 or 24 hours for every clock time on screen (Ami, 15 Dec: it changed nothing before). */
+object TimeStyle {
+    var h12 by androidx.compose.runtime.mutableStateOf(false)
+}
+
 object F {
     /** No line break inside one time. */
     fun nb(s: String) = s.replace(' ', ' ')
-    fun t(m: Mins?): String = if (m == null) S.dash else nb(TimeFmt.star(m))
+    fun t(m: Mins?): String = if (m == null) S.dash else nb(if (TimeStyle.h12) TimeFmt.star12(m) else TimeFmt.star(m))
     fun span(s: Span?): String = when {
         s == null -> S.none
         s.start == s.end -> t(s.start)
@@ -53,7 +60,7 @@ object F {
     /** "14 दिसंबर 10:12" for a minute value relative to [date] (for lists that cross days). */
     fun at(date: LocalDate, m: Mins): String {
         val d = date.plusDays(Math.floorDiv(m, 1440).toLong())
-        return nb("${S.dateShort(d)} ${TimeFmt.hhmm(m)}")
+        return nb("${S.dateShort(d)} ${if (TimeStyle.h12) TimeFmt.hhmm12(m) else TimeFmt.hhmm(m)}")
     }
 
     fun kind(k: EventKind) = when (k) {

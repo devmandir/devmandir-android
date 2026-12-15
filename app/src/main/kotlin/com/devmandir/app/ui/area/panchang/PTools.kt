@@ -133,7 +133,7 @@ fun dmsIn(l: Double): String {
     return "$d° %02d′".format(mi)
 }
 
-private fun hhmm(m: Int) = TimeFmt.hhmm(Math.floorMod(m, 1440))
+private fun hhmm(m: Int) = Math.floorMod(m, 1440).let { if (com.devmandir.app.ui.screens.TimeStyle.h12) TimeFmt.hhmm12(it) else TimeFmt.hhmm(it) }
 
 /** Minute [m] of [base]'s record as "14 दिस॰, 19:16", the date left out when it is [ref]. */
 fun dhm(base: LocalDate, m: Int, ref: LocalDate): String {

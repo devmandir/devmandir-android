@@ -20,6 +20,9 @@ fun panchangShots(): List<Shot> {
     }
     out += listOf(
         Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_t_daily_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.DAILY)),
+        Shot("panchang_t_lagna_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.LAGNA)),
+        Shot("panchang_t_cho_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.CHOGHADIYA)),
         Shot("panchang_t_calendar_fs130_full", full = true, fontScale = 1.3f, setup = ptab(PTab.MONTH)),
         Shot("panchang_t_calendar_aplusplus_full", full = true, prefs = listOf("text_size" to "2"), setup = ptab(PTab.MONTH)),
         Shot("panchang_t_hora_full", full = true, setup = ptab(PTab.HORA)),
