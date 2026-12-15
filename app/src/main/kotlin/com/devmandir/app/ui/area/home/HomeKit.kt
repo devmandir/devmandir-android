@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.components.tap
@@ -162,8 +163,8 @@ fun NrRow(icon: Ic, title: String, sub: String, tag: String, onClick: () -> Unit
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Tx(title, Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.3f), color = c.hl, bold = true, maxLines = 1)
-            Tx(sub, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.tx, maxLines = 1)
+            FitTx(title, Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.3f), color = c.hl, bold = true)
+            FitTx(sub, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.tx)
         }
         Spacer(Modifier.width(6.dp))
         DmIcon(Ic.Fwd, tint = c.mut, size = 20.dp)

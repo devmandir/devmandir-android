@@ -75,6 +75,7 @@ import com.devmandir.app.ui.components.CountBadge
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.DmImage
 import com.devmandir.app.ui.components.ErrorCard
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.MoonPhase
 import com.devmandir.app.ui.components.Tx
@@ -110,9 +111,9 @@ fun HomeScreen(app: AppState) {
         delay(100)
         DevMandirBack.handler = { if (app.back()) true else { showExitDialog(app); true } }
     }
-    // The prototype's home page uses its own, smaller type steps (see DmType.compact).
-    val full = Dm.t
-    CompositionLocalProvider(LocalDmType provides remember(full) { full.compact() }) {
+    // Home uses the same type steps as the drawer and the other pages (Ami asked, 15 Dec: the prototype's
+    // smaller home steps, DmType.compact, were hard to read).
+    run {
         Column(Modifier.fillMaxSize().verticalScroll(app.homeScroll).padding(bottom = 16.dp).testTag("home_scroll")) {
             val d = day.get()
             if (d == null) {
@@ -236,18 +237,18 @@ private fun Hero(app: AppState, d: DayPanchang, nowMin: Int, open: Boolean, onTo
             if (!c.dark) drawRect(Color(150, 80, 10).copy(alpha = .10f))
         })
         Column(Modifier.fillMaxWidth().padding(top = 11.dp, bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Tx(S.dateLong(d.date), style, color = c.heroText, bold = true, maxLines = 1)
-            Tx(rich("${H.vedicTime} " to null, vedic(d, nowMin) to bold(acc)), style, color = c.heroText, maxLines = 1,
+            FitTx(S.dateLong(d.date), style, color = c.heroText, bold = true, modifier = Modifier.padding(horizontal = 8.dp))
+            FitTx(rich("${H.vedicTime} " to null, vedic(d, nowMin) to bold(acc)), style, color = c.heroText,
                 modifier = Modifier.testTag("home_vedic"))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 MoonPhase(tithi.index ?: 15, 22.dp, lit = Color(0xFFFFF6DC), dark = Color(0xFF8A7A66), ring = Color(0xFF9A7B3C))
                 Spacer(Modifier.width(8.dp))
-                Tx("${F.tithiPlain(tithi.name)}, ${F.pakshaPlain(d.pakshaHi)} ${S.pakshaWord}, ${F.masa(d, app.amanta)}",
-                    style, color = acc, bold = true, maxLines = 1)
+                FitTx("${F.tithiPlain(tithi.name)}, ${F.pakshaPlain(d.pakshaHi)} ${S.pakshaWord}, ${F.masa(d, app.amanta)}",
+                    style, color = acc, bold = true)
             }
             val syl = pada?.index?.let { p -> nak.index?.let { NakshatraPada.syllable(it, p) }?.let { s -> "($p $s) " } } ?: ""
-            Tx(rich(syl to SpanStyle(color = acc), "${nak.name}, ${d.varaHi}, ${d.vikramSamvat.year} ${S.vikram}" to null),
-                style, color = c.heroText, maxLines = 1, modifier = Modifier.padding(start = 8.dp, end = 8.dp))
+            FitTx(rich(syl to SpanStyle(color = acc), "${nak.name}, ${d.varaHi}, ${d.vikramSamvat.year} ${S.vikram}" to null),
+                style, color = c.heroText, modifier = Modifier.padding(start = 8.dp, end = 8.dp))
             Spacer(Modifier.height(3.dp))
             if (kar != null) KaranaPill(kar.name, next?.name, kar.end?.let { (it - now).coerceAtLeast(0) }, open, onToggle)
             if (open) More(d, now)
@@ -272,7 +273,7 @@ private fun KaranaPill(name: String, next: String?, mins: Int?, open: Boolean, o
             parts += " → $next" to null
             if (mins != null) parts += " · ${S.hoursMins(mins)}" to null
         }
-        Tx(rich(*parts.toTypedArray()), Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.2f), color = c.heroText, maxLines = 1, align = TextAlign.Center,
+        FitTx(rich(*parts.toTypedArray()), Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.2f), color = c.heroText, align = TextAlign.Center,
             modifier = Modifier.weight(1f))
         Box(Modifier.size(26.dp).clip(CircleShape).background(if (c.dark) Color.Transparent else Color(0x24A0522D)),
             contentAlignment = Alignment.Center) {
@@ -439,7 +440,7 @@ private fun HomeEventCard(app: AppState, e: CalendarEvent, modifier: Modifier, i
     val isToday = n == 0L
     val shape = RoundedCornerShape(16.dp)
     Row(
-        modifier.height(84.dp).clip(shape)
+        modifier.heightIn(min = 84.dp).clip(shape)
             .background(if (isToday) Brush.verticalGradient(listOf(c.todayCard1, c.todayCard2)) else Brush.verticalGradient(listOf(c.soft, c.soft)))
             .border(if (isToday) 1.5.dp else 1.dp, if (isToday) c.todayCardBd else c.itemBd, shape)
             .testTag("home_event_$i").clickable { app.sheet = Sheet.Event(e) }.padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -451,7 +452,7 @@ private fun HomeEventCard(app: AppState, e: CalendarEvent, modifier: Modifier, i
         ) { DmIcon(Ic.Lamp, tint = c.hl, size = 22.dp) }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Tx(e.nameHi, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.hl, bold = true, maxLines = 1)
+            FitTx(e.nameHi, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.hl, bold = true)
             Tx(S.cardDate(e.date), Dm.t.s14, color = c.tx, maxLines = 1)
             Spacer(Modifier.height(4.dp))
             CountBadge(S.inDays(n), isToday)

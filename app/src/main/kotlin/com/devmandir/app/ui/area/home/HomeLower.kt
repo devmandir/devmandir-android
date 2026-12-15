@@ -41,6 +41,7 @@ import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.PTab
 import com.devmandir.app.ui.S
 import com.devmandir.app.ui.components.DmIcon
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.rich
@@ -143,7 +144,7 @@ private fun RahuRow(app: AppState, d: DayPanchang, nowMin: Int) {
             Tx(H.rahu, Dm.t.s18, color = c.bad, bold = true, maxLines = 1)
             if (left >= 0) {
                 val hms = listOf(left / 3600, left % 3600 / 60, left % 60).joinToString(":") { it.toString().padStart(2, '0') }
-                Tx(rich("$label " to null, hms to SpanStyle(color = c.bad, fontWeight = FontWeight.Bold)), Dm.t.s14, color = c.tx, maxLines = 1,
+                FitTx(rich("$label " to null, hms to SpanStyle(color = c.bad, fontWeight = FontWeight.Bold)), Dm.t.s14, color = c.tx,
                     modifier = Modifier.testTag("home_rahu_left"))
             } else Tx(label, Dm.t.s14, color = c.tx, maxLines = 1)
         }
@@ -173,7 +174,7 @@ private fun CardRow(items: List<Pair<String, String>>, icon: Ic, tagPrefix: Stri
                     contentAlignment = Alignment.Center,
                 ) { DmIcon(icon, tint = c.hl.copy(alpha = .8f), size = 40.dp) }
                 Spacer(Modifier.height(6.dp))
-                Tx(title, Dm.t.s16, color = c.tx, bold = true, maxLines = 1)
+                FitTx(title, Dm.t.s16, color = c.tx, bold = true)
                 Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)
             }
         }

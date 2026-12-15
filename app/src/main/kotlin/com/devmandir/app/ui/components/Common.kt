@@ -62,6 +62,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.S
@@ -119,6 +123,51 @@ fun Tx(
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+/**
+ * One line of text that shrinks its font (down to [minScale]) until it fits the width, then ellipsizes.
+ * Used where the larger text sizes would otherwise cut a line short (Ami, 15 Dec).
+ */
+@Composable
+fun FitTx(
+    text: AnnotatedString,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Dm.c.tx,
+    bold: Boolean = false,
+    align: TextAlign? = null,
+    minScale: Float = 0.72f,
+) {
+    val base = style.copy(color = color, fontWeight = if (bold) FontWeight.Bold else style.fontWeight)
+        .let { if (align != null) it.copy(textAlign = align) else it }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier, contentAlignment = if (align == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
+        val maxW = constraints.maxWidth
+        val scale = if (maxW == Constraints.Infinity) 1f else {
+            val w = measurer.measure(text, base.copy(textAlign = TextAlign.Start), softWrap = false, maxLines = 1).size.width
+            if (w <= maxW) 1f else (maxW.toFloat() / w * 0.99f).coerceIn(minScale, 1f)
+        }
+        BasicText(
+            text = text,
+            style = if (scale == 1f) base else base.copy(fontSize = base.fontSize * scale,
+                lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * scale else base.lineHeight),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+fun FitTx(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Dm.c.tx,
+    bold: Boolean = false,
+    align: TextAlign? = null,
+    minScale: Float = 0.72f,
+) = FitTx(AnnotatedString(text), style, modifier, color, bold, align, minScale)
 
 /** "label <b>value</b>" helper: plain parts and coloured bold parts. */
 fun rich(vararg parts: Pair<String, SpanStyle?>): AnnotatedString {

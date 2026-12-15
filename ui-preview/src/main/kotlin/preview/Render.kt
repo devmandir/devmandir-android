@@ -107,6 +107,8 @@ fun main(args: Array<String>) {
         Shot("status_light", setup = { goTab(Tab.Status) }),
         Shot("city_picker_light", setup = { push(Route.CityPicker) }),
         Shot("home_textsize_aplusplus_light", prefs = listOf("text_size" to "2")),
+        Shot("home_textsize_aplus_light_full", full = true, prefs = listOf("text_size" to "1")),
+        Shot("home_textsize_aplusplus_light_full", full = true, prefs = listOf("text_size" to "2")),
         Shot("panchang_textsize_aplusplus_light", prefs = listOf("text_size" to "2"), setup = { tab = Tab.Panchang }),
         Shot("calendar_jan2027_tamilnadu_light_full", full = true, city = "chennai", state = "TN",
             setup = { openMonth(LocalDate.of(2027, 1, 1)) }),
