@@ -70,7 +70,10 @@ fun main(args: Array<String>) {
     val images: (String) -> ImageBitmap? = { name ->
         cache.getOrPut(name) {
             val f = File(imagesDir, name)
-            if (f.isFile) ImageIO.read(f)?.toComposeImageBitmap() else null
+            if (!f.isFile) null
+            // ImageIO can't read WebP; Skia (as on the phone) can.
+            else if (name.endsWith(".webp")) org.jetbrains.skia.Image.makeFromEncoded(f.readBytes()).toComposeImageBitmap()
+            else ImageIO.read(f)?.toComposeImageBitmap()
         }
     }
     val repo: PanchangRepository = AssetPanchangRepository(folderOpener(data))

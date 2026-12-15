@@ -1,5 +1,8 @@
 package com.devmandir.app.ui.area.home
 
+import com.devmandir.app.ui.components.img
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -149,7 +152,7 @@ private fun Banner(title: String, n: Int) {
 
 /** Soft list row with round icon, bold title and a line (prototype .nr in a section). */
 @Composable
-fun NrRow(icon: Ic, title: String, sub: String, tag: String, onClick: () -> Unit) {
+fun NrRow(icon: Ic, title: String, sub: String, tag: String, image: String? = null, onClick: () -> Unit) {
     val c = Dm.c
     val shape = RoundedCornerShape(18.dp)
     Row(
@@ -158,7 +161,10 @@ fun NrRow(icon: Ic, title: String, sub: String, tag: String, onClick: () -> Unit
             .testTag(tag).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(c.card), contentAlignment = Alignment.Center) {
+        // A colour picture (assets/ui, Ami's icons) when given and present; otherwise the line icon in a circle.
+        val pic = image?.let { img(it) }
+        if (pic != null) Image(pic, null, Modifier.size(42.dp), contentScale = ContentScale.Fit)
+        else Box(Modifier.size(36.dp).clip(CircleShape).background(c.card), contentAlignment = Alignment.Center) {
             DmIcon(icon, tint = if (c.dark) Color(0xFFEFE4CE) else c.tx, size = 21.dp)
         }
         Spacer(Modifier.width(10.dp))

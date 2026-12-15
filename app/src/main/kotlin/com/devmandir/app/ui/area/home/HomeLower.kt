@@ -1,5 +1,8 @@
 package com.devmandir.app.ui.area.home
 
+import com.devmandir.app.ui.components.img
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,10 +70,10 @@ fun HomeLower(app: AppState, d: DayPanchang?, nowMin: Int, hour: Long) {
     // ---- आज का विशेष ----
     SecCard(H.special, bannerNo(1, hour), tag = "home_sec_special") {
         Tx("${w.vara}, ${S.dateLong(today)}", Dm.t.s18, color = c.tx, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-        NrRow(Ic.Lamp, H.whatToDo, w.todo, "home_sp_todo") { app.open("deva") }
-        NrRow(Ic.Star, H.shubhMantra, w.mantra, "home_sp_mantra") { app.open("deva") }
-        NrRow(Ic.Moon, H.todayRashi, H.todayRashiSub, "home_sp_rashi") { app.open("rashi") }
-        NrRow(Ic.Muhurt, H.todayMuhurat, H.todayMuhuratSub, "home_sp_muhurat") { app.openPanchang(today, PTab.CHOGHADIYA) }
+        NrRow(Ic.Lamp, H.whatToDo, w.todo, "home_sp_todo", image = "ico_sp_todo.webp") { app.open("deva") }
+        NrRow(Ic.Star, H.shubhMantra, w.mantra, "home_sp_mantra", image = "ico_sp_mantra.webp") { app.open("deva") }
+        NrRow(Ic.Moon, H.todayRashi, H.todayRashiSub, "home_sp_rashi", image = "ico_sp_rashi.webp") { app.open("rashi") }
+        NrRow(Ic.Muhurt, H.todayMuhurat, H.todayMuhuratSub, "home_sp_muhurat", image = "ico_sp_muhurat.webp") { app.openPanchang(today, PTab.CHOGHADIYA) }
         if (d != null) RahuRow(app, d, nowMin)
         Spacer(Modifier.height(10.dp))
     }
@@ -136,7 +139,9 @@ private fun RahuRow(app: AppState, d: DayPanchang, nowMin: Int) {
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(c.badBg), contentAlignment = Alignment.Center) {
+        val pic = img("ico_sp_rahu.webp")
+        if (pic != null) Image(pic, null, Modifier.size(46.dp), contentScale = ContentScale.Fit)
+        else Box(Modifier.size(40.dp).clip(CircleShape).background(c.badBg), contentAlignment = Alignment.Center) {
             DmIcon(Ic.Target, tint = c.bad, size = 22.dp)
         }
         Spacer(Modifier.width(10.dp))
