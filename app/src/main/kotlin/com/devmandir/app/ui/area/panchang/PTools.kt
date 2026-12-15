@@ -174,7 +174,7 @@ fun DateTimeFields(app: AppState, date: LocalDate, minute: Int, onDate: (LocalDa
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1.15f)) {
             FieldLabel(P.dateT)
-            PField(shortDate(date) + " ${date.year}", "${p}_date", { openDatePicker(app, date, date, onDate) }, icon = com.devmandir.app.ui.components.Ic.Cal)
+            PField(shortDate(date) + " ${date.year}", "${p}_date", { openDatePicker(app, date, date, onPick = onDate) }, icon = com.devmandir.app.ui.components.Ic.Cal)
         }
         Column(Modifier.weight(1f)) {
             FieldLabel(P.timeT)

@@ -20,6 +20,8 @@ fun panchangShots(): List<Shot> {
     }
     out += listOf(
         Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_t_calendar_fs130_full", full = true, fontScale = 1.3f, setup = ptab(PTab.MONTH)),
+        Shot("panchang_t_calendar_aplusplus_full", full = true, prefs = listOf("text_size" to "2"), setup = ptab(PTab.MONTH)),
         Shot("panchang_t_hora_full", full = true, setup = ptab(PTab.HORA)),
         Shot("panchang_t_cho_full", full = true, setup = ptab(PTab.CHOGHADIYA)),
         Shot("panchang_t_doghati_full", full = true, setup = ptab(PTab.DOGHATI)),
@@ -37,6 +39,7 @@ fun panchangShots(): List<Shot> {
         Shot("panchang_t_pchakra_full", full = true, setup = page("pchakra")),
         Shot("panchang_t_rchakra_full", full = true, setup = page("rchakra")),
         Shot("panchang_t_sankalp_full", full = true, setup = page("sankalp")),
+        Shot("panchang_s_datepicker_chooser", setup = { tab = Tab.Panchang; panchangTab = PTab.MONTH; com.devmandir.app.ui.area.panchang.openDatePicker(this, java.time.LocalDate.of(2026, 12, 1), null, chooser = true) { } }),
         Shot("panchang_s_datepicker", setup = { tab = Tab.Panchang; panchangTab = PTab.DAILY; com.devmandir.app.ui.screens.pickPanchangDate(this) }),
         Shot("panchang_s_tithi", setup = { r ->
             tab = Tab.Panchang; panchangTab = PTab.DAILY

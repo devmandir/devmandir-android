@@ -77,7 +77,7 @@ private fun MonthTabPage(app: AppState, month: LocalDate, body: @Composable Colu
             S.monthYear(month),
             onPrev = if (range == null || month > range.start) ({ app.panchangDate = month.minusMonths(1) }) else null,
             onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.panchangDate = month.plusMonths(1) }) else null,
-            onPick = { openDatePicker(app, month, null) { d -> app.panchangDate = d.withDayOfMonth(1) } },
+            onPick = { openDatePicker(app, month, null, onMonth = { app.panchangDate = it }) { d -> app.panchangDate = d.withDayOfMonth(1) } },
             p = "pm",
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 6.dp, bottom = 24.dp), content = body)

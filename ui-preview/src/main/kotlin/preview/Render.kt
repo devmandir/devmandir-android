@@ -53,6 +53,7 @@ class Shot(
     val today: LocalDate = LocalDate.of(2026, 11, 22),
     val now: Int = 13 * 60 + 36,
     val prefs: List<Pair<String, String>> = emptyList(),
+    val fontScale: Float = 1f,           // the phone's own system font size (Settings > Display)
     val setup: AppState.(PanchangRepository) -> Unit = {},
 )
 
@@ -121,15 +122,15 @@ fun main(args: Array<String>) {
         val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) })
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
-        val bytes = renderPng(app, s.dark, family, images, hDp)
+        val bytes = renderPng(app, s.dark, family, images, hDp, s.fontScale)
         val png = if (s.full) cropTall(bytes) else bytes
         File(out, s.name + ".png").writeBytes(png)
         println("wrote ${s.name}.png")
     }
 }
 
-private fun renderPng(app: AppState, dark: Boolean, family: FontFamily, images: (String) -> ImageBitmap?, hDp: Int): ByteArray {
-    val scene = ImageComposeScene((W_DP * DENSITY).toInt(), (hDp * DENSITY).toInt(), Density(DENSITY)) {
+private fun renderPng(app: AppState, dark: Boolean, family: FontFamily, images: (String) -> ImageBitmap?, hDp: Int, fontScale: Float = 1f): ByteArray {
+    val scene = ImageComposeScene((W_DP * DENSITY).toInt(), (hDp * DENSITY).toInt(), Density(DENSITY, fontScale)) {
         CompositionLocalProvider(LocalDmFont provides family, LocalDmImages provides images) {
             DevMandirApp(app, systemDark = dark)
         }

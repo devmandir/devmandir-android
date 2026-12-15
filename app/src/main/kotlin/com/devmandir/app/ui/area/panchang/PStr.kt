@@ -16,6 +16,8 @@ object P {
     // Date picker sheet (dpOpen / dpRender)
     const val pickDate = "तारीख़ चुनें"
     const val todayDate = "आज की तारीख़"
+    const val pickYear = "साल चुनें"
+    const val pickMonth = "महीना चुनें"
     const val noMonthData = "इस माह का डेटा उपलब्ध नहीं है"
     const val prevDay = "पिछला दिन"
     const val nextDay = "अगला दिन"

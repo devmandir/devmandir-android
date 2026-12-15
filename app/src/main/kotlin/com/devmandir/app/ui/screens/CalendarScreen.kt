@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +47,7 @@ import com.devmandir.app.ui.components.MoonPhase
 import com.devmandir.app.ui.components.Note
 import com.devmandir.app.ui.components.PillButton
 import com.devmandir.app.ui.components.SwipeBox
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.components.zebra
@@ -99,7 +101,7 @@ fun MonthTab(app: AppState) {
             if (masa.isEmpty()) S.monthYear(month) else "${S.monthYear(month)} · $masa",
             onPrev = if (range == null || month > range.start) ({ app.calendarMonth = month.minusMonths(1) }) else null,
             onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.calendarMonth = month.plusMonths(1) }) else null,
-            onPick = { openDatePicker(app, month, null) { d -> app.openPanchang(d) } },
+            onPick = { openDatePicker(app, month, null, onMonth = { app.calendarMonth = it }) { d -> app.openPanchang(d) } },
             p = "cal",
         )
         Column(Modifier.fillMaxWidth().padding(start = Dm.s.page, end = Dm.s.page, top = 12.dp, bottom = 24.dp)) {
@@ -154,7 +156,7 @@ private fun MonthGrid(app: AppState, month: LocalDate, md: MonthData) {
             Row(Modifier.fillMaxWidth()) {
                 for (col in 0 until 7) {
                     val k = r * 7 + col - lead + 1
-                    Box(Modifier.weight(1f).height(51.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).heightIn(min = 51.dp), contentAlignment = Alignment.Center) {
                         if (k in 1..n) {
                             val date = month.withDayOfMonth(k)
                             val d = md.days.getOrNull(k - 1)
@@ -173,11 +175,11 @@ private fun DayCell(app: AppState, date: LocalDate, d: DayPanchang?, isToday: Bo
     val ti = d?.tithis?.firstOrNull()?.index
     val bg = if (isToday) c.hlb else Color.Transparent
     Box(
-        Modifier.size(width = 46.dp, height = 50.dp).clip(RoundedCornerShape(12.dp)).background(bg)
+        Modifier.width(46.dp).heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(bg)
             .tag("cal_day_${date.dayOfMonth}").clickable { app.openPanchang(date) },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(Modifier.padding(top = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(top = 5.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Tx("${date.dayOfMonth}", Dm.t.px(18f, 1.1f), color = if (isToday) c.onHl else if (sunday) c.hl else c.tx,
                 bold = true, maxLines = 1)
             if (ti != null) {
@@ -191,7 +193,8 @@ private fun DayCell(app: AppState, date: LocalDate, d: DayPanchang?, isToday: Bo
                         ti > 15 -> "${ti - 15}"
                         else -> "$ti"
                     }
-                    Tx(label, Dm.t.px(11f, 1f, 1f), color = if (isToday) c.onHl else c.mut, maxLines = 1)
+                    // Ami, 15 Dec: this number was cut off at the bottom. Give it a full line height and let the cell grow.
+                    Tx(label, Dm.t.px(12.5f, 1.35f, 1f + (Dm.t.z - 1f) * 0.5f), color = if (isToday) c.onHl else c.mut, maxLines = 1)
                 }
             }
         }
@@ -257,9 +260,10 @@ fun FestivalsScreen(app: AppState) {
                 onPrev = if (month > thisMonth) ({ app.festMonth = month.minusMonths(1); app.festPast = false }) else null,
                 onNext = if (range == null || month.plusMonths(1) <= range.endInclusive) ({ app.festMonth = month.plusMonths(1); app.festPast = false }) else null,
                 onPick = {
-                    openDatePicker(app, month, null) { d ->
-                        if (d.withDayOfMonth(1) < thisMonth) app.toast(P.noMonthData) else app.festMonth = d.withDayOfMonth(1)
+                    val setMonth: (java.time.LocalDate) -> Unit = { d ->
+                        if (d.withDayOfMonth(1) < thisMonth) app.toast(P.noMonthData) else { app.festMonth = d.withDayOfMonth(1); app.festPast = false }
                     }
+                    openDatePicker(app, month, null, onMonth = setMonth, onPick = setMonth)
                 },
                 p = "fest",
             )
@@ -312,11 +316,12 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.size(width = 44.dp, height = 48.dp).clip(RoundedCornerShape(12.dp)).background(c.soft),
+            Modifier.width(54.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(c.soft).padding(horizontal = 2.dp, vertical = 3.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
             Tx("${e.date.dayOfMonth}", Dm.t.px(18f, 1.1f), color = c.hl, maxLines = 1)
-            Tx(S.wdShort(e.date), Dm.t.px(12f, 1.2f), color = c.mut, maxLines = 1)
+            // Ami, 15 Dec: "4 शुक्र" read like a date-less weekday; show the month ("4 दिसंबर") and put the weekday in the line beside.
+            FitTx(S.monthsHi[e.date.monthValue - 1], Dm.t.px(13f, 1.25f), color = c.mut, minScale = 0.6f)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -328,7 +333,7 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
                     e.kind == EventKind.VRAT && !e.nameHi.contains(S.kindVrat) -> "${F.kind(e.kind)} · ${e.tithiHi}"
                     else -> e.tithiHi!!
                 }
-                Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)
+                Tx("${S.wdShort(e.date)} · $sub", Dm.t.s14, color = c.mut, maxLines = 1)
                 val st = e.states
                 if (e.kind == EventKind.REGIONAL && !st.isNullOrEmpty()) {
                     val names = rememberLoad(app, "states") { app.repo.states() }.get().orEmpty()

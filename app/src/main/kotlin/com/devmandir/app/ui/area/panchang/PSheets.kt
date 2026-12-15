@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,7 @@ import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.S
 import com.devmandir.app.ui.Sheet
 import com.devmandir.app.ui.components.DmIcon
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.PillButton
 import com.devmandir.app.ui.components.Tx
@@ -52,14 +54,18 @@ fun sun0(d: LocalDate) = d.dayOfWeek.value % 7
  * ‹ › month, "आज की तारीख़". [monthMode] = the pick chooses the tapped day's month (month heads).
  * Tags: dp_prev, dp_next, dp_day_<d>, dp_today.
  */
-fun openDatePicker(app: AppState, initial: LocalDate, selected: LocalDate?, onPick: (LocalDate) -> Unit) {
-    app.sheet = Sheet.Custom("datepicker", null) { a -> DatePickerBody(a, initial, selected, onPick) }
+fun openDatePicker(
+    app: AppState, initial: LocalDate, selected: LocalDate?, chooser: Boolean = false,
+    onMonth: ((LocalDate) -> Unit)? = null, onPick: (LocalDate) -> Unit,
+) {
+    app.sheet = Sheet.Custom("datepicker", null) { a -> DatePickerBody(a, initial, selected, chooser, onMonth, onPick) }
 }
 
 @Composable
-private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDate?, onPick: (LocalDate) -> Unit) {
+private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDate?, chooser: Boolean, onMonth: ((LocalDate) -> Unit)?, onPick: (LocalDate) -> Unit) {
     val c = Dm.c
     var month by remember { mutableStateOf(initial.withDayOfMonth(1)) }
+    var choose by remember { mutableStateOf(chooser) }
     val cityId = app.cityId
     val range = rememberLoad(app, cityId, "range") { app.repo.range(cityId) }.get()
     val tithis = rememberLoad(app, cityId, month, "dp") {
@@ -75,10 +81,20 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
         Box(Modifier.size(40.dp).clip(CircleShape).tag("dp_prev").clickable { if (canPrev) month = month.minusMonths(1) }, contentAlignment = Alignment.Center) {
             if (canPrev) DmIcon(Ic.Back, tint = c.hl)
         }
-        Tx(S.monthYear(month), Dm.t.s18, color = c.tx, bold = true, align = TextAlign.Center, modifier = Modifier.weight(1f))
+        // Ami, 15 Dec: tapping "दिसंबर 2026" opens a month and year chooser, to jump straight to any year.
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).tag("dp_title").clickable { choose = !choose }
+            .padding(vertical = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Tx(S.monthYear(month), Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
+            Tx(if (choose) " ▴" else " ▾", Dm.t.s16, color = c.hl, maxLines = 1)
+        }
         Box(Modifier.size(40.dp).clip(CircleShape).tag("dp_next").clickable { if (canNext) month = month.plusMonths(1) }, contentAlignment = Alignment.Center) {
             if (canNext) DmIcon(Ic.Fwd, tint = c.hl)
         }
+    }
+    if (choose) {
+        // On a month page the chosen month opens there at once; on a day page the grid shows that month to pick a day.
+        MonthYearChooser(month, range) { if (onMonth != null) { app.sheet = null; onMonth(it) } else { month = it; choose = false } }
+        return
     }
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth()) {
@@ -93,7 +109,7 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
         Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
             for (col in 0 until 7) {
                 val k = r * 7 + col - lead + 1
-                Box(Modifier.weight(1f).height(52.dp).padding(1.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).heightIn(min = 52.dp).padding(1.dp), contentAlignment = Alignment.Center) {
                     if (k in 1..n) {
                         val date = month.withDayOfMonth(k)
                         val t = tithis.getOrNull(k - 1)
@@ -102,12 +118,12 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
                         val inRange = range == null || date in range
                         val ti = t?.index
                         Box(
-                            Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp))
+                            Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp))
                                 .background(if (isToday) c.hlb else if (isSel) c.pill else Color.Transparent)
                                 .tag("dp_day_$k").clickable(enabled = inRange) { app.sheet = null; onPick(date) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Column(Modifier.padding(vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Tx("$k", Dm.t.s16, color = if (isToday) c.onHl else if (col == 0) c.bad else c.tx, maxLines = 1)
                                 if (t != null) Tx(F.tithiPlain(t.name).take(4), Dm.t.s12, color = if (isToday) c.onHl else c.mut, maxLines = 1)
                             }
@@ -124,6 +140,47 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
     Spacer(Modifier.height(12.dp))
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         PillButton(P.todayDate, { app.sheet = null; onPick(today) }, Modifier.tag("dp_today"), filled = false)
+    }
+}
+
+/** Year row (years with data) and a 3x4 month grid; months outside the data are dimmed. Tags: dp_year_<y>, dp_month_<m>. */
+@Composable
+private fun MonthYearChooser(current: LocalDate, range: ClosedRange<LocalDate>?, onPick: (LocalDate) -> Unit) {
+    val c = Dm.c
+    var year by remember { mutableStateOf(current.year) }
+    val years = if (range != null) (range.start.year..range.endInclusive.year).toList() else (current.year - 5..current.year + 5).toList()
+    Spacer(Modifier.height(8.dp))
+    Tx(P.pickYear, Dm.t.s16, color = c.mut, modifier = Modifier.padding(bottom = 6.dp))
+    for (rowYears in years.chunked(4)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (y in rowYears) {
+                val on = y == year
+                Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+                    .background(if (on) c.hlb else c.soft).tag("dp_year_$y").clickable { year = y },
+                    contentAlignment = Alignment.Center) {
+                    Tx("$y", Dm.t.s18, color = if (on) c.onHl else c.tx, bold = on, maxLines = 1)
+                }
+            }
+            repeat(4 - rowYears.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Tx(P.pickMonth, Dm.t.s16, color = c.mut, modifier = Modifier.padding(bottom = 6.dp))
+    for (r in 0 until 4) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (col in 0 until 3) {
+                val m = r * 3 + col + 1
+                val first = LocalDate.of(year, m, 1)
+                val ok = range == null || (first.plusMonths(1).minusDays(1) >= range.start && first <= range.endInclusive)
+                val on = year == current.year && m == current.monthValue
+                Box(Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp))
+                    .background(if (on) c.hlb else c.soft).tag("dp_month_$m").clickable(enabled = ok) { onPick(first) },
+                    contentAlignment = Alignment.Center) {
+                    FitTx(S.monthsHi[m - 1], Dm.t.s16, color = if (on) c.onHl else if (ok) c.tx else c.mut.copy(alpha = .45f),
+                        bold = on, align = TextAlign.Center, modifier = Modifier.padding(horizontal = 4.dp))
+                }
+            }
+        }
     }
 }
 
