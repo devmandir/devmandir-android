@@ -119,7 +119,7 @@ private fun DatePickerBody(app: AppState, initial: LocalDate, selected: LocalDat
                         val ti = t?.index
                         Box(
                             Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp))
-                                .background(if (isToday) c.hlb else if (isSel) c.pill else Color.Transparent)
+                                .background(if (isToday) c.hlb else if (isSel) c.nowRow else Color.Transparent)
                                 .tag("dp_day_$k").clickable(enabled = inRange) { app.sheet = null; onPick(date) },
                             contentAlignment = Alignment.Center,
                         ) {

@@ -93,7 +93,8 @@ fun PanchangScreen(app: AppState) {
                 PTab.MUHURAT -> MuhuratTab(app)
                 PTab.LAGNA -> DayPage(app) { d, now -> LagnaBody(d, now) }
                 PTab.GOCHAR -> DayPage(app) { d, _ -> GocharTab(app, d) }
-                else -> DayPage(app) { _, _ -> AskTab(app) }
+                // Ami, 15 Dec: the question page needs no date bar.
+                else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Dm.s.page, end = Dm.s.page, top = 4.dp, bottom = 24.dp)) { AskTab(app) }
             }
         }
     }
@@ -114,7 +115,7 @@ private fun DayPage(app: AppState, body: @Composable ColumnScope.(DayPanchang, I
     val range = rememberLoad(app, cityId, "range") { app.repo.range(cityId) }.get()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PDateNav(
-            text = "${S.dateLong(date)},\n${S.weekday(date)}",
+            text = "${S.dateLong(date)}, ${S.weekday(date)}",
             onPrev = if (range == null || date > range.start) ({ app.panchangDate = date.minusDays(1) }) else null,
             onNext = if (range == null || date < range.endInclusive) ({ app.panchangDate = date.plusDays(1) }) else null,
             onPick = { pickPanchangDate(app) },
@@ -265,7 +266,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         CardTitle(if (d.date == app.today()) S.todayMuhurat else S.muhurat)
         var i = 0
         @Composable fun mrow(label: String, value: String, good: Boolean, isNow: Boolean = false) {
-            KvRow(label, if (isNow) c.pill else zebra(i++), time = if (good) S.good else S.bad,
+            KvRow(label, if (isNow) c.nowRow else zebra(i++), time = if (good) S.good else S.bad,
                 timeColor = if (good) c.good else c.bad, timeBold = good) {
                 KvValue(value, color = if (good) c.good else c.bad, style = Dm.t.s16, maxLines = 3)
             }
@@ -511,7 +512,7 @@ private fun ColumnScope.RahuBody(app: AppState, d: DayPanchang) {
             val date = monday.plusDays(i.toLong())
             val cur = date == d.date
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (cur) c.pill else zebra(i)).tag("rk_week_$i")
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (cur) c.nowRow else zebra(i)).tag("rk_week_$i")
                     .heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

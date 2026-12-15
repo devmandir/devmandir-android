@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.S
 import com.devmandir.app.ui.components.DmCard
 import com.devmandir.app.ui.components.DmIcon
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.theme.Dm
@@ -55,11 +56,18 @@ fun StChip(kind: Char) {
 @Composable
 fun NowBox(small: String, big: String, time: String?, sub: String?, bigColor: Color = Dm.c.hl) {
     val c = Dm.c
-    Column(Modifier.fillMaxWidth()) {
-        Tx(small, Dm.t.s14, color = c.mut)
-        Tx(big, Dm.t.s20, color = bigColor, bold = true)
-        if (!time.isNullOrEmpty()) Tx(time, Dm.t.s18, color = c.tx, modifier = Modifier.padding(top = 2.dp))
-        if (!sub.isNullOrEmpty()) Tx(sub, Dm.t.s14, color = c.mut)
+    // Ami, 15 Dec: four stacked lines made these cards tall. Name and time share the first line,
+    // "अभी चल रहा · समाप्ति में …" is the second.
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FitTx(big, Dm.t.s20, color = bigColor, bold = true, modifier = Modifier.weight(1f), minScale = 0.8f)
+            if (!time.isNullOrEmpty()) {
+                Spacer(Modifier.width(10.dp))
+                Tx(time, Dm.t.s18, color = c.tx, maxLines = 1)
+            }
+        }
+        val line = listOfNotNull(small.ifEmpty { null }, sub?.ifEmpty { null }).joinToString(" · ")
+        if (line.isNotEmpty()) Tx(line, Dm.t.s14, color = c.mut, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -87,7 +95,7 @@ fun SlotRow(label: String, value: String, bg: Color, now: Boolean, tag: String?,
     val c = Dm.c
     Row(
         Modifier.fillMaxWidth().let { if (testTag != null) it.tag(testTag) else it }.let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .background(if (now) c.pill else bg).heightIn(min = Dm.s.rowMin).padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+            .background(if (now) c.nowRow else bg).heightIn(min = Dm.s.rowMin).padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (lead != null) {

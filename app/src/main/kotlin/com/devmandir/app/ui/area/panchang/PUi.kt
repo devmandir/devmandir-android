@@ -53,6 +53,7 @@ import com.devmandir.app.ui.components.DmCard
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.KvRow
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.rich
 import com.devmandir.app.ui.components.softShadow
@@ -128,7 +129,8 @@ fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick:
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tx(text, Dm.t.px(18f * 0.94f, 1.25f), color = c.tx, align = TextAlign.Center, maxLines = 2,
+                // Ami, 15 Dec: keep the date on one line (it had wrapped to two); shrink a little if it must.
+                FitTx(text, Dm.t.px(18f * 0.94f, 1.25f), color = c.tx, align = TextAlign.Center, minScale = 0.7f,
                     modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
                 Tx("▾", Dm.t.s14, color = c.hl)

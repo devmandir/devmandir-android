@@ -42,6 +42,7 @@ data class DmColors(
     val badBg: Color,     // --badbg
     val soft2: Color,     // --soft2
     val pill2: Color,     // --pill2
+    val nowRow: Color = Color.Unspecified, // running / selected row in panchang lists (Ami, 15 Dec: pill was too faint)
     val primary: Color,   // --primary
     val deep: Color,      // --deep
     val gold: Color,      // --gold
@@ -72,7 +73,7 @@ val LightColors = DmColors(
     peach = Color(0xFFFFC77A), bd = Color(0xFFE4CFA2), tx = Color(0xFF2B1A12), mut = Color(0xFF5A3F30),
     hl = Color(0xFFBA3408), hlb = Color(0xFFBA3408), onHl = Color(0xFFFFFFFF), hd = Color(0xFF1F4A3A),
     good = Color(0xFF1B7F45), bad = Color(0xFFBA3408), badBg = Color(0xFFFBE9E6),
-    soft2 = Color(0xFFFCF7EC), pill2 = Color(0xFFF5E4C2),
+    soft2 = Color(0xFFFCF7EC), pill2 = Color(0xFFF5E4C2), nowRow = Color(0xFFF2C878),
     primary = Color(0xFFBA3408), deep = Color(0xFF710600), gold = Color(0xFFF2A90A), green = Color(0xFF1B7F45),
     danger = Color(0xFFC62828), tg = Color(0xFF5B6788),
     headerBg = Color(0xFFFCF8EE), headerLine = Color(0xFFE6D5B2), headerIcon = Color(0xFF7A1F12),
@@ -92,7 +93,7 @@ val DarkColors = DmColors(
     peach = Color(0xFF3A2A18), bd = Color(0xFF3B2C1D), tx = Color(0xFFD6CAB2), mut = Color(0xFFA6957A),
     hl = Color(0xFFD9A02A), hlb = Color(0xFF9C2F0E), onHl = Color(0xFFFFF1D6), hd = Color(0xFFD6CAB2),
     good = Color(0xFF52B86A), bad = Color(0xFFFF7468), badBg = Color(0xFF4A2216),
-    soft2 = Color(0xFF301D0F), pill2 = Color(0xFF372213),
+    soft2 = Color(0xFF301D0F), pill2 = Color(0xFF372213), nowRow = Color(0xFF5E3D14),
     primary = Color(0xFFBA3408), deep = Color(0xFF710600), gold = Color(0xFFD9A02A), green = Color(0xFF1B7F45),
     danger = Color(0xFFC62828), tg = Color(0xFFB4BEDD),
     headerBg = Color(0xFF16100A), headerLine = Color(0xFF553A19), headerIcon = Color(0xFFD8CBB2),

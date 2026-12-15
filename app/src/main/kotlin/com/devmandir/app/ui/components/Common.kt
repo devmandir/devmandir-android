@@ -459,7 +459,7 @@ fun RowScope.KvValue(text: String, color: Color = Dm.c.good, style: TextStyle = 
 /** Zebra helper: even rows (1-based) soft. */
 @Composable
 fun zebra(i: Int, selected: Boolean = false): Color = when {
-    selected -> Dm.c.pill
+    selected -> Dm.c.nowRow
     i % 2 == 1 -> Dm.c.soft
     else -> Color.Transparent
 }
