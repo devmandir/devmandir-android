@@ -83,7 +83,7 @@ fun NowCard(small: String, big: String, time: String?, sub: String?, tag: String
 /** Centred section heading (prototype .h2: bold, 20, --hd). */
 @Composable
 fun H2c(text: String, top: Dp = 24.dp) {
-    Tx(text, Dm.t.s20, color = Dm.c.hd, bold = true, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = top, bottom = 10.dp))
+    Tx(text, Dm.t.s18, color = Dm.c.hd, bold = true, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = top, bottom = 10.dp))
 }
 
 /**

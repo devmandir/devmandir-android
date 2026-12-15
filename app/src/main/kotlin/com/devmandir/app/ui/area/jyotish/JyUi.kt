@@ -64,6 +64,7 @@ import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
+import com.devmandir.app.ui.components.FitTx
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.theme.Dm
 import java.time.LocalDate
@@ -132,7 +133,7 @@ fun JyInput(
                 .onFocusChanged { f -> if (focused && !f.isFocused) onBlur?.invoke(); focused = f.isFocused },
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) Tx(placeholder, style, color = phColor(), maxLines = 1)
+                    if (value.isEmpty()) FitTx(placeholder, style, color = phColor(), minScale = 0.75f)
                     inner()
                 }
             },

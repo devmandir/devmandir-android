@@ -89,8 +89,8 @@ fun DmHeader(
             if (!home) {
                 // One line, as the prototype: long titles (e.g. "हनुमान चालीसा") get a smaller size.
                 val size = when { title.length > 16 -> 13.5f; title.length > 10 -> 15f; else -> 17f }
-                Tx(
-                    title, t.px(size, 1.1f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, maxLines = 1,
+                FitTx(
+                    title, t.px(size, 1.1f, 1f + (t.z - 1f) * 0.4f), color = c.headerTitle, bold = true, minScale = 0.8f,
                     align = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 124.dp),
                 )

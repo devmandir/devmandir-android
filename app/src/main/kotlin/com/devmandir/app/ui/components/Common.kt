@@ -99,6 +99,17 @@ fun img(name: String): ImageBitmap? {
     return remember(f, name) { try { f(name) } catch (e: Exception) { null } }
 }
 
+/** Preview-only hooks: the desktop renderer lists every text, its style and every text cut short. Null in the app. */
+object TextAudit {
+    @JvmField var sink: ((text: String, style: TextStyle, bold: Boolean) -> Unit)? = null
+    @JvmField var cut: ((text: String, how: String) -> Unit)? = null
+    private val none: (TextLayoutResult) -> Unit = {}
+    fun onLayout(text: String): (TextLayoutResult) -> Unit {
+        val c = cut ?: return none
+        return { r -> if (r.hasVisualOverflow) c(text, "cut") }
+    }
+}
+
 /** Plain text in token styles. */
 @Composable
 fun Tx(
@@ -111,6 +122,7 @@ fun Tx(
     align: TextAlign? = null,
     weight: FontWeight? = null,
 ) {
+    TextAudit.sink?.invoke(text, style, bold || (weight ?: style.fontWeight ?: FontWeight.Normal) >= FontWeight.SemiBold)
     BasicText(
         text = text,
         modifier = modifier,
@@ -118,6 +130,7 @@ fun Tx(
             .let { if (align != null) it.copy(textAlign = align) else it },
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        onTextLayout = TextAudit.onLayout(text),
     )
 }
 
@@ -130,17 +143,20 @@ fun Tx(
     maxLines: Int = Int.MAX_VALUE,
     align: TextAlign? = null,
 ) {
+    TextAudit.sink?.invoke(text.text, style, (style.fontWeight ?: FontWeight.Normal) >= FontWeight.SemiBold)
     BasicText(
         text = text,
         modifier = modifier,
         style = style.copy(color = color).let { if (align != null) it.copy(textAlign = align) else it },
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        onTextLayout = TextAudit.onLayout(text.text),
     )
 }
 
 /**
- * One line of text that shrinks its font (down to [minScale]) until it fits the width, then ellipsizes.
+ * One line of text that shrinks its font (down to [minScale]) until it fits the width; if it still does not fit,
+ * it wraps onto up to [wrapLines] lines at full size (ellipsis only after that).
  * Used where the larger text sizes would otherwise cut a line short (Ami, 15 Dec).
  */
 @Composable
@@ -152,8 +168,10 @@ fun FitTx(
     bold: Boolean = false,
     align: TextAlign? = null,
     minScale: Float = 0.72f,
+    wrapLines: Int = 2,
 ) {
     val base = style.copy(color = color, fontWeight = if (bold) FontWeight.Bold else style.fontWeight, textAlign = TextAlign.Start)
+    TextAudit.sink?.invoke(text.text, base, (base.fontWeight ?: FontWeight.Normal) >= FontWeight.SemiBold)
     val measurer = rememberTextMeasurer(cacheSize = 4)
     val center = align == TextAlign.Center
     val endAl = align == TextAlign.End || align == TextAlign.Right
@@ -175,12 +193,21 @@ fun FitTx(
                         st = base.copy(fontSize = base.fontSize * k, lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * k else base.lineHeight)
                     }
                 }
-                val r = measurer.measure(text, st, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1,
+                var r = measurer.measure(text, st, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1,
                     constraints = if (c.hasBoundedWidth) Constraints(maxWidth = maxW) else Constraints())
+                // Still too long at the smallest size: wrap onto a second line (full size) instead of cutting it.
+                if (r.hasVisualOverflow && wrapLines > 1 && c.hasBoundedWidth) {
+                    for (ws in listOf(base, st)) {
+                        val wrapped = measurer.measure(text, ws.copy(textAlign = align ?: TextAlign.Start), overflow = TextOverflow.Ellipsis,
+                            softWrap = true, maxLines = wrapLines, constraints = Constraints(maxWidth = maxW))
+                        if (wrapped.size.height <= c.maxHeight && !wrapped.hasVisualOverflow) { r = wrapped; break }
+                    }
+                }
                 res[0] = r
+                TextAudit.cut?.let { if (r.hasVisualOverflow) it(text.text, "cut") else if (st !== base) it(text.text, "shrunk") }
                 val w = maxOf(c.minWidth, r.size.width).coerceAtMost(maxW)
                 val h = maxOf(c.minHeight, r.size.height).coerceAtMost(c.maxHeight)
-                pos[0] = when { center -> (w - r.size.width) / 2; endAl -> w - r.size.width; else -> 0 }
+                pos[0] = when { r.lineCount > 1 -> 0; center -> (w - r.size.width) / 2; endAl -> w - r.size.width; else -> 0 }
                 pos[1] = (h - r.size.height) / 2
                 val pl = m.measure(Constraints.fixed(w, h))
                 layout(w, h) { pl.place(0, 0) }
@@ -197,7 +224,8 @@ fun FitTx(
     bold: Boolean = false,
     align: TextAlign? = null,
     minScale: Float = 0.72f,
-) = FitTx(AnnotatedString(text), style, modifier, color, bold, align, minScale)
+    wrapLines: Int = 2,
+) = FitTx(AnnotatedString(text), style, modifier, color, bold, align, minScale, wrapLines)
 
 /** "label <b>value</b>" helper: plain parts and coloured bold parts. */
 fun rich(vararg parts: Pair<String, SpanStyle?>): AnnotatedString {
@@ -368,7 +396,7 @@ fun Tag(text: String, icon: Ic? = null, modifier: Modifier = Modifier, style: Te
 /** Card title (prototype .ct): centred, bold, 24, --hd. */
 @Composable
 fun CardTitle(text: String) {
-    Tx(text, Dm.t.s24, color = Dm.c.hd, bold = true, align = TextAlign.Center, maxLines = 2,
+    Tx(text, Dm.t.s20, color = Dm.c.hd, bold = true, align = TextAlign.Center, maxLines = 2,
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 6.dp))
 }
 

@@ -342,7 +342,7 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
                     if (nm != null) {
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.clip(RoundedCornerShape(8.dp)).background(c.pill).padding(horizontal = 7.dp)) {
-                            Tx(nm, Dm.t.s12, color = c.hl, bold = true, maxLines = 1)
+                            FitTx(nm, Dm.t.s12, color = c.hl, bold = true, minScale = 0.8f)
                         }
                     }
                 }

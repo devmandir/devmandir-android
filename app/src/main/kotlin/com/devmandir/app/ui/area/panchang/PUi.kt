@@ -160,7 +160,7 @@ fun PMonthHead(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPic
                 .let { if (onPick != null) it.clickable(onClick = onPick) else it }.padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Tx(rich(text to null, " ▾" to SpanStyle(color = c.hl)), Dm.t.s16, color = c.tx, maxLines = 1)
+            FitTx(rich(text to null, " ▾" to SpanStyle(color = c.hl)), Dm.t.s16, color = c.tx, minScale = 0.7f, wrapLines = 1)
         }
         Spacer(Modifier.width(4.dp))
         ArrowBtn(Ic.Fwd, onNext, "${p}_mnext")
@@ -396,14 +396,14 @@ fun H2Bar(text: String) {
     Row(Modifier.padding(top = 18.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(4.dp).height(26.dp).background(Color(0xFFC9A227)))
         Spacer(Modifier.width(14.dp))
-        Tx(text, Dm.t.s20, color = Dm.c.hd, bold = true)
+        Tx(text, Dm.t.s18, color = Dm.c.hd, bold = true)
     }
 }
 
 /** Centred green section heading outside cards (prototype tools .h2c). */
 @Composable
 fun H2Center(text: String) {
-    Tx(text, Dm.t.s24, color = Dm.c.hd, bold = true, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 14.dp))
+    Tx(text, Dm.t.s20, color = Dm.c.hd, bold = true, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 14.dp))
 }
 
 /** Confirmation dialog drawn as a sheet: title, text, two buttons. */

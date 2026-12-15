@@ -122,7 +122,25 @@ fun main(args: Array<String>) {
         val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) })
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
+        val audit = if (System.getenv("AUDIT") != null) LinkedHashMap<String, String>() else null
+        if (audit != null) com.devmandir.app.ui.components.TextAudit.sink = { t, st, bold ->
+            val at = Throwable().stackTrace.firstOrNull {
+                it.className.startsWith("com.devmandir.app.ui") && it.fileName != "Common.kt"
+            }?.let { "${it.fileName}:${it.lineNumber}" } ?: "Common.kt"
+            val txt = t.replace('\n', ' ').replace('\t', ' ').take(40)
+            val key = "$at|$txt"
+            if (key !in audit) audit[key] = listOf(String.format("%.2f", st.fontSize.value), if (bold) "B" else "", at, txt).joinToString("\t")
+        }
+        val cuts = if (audit != null) LinkedHashSet<String>() else null
+        if (cuts != null) com.devmandir.app.ui.components.TextAudit.cut = { t, how -> cuts += how + "\t" + t.replace('\n', ' ').take(60) }
         val bytes = renderPng(app, s.dark, family, images, hDp, s.fontScale)
+        if (audit != null) {
+            com.devmandir.app.ui.components.TextAudit.sink = null
+            com.devmandir.app.ui.components.TextAudit.cut = null
+            File(out, "audit").mkdirs()
+            File(File(out, "audit"), s.name + ".tsv").writeText(audit.values.joinToString("\n"))
+            if (cuts!!.isNotEmpty()) File(File(out, "audit"), s.name + ".cut").writeText(cuts.joinToString("\n"))
+        }
         val png = if (s.full) cropTall(bytes) else bytes
         File(out, s.name + ".png").writeBytes(png)
         println("wrote ${s.name}.png")

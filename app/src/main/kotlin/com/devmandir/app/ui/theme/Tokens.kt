@@ -108,7 +108,7 @@ val DarkColors = DmColors(
 )
 
 /**
- * Text styles: only 12 / 14 / 16 / 18 / 20 / 24, each multiplied by the zoom z (Hindi: A 1.06, A+ 1.12,
+ * Text styles: six steps (named s12..s24, sizes 12 / 13 / 15 / 16.5 / 18.5 / 22), each multiplied by the zoom z (Hindi: A 1.06, A+ 1.12,
  * A++ 1.18; the prototype's --z).
  */
 @Immutable
@@ -147,7 +147,9 @@ class DmType(f: FontFamily, val z: Float, private val steps: FloatArray = FULL) 
 
     companion object {
         private val STEP_NAMES = listOf(12, 14, 16, 18, 20, 24)
-        val FULL = floatArrayOf(13f, 14f, 16f, 18f, 20f, 24f)
+        // The one scale for every page: between the prototype's home (COMPACT) and the earlier full scale
+        // (13 / 14 / 16 / 18 / 20 / 24), which made text too big and cut it short on many pages.
+        val FULL = floatArrayOf(12f, 13f, 15f, 16.5f, 18.5f, 22f)
         val COMPACT = floatArrayOf(11f, 12.5f, 14f, 15.5f, 17f, 20f)
     }
 }

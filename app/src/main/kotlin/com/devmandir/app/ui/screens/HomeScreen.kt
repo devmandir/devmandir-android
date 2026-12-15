@@ -452,7 +452,7 @@ private fun HomeEventCard(app: AppState, e: CalendarEvent, modifier: Modifier, i
         ) { DmIcon(Ic.Lamp, tint = c.hl, size = 22.dp) }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            FitTx(e.nameHi, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.hl, bold = true)
+            FitTx(e.nameHi, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.hl, bold = true, minScale = 0.62f)
             Tx(S.cardDate(e.date), Dm.t.s14, color = c.tx, maxLines = 1)
             Spacer(Modifier.height(4.dp))
             CountBadge(S.inDays(n), isToday)

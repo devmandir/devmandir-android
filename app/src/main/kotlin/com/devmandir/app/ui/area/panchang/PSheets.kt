@@ -218,7 +218,7 @@ fun InfoBody(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Tx(title, Dm.t.s24, color = c.hl, weight = FontWeight.Medium, maxLines = 2)
+                Tx(title, Dm.t.s20, color = c.hl, weight = FontWeight.Medium, maxLines = 2)
                 Box(Modifier.clip(RoundedCornerShape(10.dp)).background(if (bad) c.badBg else c.soft).padding(horizontal = 10.dp)) {
                     Tx(badge, Dm.t.s12, color = if (bad) c.bad else c.good, maxLines = 1)
                 }

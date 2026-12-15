@@ -102,9 +102,9 @@ private fun RepCard(app: AppState, r: JyData.Rep, modifier: Modifier) {
             if (r.tag.isNotEmpty()) TagEm(r.tag, false, Modifier.align(Alignment.TopStart).padding(8.dp))
         }
         Column(Modifier.weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp)) {
-            Tx(r.name, Dm.t.px(17f, 1.3f), color = c.hl, bold = true)
+            Tx(r.name, Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.3f), color = c.hl, bold = true)
             Spacer(Modifier.height(4.dp))
-            Tx(r.desc, Dm.t.s14.copy(lineHeight = Dm.t.s14.fontSize * 1.4f), color = c.mut, maxLines = 2,
+            Tx(r.desc, Dm.t.s14.copy(lineHeight = Dm.t.s14.fontSize * 1.4f), color = c.mut, maxLines = 4,
                 modifier = Modifier.heightIn(min = (Dm.t.s14.fontSize.value * 1.4f * 2).dp))
             Spacer(Modifier.weight(1f))
             Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(42.dp).clip(RoundedCornerShape(14.dp)).background(c.hlb)
