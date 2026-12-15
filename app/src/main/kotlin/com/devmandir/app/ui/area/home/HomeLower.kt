@@ -140,9 +140,8 @@ private fun RahuRow(app: AppState, d: DayPanchang, nowMin: Int) {
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val pic = img("ico_sp_rahu.webp")
-        if (pic != null) Image(pic, null, Modifier.size(46.dp), contentScale = ContentScale.Fit)
-        else Box(Modifier.size(40.dp).clip(CircleShape).background(c.badBg), contentAlignment = Alignment.Center) {
+        // Ami chose the red-circle icon for राहु काल (15 Dec).
+        Box(Modifier.size(40.dp).clip(CircleShape).background(c.badBg), contentAlignment = Alignment.Center) {
             DmIcon(Ic.Target, tint = c.bad, size = 22.dp)
         }
         Spacer(Modifier.width(10.dp))
