@@ -18,6 +18,8 @@ name: Location allowed - GPS at Varanasi picks Varanasi
       visible: ".*isn.t responding.*"
     commands:
       - tapOn: "Wait"
+# the first frame after a clean start can take a while on the CI emulator
+- extendedWaitUntil: { visible: { id: loc_use }, timeout: 30000 }
 - takeScreenshot: location_0_picker
 - tapOn: { id: loc_use }
 # the picker closes once the GPS city is found (a toast says "आपका शहर: …")

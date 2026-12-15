@@ -147,7 +147,8 @@ private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
     val scope = rememberCoroutineScope()
     val pos by animateFloatAsState(page.toFloat(), tween(450), label = "hero")
     LaunchedEffect(page, open) { if (!open && !app.testMode) { delay(9000); page = (page + 1) % n } }
-    val shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 22.dp, bottomStart = 22.dp)
+    // Ami, 15 Dec: the same curve on all four corners (the top ones were rounder).
+    val shape = RoundedCornerShape(22.dp)
     val limit = with(LocalDensity.current) { 50.dp.toPx() }
     Box(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp).fillMaxWidth().softShadow(shape, 6.dp).clip(shape)
@@ -335,7 +336,8 @@ private fun RingtoneStrip(app: AppState) {
         }
     }
     Box(
-        Modifier.fillMaxWidth().height(34.dp).clipToBounds()
+        // Ami, 15 Dec: about 9% lower (34 -> 31 dp), icon 22 -> 20 dp.
+        Modifier.fillMaxWidth().height(31.dp).clipToBounds()
             .background(Brush.horizontalGradient(listOf(c.strip1, c.strip2, c.strip3)))
             .testTag("home_ringtone")
             .pointerInput(Unit) {
@@ -351,7 +353,7 @@ private fun RingtoneStrip(app: AppState) {
                 Row(Modifier.let { if (copy == 0) it.onSizeChanged { s -> trackPx = s.width } else it },
                     verticalAlignment = Alignment.CenterVertically) {
                     RT_NAMES.forEach { title ->
-                        Box(Modifier.size(22.dp).clip(CircleShape).background(Color.White).padding(2.dp)) {
+                        Box(Modifier.size(20.dp).clip(CircleShape).background(Color.White).padding(2.dp)) {
                             DmImage("ico_ringtone.png", Modifier.fillMaxSize(), placeholder = Color.Transparent)
                         }
                         Spacer(Modifier.width(8.dp))

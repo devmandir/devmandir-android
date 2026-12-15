@@ -38,10 +38,11 @@ name: पंचांग tab - all 12 top tabs, date nav, limb sheets
 - back
 # swipe through the other tabs
 - tapOn: { id: ptab_2 }
-- assertVisible: "होरा, दिन"
+# the page scrolls to the running hora on open (Ami, 15 Dec), so its "अभी" chip is in view
+- extendedWaitUntil: { visible: "अभी", timeout: 8000 }
 - takeScreenshot: panchang_muhurat_hora
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
-- assertVisible: "चौघड़िया, दिन"
+- extendedWaitUntil: { visible: "अभी", timeout: 8000 }
 - takeScreenshot: panchang_muhurat_cho
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "दोघटी मुहूर्त, दिन"
