@@ -19,6 +19,8 @@ android {
         // and the app uses only the data inside the APK.
         buildConfigField("String", "PANCHANG_DATA_URL", "\"https://data.example.com/panchang/\"")
         buildConfigField("String", "PANCHANG_DATA_KEY", "\"\"")   // base64 public key from publish.py keygen; "" = unsigned
+        // Test hooks (intent extras that preset the city/theme and open one page): debug and e2e builds only.
+        buildConfigField("boolean", "TEST_HOOKS", "false")
     }
 
     // One fixed debug key (app/debug.keystore) for every build, so a new debug APK installs over the
@@ -33,7 +35,10 @@ android {
     }
 
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("debug") }
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "TEST_HOOKS", "true")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -49,6 +54,13 @@ android {
             isShrinkResources = false
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+        // The phone build plus test hooks, for the emulator tests: not debuggable, so it starts and runs
+        // about as fast as the APK on the phone (a debug build is several times slower on the emulator).
+        create("e2e") {
+            initWith(getByName("phone"))
+            buildConfigField("boolean", "TEST_HOOKS", "true")
             matchingFallbacks += listOf("release")
         }
     }

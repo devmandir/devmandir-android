@@ -3,9 +3,25 @@
 # maestro logs and logcat. Exit code = Maestro's (non-zero if any flow failed).
 set -u
 APK=${1:-app/build/outputs/apk/debug/app-debug.apk}
-FLOWS=${2:-.maestro}
+PART=${2:-.maestro}
 OUT=${3:-e2e}
 mkdir -p "$OUT/shots"
+# PART: a flows folder (".maestro/home"), an area ("home"), or one part of an area ("home-1-2" =
+# the 1st of 2 parts: flows 1, 3, 5... in name order). A part is copied to .maestro/_part, next to
+# .maestro/common, so the flows' "../common/..." paths still work.
+if [ -d "$PART" ]; then FLOWS=$PART
+elif [[ "$PART" =~ ^([a-z_]+)-([0-9]+)-([0-9]+)$ ]]; then
+  AREA=${BASH_REMATCH[1]}; K=${BASH_REMATCH[2]}; N=${BASH_REMATCH[3]}
+  mkdir -p .maestro/_part
+  i=0
+  for f in $(ls .maestro/"$AREA"/*.yaml | sort); do
+    [ $((i % N + 1)) -eq "$K" ] && cp "$f" .maestro/_part/
+    i=$((i+1))
+  done
+  echo "part $K of $N in $AREA: $(ls .maestro/_part | tr '\n' ' ')"
+  FLOWS=.maestro/_part
+else FLOWS=.maestro/$PART
+fi
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
 # A cold-booted emulator is slow for a while and shows "Pixel Launcher isn't responding" over the app.

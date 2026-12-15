@@ -99,9 +99,9 @@ class MainActivity : ComponentActivity() {
             runCatching { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 .onFailure { pendingPhoto = null; cb(null) }
         }
-        // Debug builds only: tests preset the city/theme and open one page
+        // Debug and e2e builds only: tests preset the city/theme and open one page
         // (adb shell am start ... --es dm_city delhi --es dm_theme dark --es dm_screen kundli).
-        if (BuildConfig.DEBUG) {
+        if (BuildConfig.TEST_HOOKS) {
             intent?.getStringExtra("dm_city")?.let { prefs.put(PrefKeys.CITY, it) }
             intent?.getStringExtra("dm_theme")?.let { prefs.put(PrefKeys.THEME, it) }
         }
@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
                     requestLocation = requestLocation,
                     platform = platform,
                 ).also { st -> st.headingSource = { cb -> HeadingSensor.start(this@MainActivity, cb) } }
-                .also { if (BuildConfig.DEBUG) { if (intent?.hasExtra("dm_screen") == true) { it.toastMs = 15000L; it.testMode = true }; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
+                .also { if (BuildConfig.TEST_HOOKS) { if (intent?.hasExtra("dm_screen") == true) { it.toastMs = 15000L; it.testMode = true }; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
                 .also { if (!it.testMode && savedInstanceState == null) it.splashDone = false }
             }
             // Status and navigation bars follow the app's theme (light, dark or system), not only the system.

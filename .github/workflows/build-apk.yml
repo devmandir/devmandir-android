@@ -1,6 +1,6 @@
-# Dev Mandir: unit tests + debug APK + emulator smoke test (screenshots of each screen).
+# Dev Mandir: unit tests + phone APK + emulator tests (screenshots of each screen).
 # Standard Linux runners only. The emulator job runs on pushes to main and by hand, so the free
-# Actions minutes last. Artifacts: devmandir-debug-apk, smoke-screenshots.
+# Actions minutes last. Artifacts: devmandir-phone-apk, devmandir-e2e-apk, e2e-<part>.
 name: Build APK
 on:
   push:
@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: 'Maestro areas to run, as a JSON list (folders under .maestro)'
+        description: 'Maestro areas to run, as a JSON list: a folder under .maestro ("home"), or one part of it ("home-1-2" = first of 2)'
         required: false
-        default: '["home","panchang","jyotish","mandir","tools","location"]'
+        default: '["home-1-2","home-2-2","panchang-1-2","panchang-2-2","jyotish-1-2","jyotish-2-2","mandir-1-3","mandir-2-3","mandir-3-3","tools-1-2","tools-2-2","location"]'
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -28,12 +28,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (data layer + updater) on the bundled data
         run: ./gradlew --no-daemon --stacktrace :panchang-data:test :updater-core:test
-      - name: Build debug APK (tests) and phone APK (for the phone, not debuggable)
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assemblePhone
+      - name: Build phone APK (for the phone, not debuggable) and e2e APK (the same plus test hooks)
+        run: ./gradlew --no-daemon --stacktrace :app:assemblePhone :app:assembleE2e
       - uses: actions/upload-artifact@v4
         with:
-          name: devmandir-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: devmandir-e2e-apk
+          path: app/build/outputs/apk/e2e/*.apk
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
@@ -54,16 +54,18 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[e2e]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # One emulator per area, in parallel. By hand, "areas" picks which (JSON list).
+    # Several emulators in parallel: each area is split into parts of 3 to 6 flows ("home-1-2" = first
+    # half of .maestro/home), so the whole run takes about as long as the slowest part.
+    # By hand, "areas" picks which (JSON list).
     strategy:
       fail-fast: false
       matrix:
-        area: ${{ fromJSON(github.event.inputs.areas || '["home","panchang","jyotish","mandir","tools","location"]') }}
+        area: ${{ fromJSON(github.event.inputs.areas || '["home-1-2","home-2-2","panchang-1-2","panchang-2-2","jyotish-1-2","jyotish-2-2","mandir-1-3","mandir-2-3","mandir-3-3","tools-1-2","tools-2-2","location"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: devmandir-debug-apk
+          name: devmandir-e2e-apk
           path: apk
       - name: Enable KVM
         run: |
@@ -104,7 +106,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tools/e2e.sh apk/app-debug.apk ".maestro/${{ matrix.area }}" e2e
+          script: bash tools/e2e.sh apk/app-e2e.apk "${{ matrix.area }}" e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
