@@ -22,6 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import kotlin.math.abs
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,28 +82,54 @@ import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.zebra
 import com.devmandir.app.ui.theme.Dm
 
-/** पंचांग tab: the prototype's 12 top tabs; swipe sideways to move between them. Tags: ptab_<i>. */
+/**
+ * पंचांग tab: the prototype's 12 top tabs; swipe sideways to move between them. Tags: ptab_<i>.
+ * Ami, 15 Dec: the page now slides with the finger (a pager), so a swipe is smooth and reliable.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PanchangScreen(app: AppState) {
+    val count = S.panchangTabs.size
+    val pager = rememberPagerState(initialPage = app.panchangTab.coerceIn(0, count - 1)) { count }
+    val jumping = remember { booleanArrayOf(false) }
+    // Tab taps, the bottom bar and links set app.panchangTab; the pager follows.
+    LaunchedEffect(app.panchangTab) {
+        val t = app.panchangTab.coerceIn(0, count - 1)
+        if (pager.currentPage != t || pager.currentPageOffsetFraction != 0f) {
+            jumping[0] = true
+            try {
+                if (abs(pager.currentPage - t) == 1 && !app.testMode) pager.animateScrollToPage(t) else pager.scrollToPage(t)
+            } finally { jumping[0] = false }
+        }
+    }
+    // A finished swipe picks the tab.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { p -> if (!jumping[0] && p != app.panchangTab) app.panchangTab = p }
+    }
     Column(Modifier.fillMaxSize()) {
         PTabs(S.panchangTabs, app.panchangTab, { app.panchangTab = it }, "ptab")
-        SwipeBox(app.panchangTab, S.panchangTabs.size, { app.panchangTab = it }, Modifier.weight(1f).fillMaxWidth()) {
-            when (app.panchangTab) {
-                PTab.MONTH -> MonthTab(app)
-                PTab.DAILY -> DayPage(app) { d, now -> DailyBody(app, d, now) }
-                PTab.HORA -> DayPage(app) { d, now -> SlotCards(S.hora, d.horaDay, d.horaNight, now, quality = false, p = "hora") }
-                PTab.CHOGHADIYA -> DayPage(app) { d, now -> SlotCards(S.choghadiya, d.choghadiyaDay, d.choghadiyaNight, now, quality = true, p = "cho") }
-                PTab.DOGHATI -> DayPage(app) { d, now -> DoghatiBody(d, now) }
-                PTab.RAHU -> DayPage(app) { d, _ -> RahuBody(app, d) }
-                PTab.PANCHAK -> PanchakTab(app)
-                PTab.BHADRA -> BhadraTab(app)
-                PTab.MUHURAT -> MuhuratTab(app)
-                PTab.LAGNA -> DayPage(app) { d, now -> LagnaBody(d, now) }
-                PTab.GOCHAR -> DayPage(app) { d, _ -> GocharTab(app, d) }
-                // Ami, 15 Dec: the question page needs no date bar.
-                else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Dm.s.page, end = Dm.s.page, top = 4.dp, bottom = 24.dp)) { AskTab(app) }
-            }
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
+            PanchangPage(app, page)
         }
+    }
+}
+
+@Composable
+private fun PanchangPage(app: AppState, page: Int) {
+    when (page) {
+        PTab.MONTH -> MonthTab(app)
+        PTab.DAILY -> DayPage(app) { d, now -> DailyBody(app, d, now) }
+        PTab.HORA -> DayPage(app) { d, now -> SlotCards(S.hora, d.horaDay, d.horaNight, now, quality = false, p = "hora") }
+        PTab.CHOGHADIYA -> DayPage(app) { d, now -> SlotCards(S.choghadiya, d.choghadiyaDay, d.choghadiyaNight, now, quality = true, p = "cho") }
+        PTab.DOGHATI -> DayPage(app) { d, now -> DoghatiBody(d, now) }
+        PTab.RAHU -> DayPage(app) { d, _ -> RahuBody(app, d) }
+        PTab.PANCHAK -> PanchakTab(app)
+        PTab.BHADRA -> BhadraTab(app)
+        PTab.MUHURAT -> MuhuratTab(app)
+        PTab.LAGNA -> DayPage(app) { d, now -> LagnaBody(d, now) }
+        PTab.GOCHAR -> DayPage(app) { d, _ -> GocharTab(app, d) }
+        // Ami, 15 Dec: the question page needs no date bar.
+        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Dm.s.page, end = Dm.s.page, top = 4.dp, bottom = 24.dp)) { AskTab(app) }
     }
 }
 

@@ -1,6 +1,16 @@
 package com.devmandir.app.ui.components
 
 import androidx.compose.foundation.Image
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -464,24 +474,52 @@ fun zebra(i: Int, selected: Boolean = false): Color = when {
     else -> Color.Transparent
 }
 
-/** Content that switches to the previous/next tab on a sideways swipe. */
+/**
+ * Content that switches to the previous/next tab on a sideways swipe. The content follows the finger and
+ * slides out and in, and a quick flick counts as well as a long drag (Ami, 15 Dec: swipes felt jerky and
+ * often did not register).
+ */
 @Composable
 fun SwipeBox(index: Int, count: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val cur by rememberUpdatedState(index)
     val change by rememberUpdatedState(onChange)
-    var total by remember { mutableStateOf(0f) }
+    val offset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var width by remember { mutableStateOf(1) }
     Box(
-        modifier.pointerInput(count) {
+        modifier.onSizeChanged { width = it.width.coerceAtLeast(1) }.pointerInput(count) {
+            val tracker = VelocityTracker()
             detectHorizontalDragGestures(
-                onDragStart = { total = 0f },
+                onDragStart = { tracker.resetTracking() },
                 onDragEnd = {
-                    val limit = 60.dp.toPx()
-                    if (total < -limit && cur < count - 1) change(cur + 1)
-                    else if (total > limit && cur > 0) change(cur - 1)
-                    total = 0f
+                    val v = tracker.calculateVelocity().x
+                    val d = offset.value
+                    val flick = 900.dp.toPx()
+                    val dir = when {
+                        (d < -width * 0.22f || (v < -flick && d < 0f)) && cur < count - 1 -> 1
+                        (d > width * 0.22f || (v > flick && d > 0f)) && cur > 0 -> -1
+                        else -> 0
+                    }
+                    scope.launch {
+                        if (dir == 0) offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+                        else {
+                            offset.animateTo(-dir * width.toFloat(), tween(120))
+                            change(cur + dir)
+                            offset.snapTo(dir * width * 0.3f)
+                            offset.animateTo(0f, tween(200))
+                        }
+                    }
                 },
-                onHorizontalDrag = { _, d -> total += d },
+                onDragCancel = { scope.launch { offset.animateTo(0f) } },
+                onHorizontalDrag = { ch, d ->
+                    tracker.addPosition(ch.uptimeMillis, ch.position)
+                    val edge = (d > 0 && cur == 0) || (d < 0 && cur == count - 1)
+                    scope.launch { offset.snapTo(offset.value + if (edge) d * 0.25f else d) }
+                },
             )
+        }.graphicsLayer {
+            translationX = offset.value
+            alpha = 1f - (abs(offset.value) / width * 0.8f).coerceIn(0f, 0.6f)
         },
         content = content,
     )

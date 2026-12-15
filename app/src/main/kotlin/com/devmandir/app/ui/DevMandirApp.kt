@@ -358,7 +358,7 @@ private fun AppBody(app: AppState, systemDark: Boolean) {
                 }
                 if (page?.bottomNav != false) {
                     val sel = if (route == null) app.tab else def?.tab
-                    BottomNav(selected = sel, onSelect = { app.goTab(it) })
+                    BottomNav(selected = sel, onSelect = { if (it == Tab.Panchang) app.openPanchang(app.today()) else app.goTab(it) })
                 }
             }
             if (app.drawerOpen) Drawer(app)
