@@ -174,7 +174,13 @@ class AppState(
     private val requestLocation: (onResult: (LocResult) -> Unit) -> Unit,
     val platform: Platform = NoPlatform,
     private val gocharText: () -> String? = { null },
+    private val muhuratListsText: () -> String? = { null },
 ) {
+    /** Published muhurat lists used to cross-check the computed days (assets/muhurat_lists.txt); null if missing. */
+    val muhuratLists: com.devmandir.app.panchang.MuhuratLists? by lazy {
+        try { muhuratListsText()?.let { com.devmandir.app.panchang.MuhuratLists.parse(it) } } catch (e: Exception) { null }
+    }
+
     /** Planet positions for gochar and the muhurat rules (assets/gochar.json); null if missing or unreadable. */
     val gochar: com.devmandir.app.panchang.GocharData? by lazy {
         try { gocharText()?.let { com.devmandir.app.panchang.GocharData.parse(it) } } catch (e: Exception) { null }

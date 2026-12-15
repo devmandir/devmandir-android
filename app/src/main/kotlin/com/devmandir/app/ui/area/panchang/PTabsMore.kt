@@ -59,7 +59,11 @@ object P2 {
     const val doghatiNote = "दिन और रात के 15-15 मुहूर्त · सूर्योदय-सूर्यास्त और सूर्यास्त-अगले सूर्योदय को 15 बराबर भागों में बाँटकर"
     const val panchakNote = "समय पंचांग डेटा से · प्रकार आरंभ के वार से"
     const val bhadraNote = "समय पंचांग डेटा से · निवास भद्रा आरंभ के समय चंद्र राशि से"
-    const val muhuratNote = "तिथियाँ शास्त्रीय नियमों से गिनी गई हैं: तिथि, नक्षत्र, वार, सूर्य राशि (खरमास), चातुर्मास और गुरु-शुक्र अस्त, चुने गए शहर के पंचांग से। लग्न और व्यक्तिगत कुंडली नहीं देखी गई है, इसलिए शुभ कार्य से पहले पंडित जी से पुष्टि कर लें।"
+    const val muhuratNote = "विवाह, गृह प्रवेश आदि की तारीख़ें चुने गए शहर के पंचांग से शास्त्रीय नियमों (तिथि, नक्षत्र, वार, खरमास, चातुर्मास, गुरु-शुक्र अस्त) से गिनी गई हैं। इनमें से वही दिन दिखाए गए हैं जो छपी मुहूर्त सूची (2026 और 2027) में भी हैं।"
+    fun muhuratNoList(month: String, last: String?) =
+        "$month की छपी मुहूर्त सूची अभी उपलब्ध नहीं है, इसलिए इस माह के विवाह, गृह प्रवेश आदि मुहूर्त नहीं दिखाए गए।" +
+            (last?.let { " जाँची हुई तारीख़ें $it तक हैं।" } ?: "")
+    const val muhuratNoListTitle = "विवाह, गृह प्रवेश आदि मुहूर्त"
     const val gocharNote = "ग्रहों की स्थिति पंचांग इंजन (लाहिड़ी अयनांश) से, चुनी गई तारीख़ को सुबह 5:30 की। चंद्र अभी के समय का। समय भारतीय समय में।"
     /** Bhadra residence by the moon's sign (0 = मेष): स्वर्ग / पाताल / पृथ्वी. */
     fun bhadraLok(rashi: Int): String = when (rashi) {
@@ -208,9 +212,10 @@ fun MuhuratTab(app: AppState) {
     val c = Dm.c
     val month = app.panchangDate.withDayOfMonth(1)
     val cityId = app.cityId
-    val all = rememberLoad(app, cityId, month, "muhurat2") {
+    val all = rememberLoad(app, cityId, month, "muhurat3") {
         val g = app.gochar
         val sa = mutableListOf<Int>(); val am = mutableListOf<Int>()
+        var noList: String? = null
         val per = Muhurat.kinds.map { mutableListOf<Int>() }
         for (k in 1..month.lengthOfMonth()) {
             val date = month.withDayOfMonth(k)
@@ -223,20 +228,31 @@ fun MuhuratTab(app: AppState) {
             }
         }
         val cards = mutableListOf<Pair<String, List<Int>>>()
-        if (g != null) Muhurat.kinds.forEachIndexed { i, kind -> cards += kind.nameHi to per[i] }
+        val lists = app.muhuratLists
+        val ym = java.time.YearMonth.from(month)
+        if (g != null && (lists == null || lists.covers(ym))) Muhurat.kinds.forEachIndexed { i, kind ->
+            // Show only the days that our rules give and the published list for this month also has.
+            val pub = lists?.days(kind.id, ym)
+            cards += kind.nameHi to (if (pub == null) per[i] else per[i].filter { it in pub })
+        } else if (g != null) {
+            val last = lists?.lastMonth?.let { S.monthYear(it.atDay(1)) }
+            cards += P2.muhuratNoListTitle to listOf(-1)
+            noList = P2.muhuratNoList(S.monthYear(month), last)
+        }
         cards += P.sarvarthaSiddhi to sa
         cards += P.amritSiddhi to am
-        cards
+        cards to noList
     }.get()
     MonthTabPage(app, month) {
         if (all == null) ErrorCard(onRetry = { app.reload++ })
-        else all.forEachIndexed { i, (name, days) ->
+        else all.first.forEachIndexed { i, (name, days) ->
             DmCard(Modifier.fillMaxWidth().padding(top = 10.dp).tag("muh_$i"), shadow = 0.dp, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Tx(name, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.weight(1f))
-                    if (days.isNotEmpty()) Tx(P.nDays(days.size), Dm.t.s14, color = c.good, bold = true)
+                    if (days.isNotEmpty() && days != listOf(-1)) Tx(P.nDays(days.size), Dm.t.s14, color = c.good, bold = true)
                 }
-                if (days.isEmpty()) Tx(P.noMuhurat, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp))
+                if (days == listOf(-1)) Tx(all.second ?: "", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp).tag("muh_nolist"))
+                else if (days.isEmpty()) Tx(P.noMuhurat, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp))
                 else Flow(Modifier.padding(top = 8.dp), gap = 6.dp) {
                     for (x in days) Box(
                         Modifier.widthIn(min = 40.dp).clip(RoundedCornerShape(12.dp)).background(c.soft).padding(horizontal = 10.dp, vertical = 4.dp),

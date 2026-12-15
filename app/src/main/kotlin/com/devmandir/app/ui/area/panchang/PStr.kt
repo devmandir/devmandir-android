@@ -115,6 +115,13 @@ object P {
     )
 
     // गोचर
+    /** दिशा शूल by weekday (index 0 = रविवार): the direction and the traditional remedy before setting out. */
+    val dishaShool = listOf(
+        "पश्चिम" to "घी या दलिया खाकर", "पूर्व" to "दर्पण देखकर या दूध पीकर", "उत्तर" to "गुड़ खाकर",
+        "उत्तर" to "धनिया या तिल खाकर", "दक्षिण" to "दही खाकर", "पश्चिम" to "जौ खाकर", "पूर्व" to "अदरक या उड़द खाकर",
+    )
+    fun dishaShoolText(dir: String) = "परंपरा के अनुसार हर वार को एक दिशा में यात्रा अशुभ मानी जाती है, जिसे दिशा शूल कहते हैं। आज $dir दिशा में यात्रा टालना अच्छा माना जाता है।"
+    fun dishaShoolRemedy(r: String) = "यात्रा ज़रूरी हो तो मान्यता है कि घर से निकलने से पहले $r निकलें।"
     const val gocharNow = "वर्तमान गोचर"
     const val gocharNext = "आने वाले गोचर"
     const val rashiWord = "राशि"

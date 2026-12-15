@@ -329,6 +329,13 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         srow(S.rahuKaal, listOf(d.rahuKaal), false)
         srow(S.yamaganda, listOf(d.yamaganda), false)
         srow(S.gulika, listOf(d.gulika), false)
+        // दिशा शूल by the weekday (Ami, 15 Dec): one line here, the meaning and the remedy in its popup.
+        val ds = P.dishaShool[d.date.dayOfWeek.value % 7]
+        Box(Modifier.fillMaxWidth().tag("pan_disha").clickable { openDisha(app, d) }) {
+            KvRow(S.dishaShool, zebra(i++), time = S.bad, timeColor = c.bad) {
+                KvValue(ds.first, color = c.bad, style = Dm.t.s16)
+            }
+        }
         if (d.durMuhurtam.isNotEmpty()) srow(S.durMuhurtam, d.durMuhurtam, false)
         if (d.varjyam.isNotEmpty()) srow(S.varjyam, d.varjyam, false)
         if (d.bhadra.isNotEmpty()) srow(S.bhadra, d.bhadra, false)
@@ -607,4 +614,12 @@ fun SoonPane(title: String, line: String) {
             }
         }
     }
+}
+
+/** दिशा शूल popup: the direction to avoid today, what it means and the traditional remedy. */
+fun openDisha(app: AppState, d: DayPanchang) {
+    val ds = P.dishaShool[d.date.dayOfWeek.value % 7]
+    openInfoSheet(app, "disha", Ic.Route, title = "${S.dishaShool}: ${ds.first}", badge = S.dishaShool, bad = true,
+        weekday = S.weekday(d.date), date = S.dateLong(d.date), time = "",
+        desc = P.dishaShoolText(ds.first), extra = P.dishaShoolRemedy(ds.second), calDate = d.date)
 }
