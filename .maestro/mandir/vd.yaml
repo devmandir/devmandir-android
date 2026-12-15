@@ -5,12 +5,12 @@ name: वर्चुअल मंदिर (vd)
     file: ../common/open.yaml
     env: { SCREEN: vd }
 - assertVisible: "वर्चुअल मंदिर"
-- assertVisible: "श्री गणेश"
+- assertVisible: { id: vd_name, text: "गणेश जी" }
 - takeScreenshot: mandir_vd_0
 - tapOn: { id: vd_chip_1 }
-- assertVisible: "श्री शिव"
+- assertVisible: { id: vd_name, text: "शिव जी" }
 - tapOn: { id: vd_chip_2 }
-- assertVisible: "श्री हनुमान"
+- assertVisible: { id: vd_name, text: "हनुमान जी" }
 - takeScreenshot: mandir_vd_1
 - tapOn: { id: vd_aarti }
 - assertVisible: "आरती: जल्द उपलब्ध"

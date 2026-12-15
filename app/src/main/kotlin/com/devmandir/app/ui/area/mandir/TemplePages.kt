@@ -47,6 +47,7 @@ import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
+import com.devmandir.app.ui.components.Hon
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.theme.Dm
 
@@ -276,7 +277,7 @@ fun TempleTile(name: String, sub: String, tag: String, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         Tx(name, Dm.t.s16, color = c.tx, bold = true, maxLines = 1)
-        Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)
+        Tx(Hon.line(sub), Dm.t.s14, color = c.mut, maxLines = 1)
     }
 }
 
@@ -330,7 +331,7 @@ fun LiveScreen(app: AppState, arg: String?) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Tx(title, Dm.t.s20, color = c.hl, bold = true, maxLines = 1)
-                if (sub.isNotEmpty()) Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)
+                if (sub.isNotEmpty()) Tx(Hon.line(sub), Dm.t.s14, color = c.mut, maxLines = 1)
             }
             IconBtn(Ic.Mark, "live_fav") { app.toast(TpT.favToast) }
             IconBtn(Ic.Share, "live_share") { app.toast(TpT.waToast) }
@@ -406,7 +407,7 @@ fun VdScreen(app: AppState) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.clip(RoundedCornerShape(22.dp)).border(1.5.dp, gold, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 6.dp)) {
-                Tx("श्री " + s.vd, Dm.t.s18, color = gtx, bold = true, modifier = Modifier.testTag("vd_name"))
+                Tx(Hon.deity(s.vd), Dm.t.s18, color = gtx, bold = true, modifier = Modifier.testTag("vd_name"))
             }
             Spacer(Modifier.height(12.dp))
             ChipRow {
@@ -416,7 +417,7 @@ fun VdScreen(app: AppState) {
                     Box(Modifier.height(42.dp).testTag("vd_chip_$k").clip(shape).background(if (on) gold else Color(0x1FFFFFFF))
                         .border(1.dp, if (on) gold else Color(0x55FFF1D6), shape).clickable { s.vd = v }.padding(horizontal = 18.dp),
                         contentAlignment = Alignment.Center) {
-                        Tx(v, Dm.t.s16, color = if (on) Color(0xFF2B1A12) else Color(0xFFFFF1D6), bold = on, maxLines = 1)
+                        Tx(Hon.deity(v), Dm.t.s16, color = if (on) Color(0xFF2B1A12) else Color(0xFFFFF1D6), bold = on, maxLines = 1)
                     }
                 }
             }
@@ -471,7 +472,7 @@ fun ProfileScreen(app: AppState, arg: String?) {
             .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)), Offset(0f, 0f), Offset(500f, 1100f)))
             .padding(horizontal = 16.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Tx(title, Dm.t.s24, color = c.gold, bold = true, align = TextAlign.Center, modifier = Modifier.testTag("profile_title"))
-            if (sub.isNotEmpty()) Tx(sub, Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
+            if (sub.isNotEmpty()) Tx(Hon.line(sub), Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 DmIcon(Ic.Ok, tint = Color(0xFFFFF1D6), size = 16.dp)

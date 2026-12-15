@@ -33,6 +33,7 @@ import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Seg
 import com.devmandir.app.ui.components.SwipeBox
 import com.devmandir.app.ui.components.Tx
+import com.devmandir.app.ui.components.Hon
 import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.theme.Dm
 
@@ -186,7 +187,7 @@ private fun DirPanel(app: AppState) {
             Spacer(Modifier.height(10.dp))
             ChipRow(start = 0.dp) {
                 (listOf("") + vals).forEachIndexed { k, v ->
-                    MChip(v.ifEmpty { MdT.all }, s.dv == v, "mandir_f_$k", { s.dv = v }, height = 38.dp, padH = 14.dp)
+                    MChip(v.ifEmpty { MdT.all }.let { Hon.deity(it) }, s.dv == v, "mandir_f_$k", { s.dv = v }, height = 38.dp, padH = 14.dp)
                 }
             }
         }
@@ -237,7 +238,7 @@ private fun DirPanel(app: AppState) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(t.n, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
-                    Tx("${t.city}, ${t.st} · ${t.dev}", Dm.t.s14, color = c.mut, maxLines = 1)
+                    Tx("${t.city}, ${t.st} · ${Hon.deity(t.dev)}", Dm.t.s14, color = c.mut, maxLines = 1)
                 }
                 if (s.dm == "near") Tx(t.km.toString() + MdT.km, Dm.t.s14, color = c.hl, bold = true)
             }

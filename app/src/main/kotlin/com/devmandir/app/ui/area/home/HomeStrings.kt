@@ -37,7 +37,7 @@ object H {
     const val chalisa = "हनुमान चालीसा"
     const val chalisaSub = "पद-दर-पद पाठ"
     const val bhajan = "भजन"
-    const val bhajanSub = "श्री राम · श्री कृष्ण · हनुमान"
+    const val bhajanSub = "राम जी · कृष्ण जी · हनुमान जी"
     const val mantraStotra = "मंत्र एवं स्तोत्र"
     const val mantraStotraSub = "महामृत्युंजय · आदित्य हृदय"
     const val katha = "कथाएँ एवं कहानियाँ"

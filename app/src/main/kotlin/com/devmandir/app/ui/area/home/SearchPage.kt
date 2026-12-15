@@ -44,6 +44,7 @@ import com.devmandir.app.panchang.CalendarEvent
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.PTab
 import com.devmandir.app.ui.S
+import com.devmandir.app.ui.components.Hon
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
@@ -167,13 +168,13 @@ fun SearchPage(app: AppState, initial: String? = null) {
             Hit(e.nameHi, "${e.date.dayOfMonth} ${S.wdShort(e.date)} ${S.monthYear(e.date)}") { a -> a.openFestivals() }
         },
         H.gTemples to DT.filter { smatch(it.joinToString(" "), qt) }.take(5).map { t ->
-            Hit(t[0], "${t[1]}, ${t[2]} · ${t[3]}") { a -> a.open("profile", t[0]) }
+            Hit(t[0], "${t[1]}, ${t[2]} · ${Hon.deity(t[3])}") { a -> a.open("profile", t[0]) }
         },
         H.gSahitya to SAH.filter { smatch(it[0] + " " + it[1] + " " + it[3], qt) }.take(5).map { x ->
             Hit(x[0], "${x[1]} · ${x[2]}") { a -> a.open(x[4], x[0]) }
         },
         H.gRingtone to RT.filter { smatch(it.joinToString(" "), qt) }.take(5).map { r ->
-            Hit(r[1], "${r[0]} · ${r[2]}") { a -> a.open("ringtone", r[1]) }
+            Hit(r[1], "${Hon.deity(r[0])} · ${r[2]}") { a -> a.open("ringtone", r[1]) }
         },
     ).filter { it.second.isNotEmpty() }
     val n = groups.sumOf { it.second.size }

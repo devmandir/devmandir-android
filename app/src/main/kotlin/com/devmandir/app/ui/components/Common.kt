@@ -678,3 +678,19 @@ fun Dot(color: Color, size: Dp = 6.dp, modifier: Modifier = Modifier) = Box(modi
 fun Line(color: Color = Dm.c.bd) = Box(Modifier.fillMaxWidth().height(1.dp).background(color))
 
 internal fun Size.half() = Size(width / 2, height / 2)
+
+/**
+ * Respectful deity names for display (Ami, 15 Dec): gods take "जी", goddesses "माँ", सूर्य/शनि "देव".
+ * Data keeps the bare name for filters and search; only what is shown goes through here.
+ */
+object Hon {
+    private val map = mapOf(
+        "शिव" to "शिव जी", "गणेश" to "गणेश जी", "विष्णु" to "विष्णु जी", "हनुमान" to "हनुमान जी", "राम" to "राम जी",
+        "कृष्ण" to "कृष्ण जी", "देवी" to "देवी माँ", "दुर्गा" to "दुर्गा माँ", "लक्ष्मी" to "लक्ष्मी माँ",
+        "सरस्वती" to "सरस्वती माँ", "सूर्य" to "सूर्य देव", "शनि" to "शनि देव", "साईं" to "साईं बाबा",
+    )
+    /** "शिव" -> "शिव जी"; any other text unchanged. */
+    fun deity(s: String): String = map[s.trim()] ?: s
+    /** Each " · " part that is a bare deity name gets its honorific: "वाराणसी · शिव" -> "वाराणसी · शिव जी". */
+    fun line(s: String): String = s.split(" · ").joinToString(" · ") { deity(it) }
+}

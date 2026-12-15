@@ -35,5 +35,5 @@ name: मंदिर दर्शन (directory page; desktop मंदिर t
 - back
 - tapOn: "वर्चुअल मंदिर"
 - tapOn: { id: mandir_open_vd }
-- assertVisible: "श्री गणेश"
+- assertVisible: { id: vd_name, text: "गणेश जी" }
 - takeScreenshot: mandir_dir_5

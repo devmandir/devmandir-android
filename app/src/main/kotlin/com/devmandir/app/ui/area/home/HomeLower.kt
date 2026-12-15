@@ -1,6 +1,7 @@
 package com.devmandir.app.ui.area.home
 
 import com.devmandir.app.ui.components.img
+import com.devmandir.app.ui.components.Hon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -186,7 +187,7 @@ private fun CardRow(items: List<Pair<String, String>>, icon: Ic, tagPrefix: Stri
                 }
                 Spacer(Modifier.height(6.dp))
                 FitTx(title, Dm.t.s16, color = c.tx, bold = true)
-                Tx(sub, Dm.t.s14, color = c.mut, maxLines = 1)
+                Tx(Hon.line(sub), Dm.t.s14, color = c.mut, maxLines = 1)
             }
         }
     }

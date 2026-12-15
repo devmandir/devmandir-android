@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.Route
 import com.devmandir.app.ui.Sheet
+import com.devmandir.app.ui.components.Hon
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
@@ -75,7 +76,7 @@ fun RingtoneScreen(app: AppState, route: Route) {
         SearchBox(RtState.query, { RtState.query = it }, TS.rtSearch, "rt_search",
             Modifier.padding(start = Dm.s.page, end = Dm.s.page, top = 10.dp), height = 50.dp, radius = 26.dp, shadow = true)
         if (q.isNotEmpty()) SearchResultLine(shown.size, q, Modifier.padding(horizontal = Dm.s.page + 4.dp))
-        PillRow(cats, if (q.isEmpty()) cats.indexOf(RtState.cat) else -1, { RtState.cat = cats[it]; RtState.query = "" }, "rt_cat",
+        PillRow(cats.map { Hon.deity(it) }, if (q.isEmpty()) cats.indexOf(RtState.cat) else -1, { RtState.cat = cats[it]; RtState.query = "" }, "rt_cat",
             Modifier.padding(top = 6.dp))
         Column(Modifier.padding(horizontal = Dm.s.page)) {
             if (shown.isEmpty()) {
@@ -112,7 +113,7 @@ private fun RtRow(app: AppState, i: Int, setAs: String?) {
                 .background(Brush.linearGradient(listOf(Color(0xFFD4570A), Color(0xFF9A2E0A)))).testTag("rt_play_$i")
                 .clickable {
                     if (mine) Player.toggle()
-                    else Player.start(listOf(PlayItem(r[1], "${r[0]} · ${r[2]}", 20, "rt", i)), 0)
+                    else Player.start(listOf(PlayItem(r[1], "${Hon.deity(r[0])} · ${r[2]}", 20, "rt", i)), 0)
                 },
             contentAlignment = Alignment.Center,
         ) { if (on) PauseIcon(Color.White) else DmIcon(Ic.Play, tint = Color.White, size = 22.dp) }
@@ -120,9 +121,9 @@ private fun RtRow(app: AppState, i: Int, setAs: String?) {
         Column(Modifier.weight(1f)) {
             Tx(r[1], Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
             val tagWord = setAs?.let { s -> TS.rtTargets.firstOrNull { it.first == s }?.third }
-            if (tagWord != null) Tx(rich("${r[0]} · ${r[2]} · ${TS.sec20} · " to null,
+            if (tagWord != null) Tx(rich("${Hon.deity(r[0])} · ${r[2]} · ${TS.sec20} · " to null,
                 tagWord to androidx.compose.ui.text.SpanStyle(color = c.good, fontWeight = FontWeight.Bold)), Dm.t.s14, color = c.mut, maxLines = 1)
-            else Tx("${r[0]} · ${r[2]} · ${TS.sec20}", Dm.t.s14, color = c.mut, maxLines = 1)
+            else Tx("${Hon.deity(r[0])} · ${r[2]} · ${TS.sec20}", Dm.t.s14, color = c.mut, maxLines = 1)
             if (on) {
                 Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(3.dp)).background(c.pill)) {
                     Box(Modifier.fillMaxWidth(Player.pct.coerceIn(0f, 100f) / 100f).height(4.dp)
