@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +50,10 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * दिशा यंत्र (prototype #v-compass). The phone's heading sensor is not reachable from the UI yet (needs a
- * Platform call), so "दिशा यंत्र चालू करें" starts the prototype's sample mode: a slider turns the dial.
- * States: 0 = waiting for the button, 1 = starting, 2 = sample mode (slider).
+ * दिशा यंत्र (prototype #v-compass). "दिशा यंत्र चालू करें" starts the phone's heading sensor
+ * (app.headingSource); the dial then turns with the phone (Ami, 15 Dec: it did not work before).
+ * A phone with no compass sensor gets the prototype's sample mode: a slider turns the dial.
+ * States: 0 = waiting for the button, 1 = starting, 2 = sample mode (slider), 3 = live sensor.
  */
 @Composable
 fun CompassScreen(app: AppState) {
@@ -59,13 +61,24 @@ fun CompassScreen(app: AppState) {
     var mode by remember { mutableStateOf(0) }
     var heading by remember { mutableStateOf(0f) }
     var moved by remember { mutableStateOf(false) }
-    LaunchedEffect(mode) { if (mode == 1) { delay(2200); mode = 2 } }
+    if (mode == 1 || mode == 3) {
+        DisposableEffect(Unit) {
+            val src = app.headingSource
+            val stop = src?.invoke { h ->
+                if (h == null) mode = 2 else { heading = h; moved = true; if (mode == 1) mode = 3 }
+            }
+            if (src == null) mode = 2
+            onDispose { stop?.invoke() }
+        }
+    }
+    // No reading within a few seconds (sensor present but silent): fall back to the slider.
+    LaunchedEffect(mode) { if (mode == 1) { delay(3000); if (mode == 1) mode = 2 } }
     val k = ((heading / 45f).roundToInt()) % 8
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Dm.s.page, end = Dm.s.page, bottom = 24.dp)) {
         Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
             Dial(heading, k)
         }
-        Tx(when (mode) { 0 -> TS.cpAsk; 1 -> TS.cpStarting; else -> TS.cpNoSensor }, Dm.t.s14, color = c.mut, align = TextAlign.Center,
+        Tx(when (mode) { 0 -> TS.cpAsk; 1 -> TS.cpStarting; 3 -> TS.cpLive; else -> TS.cpNoSensor }, Dm.t.s14, color = c.mut, align = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 12.dp).testTag("compass_status"))
         if (mode == 0) Fab(TS.cpStart, "compass_start", Modifier.padding(top = 14.dp), radius = 26.dp) { mode = 1 }
         if (mode == 2) DegreeSlider(heading, Modifier.padding(top = 10.dp)) { heading = it; moved = true }

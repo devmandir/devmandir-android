@@ -5,14 +5,19 @@ name: Tools / compass (दिशा यंत्र)
     file: ../common/open.yaml
     env: { SCREEN: compass }
 - assertVisible: "दिशा यंत्र"
-- assertVisible: "दिशा जानने के लिए सेंसर की अनुमति दें"
+- assertVisible: "दिशा जानने के लिए नीचे का बटन दबाएँ"
 - assertVisible: "सही रीडिंग के लिए"
 - takeScreenshot: tools_compass_0
 - tapOn: { id: compass_start }
+# The emulator may have a heading sensor (live dial) or none (slider); either way a direction shows.
 - extendedWaitUntil:
-    visible: { id: compass_slider }
-    timeout: 6000
+    notVisible: "सेंसर शुरू हो रहा है…"
+    timeout: 8000
 - takeScreenshot: tools_compass_1
-- tapOn: { id: compass_slider }
-- assertVisible: "यम"
+- runFlow:
+    when:
+      visible: { id: compass_slider }
+    commands:
+      - tapOn: { id: compass_slider }
+- assertNotVisible: "—"
 - takeScreenshot: tools_compass_2

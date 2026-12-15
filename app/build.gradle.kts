@@ -40,6 +40,17 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Signing: add a signingConfig with the owner's keystore before publishing.
         }
+        // For Ami's phone until the owner's release key exists: not debuggable (Compose runs much faster
+        // than in a debug build), no shrinking (nothing to break), and the same fixed key as debug, so it
+        // installs as an update over the debug APK and later phone APKs install over it.
+        create("phone") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
@@ -65,6 +76,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.activity:activity-compose:1.9.3")
+    // Installs the Compose libraries' baseline profiles on the phone, so screens are compiled ahead of time.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
 }

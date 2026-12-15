@@ -194,6 +194,8 @@ class AppState(
     var toastMs = 1800L
     /** Debug test runs (Maestro): no auto-advance of carousels/stories, so a check sees a known slide. */
     var testMode = false
+    /** दिशा यंत्र: starts the phone's heading sensor (null reading = no sensor); returns a stop function. Set by the activity. */
+    var headingSource: ((onHeading: (Float?) -> Unit) -> (() -> Unit))? = null
     /** Home tab scroll position, kept while a page is open over home so back returns to the same place. */
     val homeScroll = androidx.compose.foundation.ScrollState(0)
     /** Resolved dark mode of the last frame (theme pref + system), for the platform's status bar. */

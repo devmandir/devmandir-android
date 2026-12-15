@@ -28,12 +28,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (data layer + updater) on the bundled data
         run: ./gradlew --no-daemon --stacktrace :panchang-data:test :updater-core:test
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+      - name: Build debug APK (tests) and phone APK (for the phone, not debuggable)
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assemblePhone
       - uses: actions/upload-artifact@v4
         with:
           name: devmandir-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devmandir-phone-apk
+          path: app/build/outputs/apk/phone/*.apk
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: failure()
