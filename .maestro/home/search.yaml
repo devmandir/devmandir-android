@@ -31,8 +31,11 @@ name: Feature search (header search icon)
 - tapOn: { id: search_input }
 - inputText: "ganesh"
 - assertVisible: "पर्व और व्रत"
-- assertVisible: "गणेश आरती"
 - assertVisible: { id: search_count }
+# the temple results come first now: scroll down to the साहित्य result
+- scrollUntilVisible:
+    element: "गणेश आरती"
+    direction: DOWN
 - takeScreenshot: home_search_2
 - pressKey: Enter
 - assertVisible: "खोज पूरी हुई"

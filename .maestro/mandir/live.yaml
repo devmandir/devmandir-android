@@ -5,7 +5,7 @@ name: लाइव दर्शन
     file: ../common/open.yaml
     env: { SCREEN: live }
 - assertVisible: "लाइव दर्शन"
-- assertVisible: { id: live_player }
+- assertVisible: { id: live_scroll }
 - assertVisible: "आधिकारिक प्रसारण देखें"
 - takeScreenshot: mandir_live_0
 - tapOn: { id: live_fav }

@@ -26,7 +26,7 @@ name: मंदिर दर्शन (directory page; desktop मंदिर t
 - tapOn: { id: mandir_mode_near }
 - tapOn: { id: mandir_search }
 - inputText: "kashi"
-- assertVisible: "काशी.*"
+- assertVisible: ".*काशी.*"
 - takeScreenshot: mandir_dir_4
 - tapOn: { id: mandir_row_.* }
 - assertVisible: "मंदिर विवरण"

@@ -12,9 +12,16 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
 - takeScreenshot: jyotish_rashi_0
 - tapOn: { id: rashi_r_4 }
 - assertVisible: "चंद्रमा आपकी राशि से .* घर में"
-- assertVisible: "मघा: .*"
-- assertVisible: { id: rashi_nak_note }
+- scrollUntilVisible:
+    element: { id: rashi_nak_note }
+    direction: DOWN
+- scrollUntilVisible:
+    element: "मघा: .*"
+    direction: DOWN
 - takeScreenshot: jyotish_rashi_1
+- scrollUntilVisible:
+    element: { id: rashi_tab_1 }
+    direction: UP
 - tapOn: { id: rashi_tab_1 }
 - assertVisible: "साप्ताहिक राशिफल"
 - assertVisible: "सिंह राशि · इस सप्ताह · .*"
