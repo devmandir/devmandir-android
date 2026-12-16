@@ -56,6 +56,40 @@ object RashiText {
                 "घर में किसी बात पर तनाव हो सकता है, शांति रखें।", "माता-पिता की सेहत और घर के ख़र्च पर ध्यान दें।")),
     )
 
+    /** Extra guidance for the whole year, by area and tone (good, mixed, hard). */
+    private val YEAR_TIP = mapOf(
+        "car" to listOf("नई ज़िम्मेदारी, पदोन्नति या नौकरी बदलने की कोशिश के लिए यह साल साथ देता है, बस अपनी मेहनत की निरंतरता बनाए रखें।",
+            "साल के कुछ हिस्से तेज़ और कुछ धीमे रहेंगे, इसलिए बड़े बदलाव अच्छे महीनों में करें और बाकी समय अपना काम मज़बूत करें।",
+            "साल में धैर्य की परीक्षा होगी, नौकरी या व्यापार में जल्दबाज़ी वाले बदलाव टालें और अपने हुनर पर काम करें, फल देर से पर पक्का मिलेगा।"),
+        "dhan" to listOf("बचत बढ़ाने और सोच-समझकर निवेश करने के लिए यह साल अच्छा माना जाता है, आमदनी के नए रास्ते भी खुल सकते हैं।",
+            "आमदनी और ख़र्च दोनों चलते रहेंगे, इसलिए साल की शुरुआत में ही बजट बना लें और बड़ा निवेश अच्छे महीनों में करें।",
+            "इस साल अचानक ख़र्च आ सकते हैं, इसलिए आपात बचत रखें, उधार और जल्दी पैसा बनाने वाली योजनाओं से दूर रहें।"),
+        "sehat" to listOf("नियमित दिनचर्या और योग-व्यायाम से यह साल ऊर्जा से भरा रह सकता है, पुरानी परेशानियों में भी आराम मिलने के योग हैं।",
+            "सेहत सामान्य रहेगी, पर मौसम बदलते समय और काम के दबाव में नींद और खान-पान का ख़ास ध्यान रखें।",
+            "इस साल सेहत को पहली प्राथमिकता दें, समय पर जाँच करवाएँ और थकान को नज़रअंदाज़ न करें।"),
+        "prem" to listOf("रिश्तों में भरोसा बढ़ने और विवाह या नए संबंध की बात आगे बढ़ने के योग माने जाते हैं, परिवार का साथ भी मिलेगा।",
+            "रिश्ते अपनी गति से चलेंगे, साथी के साथ समय बिताएँ और छोटी अनबन को बढ़ने न दें।",
+            "साल में कुछ ग़लतफ़हमियाँ आ सकती हैं, बात साफ़ रखें और बड़े फ़ैसले भावुक होकर न लें।"),
+        "ghar" to listOf("घर में शुभ काम, नई चीज़ें या परिवार में ख़ुशख़बरी आने के योग माने जाते हैं, बड़ों का आशीर्वाद साथ रहेगा।",
+            "घर-परिवार की ज़िम्मेदारियाँ बढ़ेंगी, सबको साथ लेकर फ़ैसले करें तो साल अच्छा बीतेगा।",
+            "घर में किसी बात पर तनाव या ख़र्च बढ़ सकता है, बड़ों की सेहत का ध्यान रखें और धैर्य से काम लें।"),
+    )
+
+    private val MONTHS_SHORT = listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर")
+
+    /** Months of [year] that favour / test an area, from its fast karakas' gochar each month. */
+    private fun months(g: GocharData, a: AreaDef, rashi: Int, from: LocalDate, to: LocalDate): Pair<List<String>, List<String>> {
+        val good = mutableListOf<String>(); val bad = mutableListOf<String>()
+        var m = from.withDayOfMonth(1)
+        while (!m.isAfter(to)) {
+            val e = m.plusMonths(1).minusDays(1)
+            val sc = a.fast.mapNotNull { RashiCalc.run(g, it, m, e, rashi) }.sumOf { kv(it.k) }
+            if (sc > 0.5) good += MONTHS_SHORT[m.monthValue - 1] else if (sc < -0.5) bad += MONTHS_SHORT[m.monthValue - 1]
+            m = m.plusMonths(1)
+        }
+        return good to bad
+    }
+
     private fun tone(r: Int) = when { r >= 4 -> 0; r == 3 -> 1; else -> 2 }
     private fun lead(a: AreaDef, r: Int, seed: Int) = a.lead[tone(r) * 2 + (seed and 1)]
     private fun rate(s: Double) = (3 + s).roundToInt().coerceIn(1, 5)
@@ -228,12 +262,25 @@ object RashiText {
                 RashiCalc.saturnPhase(house(r.segs.last().second, b.rashi))?.let { p -> s -= 0.5; reasons += "शनि की $p चल रही है, इसलिए सेहत और नींद पर ख़ास ध्यान दें।" }
             }
             val r = rate(s); ratings += r
+            if (slow) {
+                reasons += YEAR_TIP.getValue(a.id)[tone(r)]
+                if (g != null) {
+                    val (gm, bm) = months(g, a, b.rashi, from, to)
+                    if (gm.isNotEmpty()) reasons += "${a.title} के लिए अच्छे महीने: ${gm.joinToString(", ")}।"
+                    if (bm.isNotEmpty()) reasons += "सावधानी के महीने: ${bm.joinToString(", ")}।"
+                }
+                val ch = b.chart
+                if (ch != null) RashiCalc.dashas(b, from, to).firstOrNull()?.let { dr ->
+                    val nat = ch.house(dr.ad)
+                    if (b.lagna != null && nat in a.bhava) reasons += "चल रही ${Kundli.FULL[dr.ad]} की अंतर्दशा के स्वामी आपकी कुंडली के ${ord(nat)} भाव में हैं, जो ${a.word} से जुड़ा है, इसलिए इस साल ${a.word} की बातें ख़ास तौर पर आगे रहेंगी।"
+                }
+            }
             out += Section(a.id, a.title, a.icon, r, (listOf("$word " + lead(a, r, seed).replaceFirstChar { it.lowercase() }) + reasons).joinToString(" "), "")
         }
         val avg = ratings.average()
         val sum = mutableListOf(when { avg >= 3.6 -> "$word समय कुल मिलाकर अनुकूल है।"; avg >= 2.6 -> "$word समय मिला-जुला रहेगा।"; else -> "$word संभलकर चलने का समय है।" })
         val changes = runs.values.flatMap { r -> r.segs.drop(1).map { (d, sg) -> Triple(d, r.code, sg) } }.sortedBy { it.first }
-            .filter { slow || it.second !in listOf("Ra", "Ke") }
+            .filter { it.second in (if (slow) setOf("Ju", "Sa", "Ra", "Ke") else setOf("Su", "Ma", "Me", "Ve", "Ju", "Sa")) }
         if (changes.isNotEmpty()) sum += "ग्रहों के बदलाव: " + changes.joinToString(", ") { (d, c, sg) -> "${S.dateShort(d)} को ${RashiCalc.NAME[c]} ${JyData.RASHI[sg]} में" } + "।"
         if (slow) runs["Sa"]?.let { r ->
             val ph = r.segs.mapNotNull { (d, sg) -> RashiCalc.saturnPhase(house(sg, b.rashi))?.let { p -> if (d == from) p else "${S.dateShort(d)} से $p" } }

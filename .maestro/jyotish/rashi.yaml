@@ -43,4 +43,4 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
 - assertVisible: { id: rashi_tb_note }
 - takeScreenshot: jyotish_rashi_5
 - scrollUntilVisible: { element: { id: rashi_sec_car } }
-- assertVisible: ".*पक्की भविष्यवाणी नहीं.*"
+- assertNotVisible: ".*सामान्य राशिफल है.*"

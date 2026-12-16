@@ -118,7 +118,8 @@ fun RashiPage(app: AppState) {
                 2 -> RMonth(app, basis)
                 else -> RYear(app, basis)
             }
-            Note("यह ग्रहों की आज की स्थिति पर परंपरागत गोचर नियमों से बना सामान्य फल है, पक्की भविष्यवाणी नहीं।")
+            // the "general reading" note belongs to सामान्य only: a profile's reading is made from its own kundli
+            if (basis.chart == null) Note("यह राशि के आधार पर बना सामान्य राशिफल है, इसलिए हर व्यक्ति पर पूरा मेल नहीं खा सकता। अपनी प्रोफ़ाइल जोड़ेंगे तो फल आपकी कुंडली से बनेगा।")
         }
     }
 }
@@ -239,7 +240,7 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
     }
     val secs = remember(b.rashi, b.nak, b.lagna, from, to, g, stars) { RashiText.period(b, rt, from, to, g, stars) }
     secs.forEach { RSection(it) }
-    Tx("ग्रहों की स्थिति पंचांग इंजन (लाहिड़ी अयनांश) से, घर आपकी राशि से गिने गए।", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp))
+    Tx("यह डेटा पारंपरिक पंचांग से लिया गया है।", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp).testTag("rashi_src"))
 }
 
 @Composable private fun RWeek(app: AppState, b: RashiCalc.Basis) {
