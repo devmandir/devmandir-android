@@ -4,4 +4,6 @@
     <color name="dm_bg">#FFFBF3</color>
     <color name="dm_card">#FFFFFF</color>
     <color name="dm_primary">#BA3408</color>
+    <!-- Splash background (Ami, 16 Dec): white in the light theme -->
+    <color name="splash_bg">#FFFFFF</color>
 </resources>

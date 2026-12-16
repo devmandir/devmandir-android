@@ -3,4 +3,6 @@
     <!-- From design/tokens_computed_light_dark.json (dark) -->
     <color name="dm_bg">#16100A</color>
     <color name="dm_card">#20170F</color>
+    <!-- Splash background (Ami, 16 Dec): near black in the dark theme -->
+    <color name="splash_bg">#0D0A07</color>
 </resources>

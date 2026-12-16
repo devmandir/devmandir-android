@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -108,18 +110,14 @@ private fun DrawScope.drawLogo(p: Float, time: Float, dark: Boolean) {
 }
 
 /**
- * Opening screen after the system splash (which shows only the disc, at the same place): the temple
- * rises on the disc, the diya lights, the name appears, then the screen fades into the app (about 1.8 s).
+ * Opening screen after the system splash, which shows Ami's Om logo (16 Dec) at the same place and size:
+ * a golden glow opens behind the logo while it breathes in and out once, the name appears, then the
+ * screen fades into the app (about 1.8 s). White in the light theme, near black in the dark theme.
  */
 @Composable
 fun SplashOverlay(app: AppState) {
     val prog = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
-    var time by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val t0 = withFrameNanos { it }
-        while (fade.value > 0f) time = (withFrameNanos { it } - t0) / 1e9f
-    }
     LaunchedEffect(Unit) {
         prog.animateTo(1f, tween(1250, easing = LinearEasing))
         kotlinx.coroutines.delay(350)
@@ -127,10 +125,21 @@ fun SplashOverlay(app: AppState) {
         app.splashDone = true
     }
     val c = Dm.c
-    Box(Modifier.fillMaxSize().alpha(fade.value).background(c.bg).testTag("splash"), contentAlignment = Alignment.Center) {
-        // 157 dp: the size of the disc on the system splash (240 dp icon, disc radius 35.3 of 108)
-        DmLogo(157.dp, progress = prog.value, time = time, dark = app.isDark)
-        val tp = span(prog.value, 0.65f, 1f)
+    val bg = if (app.isDark) Color(0xFF0D0A07) else Color.White
+    val p = prog.value
+    // zoom in to 1.06 and back to 1 (smooth), with the glow at its brightest in the middle
+    val breath = sin(span(p, 0f, 0.8f) * Math.PI.toFloat())
+    val om = img("logo_om.webp")
+    Box(Modifier.fillMaxSize().alpha(fade.value).background(bg).testTag("splash"), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(260.dp)) {
+            val a = (if (app.isDark) 0.30f else 0.22f) * (0.35f + 0.65f * breath)
+            drawCircle(Brush.radialGradient(listOf(GOLD.copy(alpha = a), Color.Transparent), center, size.minDimension / 2), size.minDimension / 2)
+        }
+        // 146 dp wide: the logo's size on the system splash (240 dp icon, logo 146 dp)
+        if (om != null) Image(om, null, Modifier.size(146.dp, 146.dp * om.height / om.width)
+            .graphicsLayer { val k = 1f + 0.06f * breath; scaleX = k; scaleY = k }.testTag("splash_logo"))
+        else DmLogo(146.dp, dark = app.isDark)
+        val tp = span(p, 0.65f, 1f)
         Column(Modifier.align(Alignment.Center).padding(top = 236.dp).alpha(tp), horizontalAlignment = Alignment.CenterHorizontally) {
             Tx("देव मंदिर", Dm.t.s24, color = c.hl, bold = true)
             Spacer(Modifier.height(4.dp))

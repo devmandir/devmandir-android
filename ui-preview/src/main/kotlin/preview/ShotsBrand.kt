@@ -28,6 +28,7 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.*
 import org.xml.sax.InputSource
 import java.io.File
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -52,6 +53,13 @@ object BrandPreview {
     private lateinit var RES: File
     private lateinit var FAM: FontFamily
     private fun vec(name: String): ImageVector = File(RES, "drawable/$name.xml").inputStream().use { loadXmlImageVector(InputSource(it), Density(1f)) }
+    /** A drawable as the app has it: a bitmap in drawable-nodpi (.webp/.png) or a vector in drawable. */
+    @Composable
+    private fun pnt(name: String): androidx.compose.ui.graphics.painter.Painter {
+        val bmp = listOf("webp", "png").map { File(RES, "drawable-nodpi/$name.$it") }.firstOrNull { it.exists() }
+        return if (bmp != null) androidx.compose.ui.graphics.painter.BitmapPainter(org.jetbrains.skia.Image.makeFromEncoded(bmp.readBytes()).toComposeImageBitmap())
+        else rememberVectorPainter(vec(name))
+    }
 
     private val Squircle = GenericShape { size, _ ->
         val n = 4.0; val a = size.width / 2; val b = size.height / 2
@@ -68,8 +76,8 @@ object BrandPreview {
     @Composable
     private fun AdaptiveIcon(size: Dp, shape: Shape?, mono: Boolean = false, monoBg: Color = Color(0xFFFFE0CC), monoFg: Color = Color(0xFF7A2E10)) {
         val layer = size * 108f / 72f
-        val bg = rememberVectorPainter(vec("ic_launcher_background"))
-        val fg = rememberVectorPainter(vec(if (mono) "ic_launcher_monochrome" else "ic_launcher_foreground"))
+        val bg = pnt("ic_launcher_background")
+        val fg = pnt(if (mono) "ic_launcher_monochrome" else "ic_launcher_foreground")
         Box(Modifier.size(size).let { if (shape != null) it.clip(shape) else it }, contentAlignment = Alignment.Center) {
             Box(Modifier.requiredSize(layer)) {
                 if (mono) Box(Modifier.fillMaxSize().background(monoBg))
@@ -93,8 +101,8 @@ object BrandPreview {
                     // full bleed 108 with safe zone (66) and visible circle (72)
                     val s = 216.dp
                     Box(Modifier.size(s)) {
-                        Image(rememberVectorPainter(vec("ic_launcher_background")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                        Image(rememberVectorPainter(vec("ic_launcher_foreground")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                        Image(pnt("ic_launcher_background"), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                        Image(pnt("ic_launcher_foreground"), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                         Canvas(Modifier.fillMaxSize()) {
                             val u = size.width / 108f
                             drawCircle(Color.White.copy(alpha = .7f), 33 * u, center, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
@@ -131,11 +139,11 @@ object BrandPreview {
 
     @Composable
     private fun SplashPreview(dark: Boolean) {
-        val bg = if (dark) Color(0xFF16100A) else Color(0xFFFFFBF3)
+        val bg = if (dark) Color(0xFF0D0A07) else Color.White
         Box(Modifier.fillMaxSize().background(bg), contentAlignment = Alignment.Center) {
             // what the system shows: the 240dp icon masked to its central circle of 2/3 (160dp)
             Box(Modifier.size(240.dp), contentAlignment = Alignment.Center) {
-                Image(rememberVectorPainter(vec(if (dark) "splash_icon_night" else "splash_icon")), null, Modifier.fillMaxSize())
+                Image(pnt("splash_icon"), null, Modifier.fillMaxSize())
             }
         }
     }
