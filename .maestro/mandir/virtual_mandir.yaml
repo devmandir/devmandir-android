@@ -22,10 +22,25 @@ name: Virtual mandir (आज के दर्शन) - every button
 - assertVisible: ".*तिथि.*"
 - takeScreenshot: mandir_vm_4_panchang
 - tapOn: "बंद करें"
+# भजन: the app's own आरती/भजन list, a row opens its text
 - tapOn: { id: darshan_btn_bhajan }
-- assertVisible: "भजन एवं आरती संग्रह"
+- assertVisible: "भजन और आरती"
+- assertVisible: { id: vm_bhajan_0 }
 - takeScreenshot: mandir_vm_5_bhajan
-- tapOn: "बंद करें"
+- back
+# अखंड ज्योति: light it, two diyas beside the thali, day count, then calm it again
+- assertNotVisible: { id: darshan_jyoti_left }
+- tapOn: { id: darshan_btn_jyoti }
+- assertVisible: "अखंड ज्योति"
+- tapOn: { id: vm_jyoti_light }
+- assertVisible: { id: darshan_jyoti_left }
+- assertVisible: { id: darshan_jyoti_right }
+- takeScreenshot: mandir_vm_5b_jyoti
+- tapOn: { id: darshan_btn_jyoti }
+- assertVisible: { id: vm_jyoti_days }
+- tapOn: { id: vm_jyoti_calm }
+- tapOn: { id: vm_jyoti_calm_yes }
+- assertNotVisible: { id: darshan_jyoti_left }
 # temple chips row
 - tapOn: { id: darshan_chip_kashi_vishwanath }
 - takeScreenshot: mandir_vm_6_kashi

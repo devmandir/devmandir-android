@@ -13,15 +13,17 @@ name: वर्चुअल मंदिर (vd)
 - assertVisible: { id: vd_name, text: "हनुमान जी" }
 - takeScreenshot: mandir_vd_1
 - tapOn: { id: vd_aarti }
-- assertVisible: "आरती: जल्द उपलब्ध"
+- assertVisible: { id: vd_aarti_on }
+- tapOn: { id: vd_aarti }
+- assertNotVisible: { id: vd_aarti_on }
 - tapOn: { id: vd_flower }
-- assertVisible: "फूल अर्पित: जल्द उपलब्ध"
 - tapOn: { id: vd_shankh }
-- assertVisible: "शंख: जल्द उपलब्ध"
 - tapOn: { id: vd_jyoti }
-- assertVisible: "अखंड ज्योति: जल्द उपलब्ध"
+- assertVisible: "अखंड ज्योति"
+- back
 - tapOn: { id: vd_bhajan }
-- assertVisible: "भजन: जल्द उपलब्ध"
+- assertVisible: "भजन और आरती"
+- back
 - tapOn: { id: vd_panchang }
 - assertVisible: "दैनिक पंचांग"
 - takeScreenshot: mandir_vd_2

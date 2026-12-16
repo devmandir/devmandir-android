@@ -126,6 +126,8 @@ fun AajKeDarshanScreen(
     viewModel: DevMandirViewModel
 ) {
     BackHandler {
+        // an app sheet (ज्योति, भजन) open over this screen: back closes the sheet first
+        if (viewModel.app.sheet != null) { viewModel.app.sheet = null; return@BackHandler }
         if (uiState.activeSubScreen == SubScreen.AAJ_KE_DARSHAN) {
             viewModel.navigateBack()
         } else {
