@@ -54,8 +54,14 @@ class JyStore(private val prefs: Prefs) {
     // ---- rashi ----
     var rsel by mutableStateOf(0)
     var rt by mutableStateOf(0)
-    /** Whose राशिफल: index into [profs], -1 the chosen rashi alone, -2 not picked yet (own profile if any, else rashi). */
+    /** Whose राशिफल: index into [profs], -1 सामान्य (the chosen rashi alone), -2 not picked yet (the first rashifal profile, else सामान्य). */
     var rprof by mutableStateOf(-2)
+    /** Profiles the user added to the राशिफल page, by [profKey]; only these show there. */
+    val rprofs = mutableStateListOf<String>()
+    fun profKey(p: Prof) = "${p.n}|${p.d}|${p.t}"
+    /** Indexes into [profs] of the राशिफल profiles that still exist, in the order they were added. */
+    fun rashiProfs(): List<Int> = rprofs.mapNotNull { k -> profs.indexOfFirst { profKey(it) == k }.takeIf { it >= 0 } }
+    fun saveRprofs() { prefs.put("jyotish_rprofs", rprofs.joinToString("\n")) }
     /** True once profiles were saved on this phone (false while only the two sample profiles are there). */
     var ownProfs = false
         private set
@@ -95,6 +101,9 @@ class JyStore(private val prefs: Prefs) {
         ))
         sel = prefs.get("jyotish_sel")?.toIntOrNull()?.coerceIn(0, (profs.size - 1).coerceAtLeast(0)) ?: 0
         recent.addAll(profs.take(3))
+        val rp = prefs.get("jyotish_rprofs")
+        if (rp != null) rprofs.addAll(rp.split("\n").filter { it.isNotBlank() })
+        else if (ownProfs) profs.getOrNull(sel)?.let { rprofs.add(profKey(it)) }
         val m = read("jyotish_match")
         if (m != null) m.forEach { f -> if (f.size >= 9) matches.add(Match(Prof(f[0], "", f[1], f[2], f[3]), Prof(f[4], "", f[5], f[6], f[7]), f[8].toDoubleOrNull() ?: 27.0)) }
         else if (profs.isNotEmpty()) {

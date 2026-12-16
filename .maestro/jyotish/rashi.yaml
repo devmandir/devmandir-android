@@ -13,13 +13,13 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
 - tapOn: { id: rashi_r_4 }
 - assertVisible: "चंद्रमा आपकी राशि से .* घर में"
 - assertVisible: "मघा: .*"
-- assertVisible: { id: rashi_rf }
+- assertVisible: { id: rashi_nak_note }
 - takeScreenshot: jyotish_rashi_1
 - tapOn: { id: rashi_tab_1 }
 - assertVisible: "साप्ताहिक राशिफल"
 - assertVisible: "सिंह राशि · इस सप्ताह · .*"
 - assertVisible: "अच्छे दिन: .*"
-- assertVisible: "करियर और काम"
+- assertVisible: "साप्ताहिक सार"
 - takeScreenshot: jyotish_rashi_2
 - tapOn: { id: rashi_tab_2 }
 - assertVisible: "मासिक राशिफल"
@@ -27,15 +27,20 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
 - tapOn: { id: rashi_tab_3 }
 - assertVisible: "वार्षिक राशिफल"
 - assertVisible: "सिंह राशि · वर्ष .*"
-- assertVisible: { id: rashi_sade }
+- assertVisible: "वार्षिक सार"
 - takeScreenshot: jyotish_rashi_4
 - swipe: { direction: RIGHT }
 - assertVisible: "मासिक राशिफल"
 - tapOn: { id: rashi_tab_0 }
 - assertVisible: "चंद्रबल"
-- tapOn: { id: rashi_who_0 }
+- tapOn: { id: rashi_add }
+- tapOn: { id: rashi_pick_opt_0 }
+- assertVisible: "क्या आप .* का राशिफल भी रोज़ यहाँ देखना चाहते हैं.*"
+- tapOn: { id: rashi_confirm_yes }
 - assertVisible: ".* की कुंडली से"
 - assertVisible: "चल रही दशा: .*"
 - assertVisible: "आपका तारा: .*"
+- assertVisible: { id: rashi_tb_note }
 - takeScreenshot: jyotish_rashi_5
+- scrollUntilVisible: { element: { id: rashi_sec_car } }
 - assertVisible: ".*पक्की भविष्यवाणी नहीं.*"

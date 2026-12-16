@@ -1,6 +1,12 @@
 package com.devmandir.app.ui.area.jyotish
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import com.devmandir.app.ui.Sheet
+import com.devmandir.app.ui.area.panchang.openChoice
+import com.devmandir.app.ui.components.DmIcon
+import com.devmandir.app.ui.components.PillButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -51,10 +57,11 @@ fun RashiPage(app: AppState) {
     val jy = app.jy
     val c = Dm.c
     var drag = 0f
-    // whose reading: a saved profile's kundli, or the chosen rashi alone
+    // whose reading: one of the profiles added to this page, or सामान्य (the chosen rashi alone)
+    val added = jy.rashiProfs()
     val pi = when {
-        jy.rprof >= 0 && jy.rprof < jy.profs.size -> jy.rprof
-        jy.rprof == -2 && jy.ownProfs && jy.profs.isNotEmpty() -> jy.sel.coerceIn(0, jy.profs.size - 1)
+        jy.rprof >= 0 && jy.rprof in added -> jy.rprof
+        jy.rprof == -2 && added.isNotEmpty() -> added.first()
         else -> -1
     }
     val prof = jy.profs.getOrNull(pi)
@@ -69,8 +76,17 @@ fun RashiPage(app: AppState) {
         RTabs(JyData.RTN, jy.rt) { jy.rt = it }
         JyPage {
             H2L("किसके लिए देखें", Modifier.padding(top = 0.dp))
-            val who = jy.profs.map { it.n } + "सिर्फ़ राशि से"
-            PillsRow(who, if (pi >= 0) pi else who.size - 1, "rashi_who") { i -> jy.rprof = if (i == who.size - 1) -1 else i }
+            val who = added.map { jy.profs[it].n } + "सामान्य"
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    PillsRow(who, if (pi >= 0) added.indexOf(pi) else who.size - 1, "rashi_who") { i -> jy.rprof = if (i == who.size - 1) -1 else added[i] }
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.padding(top = 4.dp).size(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, c.hl, RoundedCornerShape(22.dp))
+                    .clickable { pickRashiProfile(app, null) }.testTag("rashi_add"), contentAlignment = Alignment.Center) {
+                    DmIcon(Ic.Plus, tint = c.hl, size = 22.dp)
+                }
+            }
             if (basis.chart != null) {
                 RCard(Ic.Kundli, "${basis.name} की कुंडली से", "rashi_basis") {
                     Tx("जन्म राशि ${JyData.RASHI[basis.rashi]} · जन्म नक्षत्र ${JyData.NAK[basis.nak!!]} · लग्न ${JyData.RASHI[basis.lagna!!]}",
@@ -78,14 +94,23 @@ fun RashiPage(app: AppState) {
                     val ds = RashiCalc.dashas(basis, app.today(), app.today()).firstOrNull()
                     if (ds != null) Tx("चल रही दशा: ${Kundli.FULL[ds.md]} महादशा · ${Kundli.FULL[ds.ad]} अंतर्दशा, ${S.dateLong(ds.to)} तक",
                         Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.5f), color = c.tx, modifier = Modifier.padding(top = 4.dp))
+                    Row(Modifier.padding(top = 6.dp)) {
+                        Tx("प्रोफ़ाइल बदलें", Dm.t.s16, color = c.hl, bold = true,
+                            modifier = Modifier.clickable { pickRashiProfile(app, pi) }.testTag("rashi_change").padding(vertical = 6.dp))
+                        Spacer(Modifier.width(20.dp))
+                        Tx("यहाँ से हटाएँ", Dm.t.s16, color = c.mut,
+                            modifier = Modifier.clickable {
+                                jy.rprofs.remove(jy.profKey(jy.profs[pi])); jy.saveRprofs(); jy.rprof = -2
+                            }.testTag("rashi_remove").padding(vertical = 6.dp))
+                    }
                 }
             } else {
                 H2L("अपनी राशि चुनें")
                 PillsRow(JyData.RASHI, jy.rsel, "rashi_r") { jy.rsel = it }
-                Tx("अपनी जन्म प्रोफ़ाइल से देखेंगे तो दशा और जन्म नक्षत्र से ताराबल भी जुड़ जाएगा।", Dm.t.s14, color = c.mut,
+                Tx("अपनी जन्म प्रोफ़ाइल जोड़ेंगे तो राशिफल आपकी कुंडली से बनेगा, दशा और जन्म नक्षत्र के ताराबल के साथ।", Dm.t.s14, color = c.mut,
                     modifier = Modifier.padding(top = 8.dp))
-                Tx("नई प्रोफ़ाइल बनाएँ", Dm.t.s16, color = c.hl, bold = true,
-                    modifier = Modifier.padding(top = 4.dp).clickable { app.open("kundli") }.testTag("rashi_addprof").padding(vertical = 6.dp))
+                Tx(if (added.isEmpty()) "अपनी प्रोफ़ाइल जोड़ें" else "दूसरी प्रोफ़ाइल जोड़ें", Dm.t.s16, color = c.hl, bold = true,
+                    modifier = Modifier.padding(top = 4.dp).clickable { pickRashiProfile(app, null) }.testTag("rashi_addprof").padding(vertical = 6.dp))
             }
             when (jy.rt) {
                 0 -> RToday(app, basis)
@@ -115,15 +140,19 @@ private fun RToday(app: AppState, b: RashiCalc.Basis) {
     if (h != null) RCard(Ic.Moon, "चंद्रबल", "rashi_cb") {
         RLine("चंद्रमा आपकी राशि से ${RashiCalc.ord(h)} घर में", RashiCalc.cbClass(h))
         Tx("चंद्रमा अभी ${JyData.RASHI[moon]} राशि में (आज के पंचांग से)", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 8.dp))
+        Tx(RashiText.chandrabalNote(h), Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.5f), color = c.tx, modifier = Modifier.padding(top = 8.dp).testTag("rashi_cb_note"))
     }
     val tNum = if (b.nak != null && nak != null) RashiCalc.tara(b.nak, nak) else null
     if (nak != null) RCard(Ic.Star, "ताराबल", "rashi_tb") {
         val till = nakSpan.end?.let { " · ${F.t(it)} तक" } ?: ""
-        Tx("आज का नक्षत्र: ${JyData.NAK[nak]}$till", Dm.t.s16, color = c.mut, modifier = Modifier.padding(bottom = 8.dp))
+        Tx("आज का नक्षत्र: ${JyData.NAK[nak]}$till", Dm.t.s18, color = c.tx, bold = true)
+        Tx(RashiText.nakshatraNote(nak), Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.5f), color = c.tx,
+            modifier = Modifier.padding(top = 4.dp, bottom = 10.dp).testTag("rashi_nak_note"))
         if (b.nak != null) {
             val t = RashiCalc.tara(b.nak, nak)
             RLine("आपका तारा: ${RashiCalc.taraName(t)}", RashiCalc.taraClass(t))
-            Tx("जन्म नक्षत्र ${JyData.NAK[b.nak]} से गिनकर", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 8.dp))
+            Tx("जन्म नक्षत्र ${JyData.NAK[b.nak]} से गिनकर", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp))
+            Tx(RashiText.taraNote(t), Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.5f), color = c.tx, modifier = Modifier.padding(top = 6.dp).testTag("rashi_tb_note"))
         } else {
             Tx("आपका जन्म नक्षत्र जिस पर हो, उसकी पंक्ति देखें:", Dm.t.s14, color = c.mut, modifier = Modifier.padding(bottom = 6.dp))
             RashiCalc.naksOf(b.rashi).forEachIndexed { i, n ->
@@ -134,18 +163,43 @@ private fun RToday(app: AppState, b: RashiCalc.Basis) {
                     StChip(RashiCalc.taraClass(t))
                 }
             }
+            Tx("जन्म नक्षत्र से आज के नक्षत्र तक गिनने पर नौ तारे बनते हैं। संपत्, क्षेम, साधक, मित्र और अति मित्र शुभ माने जाते हैं, विपत्, प्रत्यरि और वध अशुभ।",
+                Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp).testTag("rashi_tb_note"))
         }
     }
-    RCard(Ic.Sun, "आज का राशिफल", "rashi_rf", warm = true) {
-        val lines = mutableListOf<String>()
-        if (h != null) lines += RashiCalc.moonText(h)
-        if (b.lagna != null && moon != null) {
-            val lh = RashiCalc.house(moon, b.lagna)
-            lines += "आपके लग्न से चंद्रमा ${RashiCalc.ord(lh)} भाव में है, इसलिए आज ${RashiCalc.BHAVA[lh - 1]} से जुड़ी बातें मन में ज़्यादा रहेंगी।"
+    if (moon != null) {
+        val secs = remember(b.rashi, b.nak, b.lagna, today, moon, nak) { RashiText.today(b, d, moon, nak, app.gochar) }
+        H2L("आज का राशिफल", Modifier.padding(top = 18.dp))
+        secs.forEach { RSection(it) }
+        RCard(Ic.Flower, "आज की शुभ बातें", "rashi_lucky") {
+            Tx(RashiText.lucky(d, b.rashi), Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.6f), color = c.tx)
         }
-        tNum?.let { lines += "आज आपके लिए " + RashiCalc.taraText(it) }
-        lines += "आज का शुभ रंग: ${RashiCalc.color(today)}।"
-        Tx(lines.joinToString(" "), para(), color = c.tx)
+    }
+}
+
+/** One section of the reading: title, 1..5 rating, text and what it rests on. */
+@Composable
+private fun RSection(x: RashiText.Section) {
+    val c = Dm.c
+    val warm = x.id == "saar"
+    JyCard(Modifier.padding(top = 12.dp).testTag("rashi_sec_${x.id}"), fill = if (warm) c.peach else c.card,
+        border = if (warm) Color.Transparent else (if (c.dark) c.secBd else c.bd), padding = PaddingValues(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IcoCircle(x.icon, bg = if (warm) c.card.copy(alpha = .7f) else c.soft)
+            Spacer(Modifier.width(10.dp))
+            Tx(x.title, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.weight(1f))
+            Stars(x.rating)
+        }
+        Tx(x.text, para(), color = c.tx, modifier = Modifier.padding(top = 8.dp))
+        if (x.basis.isNotEmpty()) Tx(x.basis, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun Stars(n: Int) {
+    val c = Dm.c
+    Row(Modifier.testTag("rashi_stars_$n")) {
+        repeat(5) { i -> DmIcon(Ic.Star, tint = if (i < n) c.hl else c.bd, size = 16.dp, stroke = if (i < n) 3.2f else 1.6f) }
     }
 }
 
@@ -156,12 +210,12 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
     val slow = rt == 3
     val codes = if (slow) listOf("Ju", "Sa", "Ra", "Ke") else listOf("Su", "Ma", "Me", "Ve")
     val runs = remember(b.rashi, from, to, g) { if (g == null) emptyMap() else codes.mapNotNull { k -> RashiCalc.run(g, k, from, to, b.rashi)?.let { k to it } }.toMap() }
-    RCard(Ic.Sun, "${JyData.RTN[rt]} राशिफल", "rashi_px", warm = true) {
+    val stars = remember(from, to, app.cityId) {
+        if (slow) emptyList() else generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.map { RashiCalc.dayStar(app, it) }.toList()
+    }
+    RCard(Ic.Cal, "${JyData.RTN[rt]} राशिफल", "rashi_px") {
         Tx("${JyData.RASHI[b.rashi]} राशि · ${JyData.rtp(rt, app.today())}", para(), color = c.tx, bold = true)
         if (!slow) {
-            val stars = remember(b.rashi, b.nak, from, to, app.cityId) {
-                generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.map { RashiCalc.dayStar(app, it) }.toList()
-            }
             val cls = stars.map { it to RashiCalc.dayClass(it, b) }
             fun fmt(k: Char) = cls.filter { it.second == k }.joinToString(", ") {
                 if (rt == 1) "${S.wdShort(it.first.date)} ${it.first.date.dayOfMonth}" else "${it.first.date.dayOfMonth}"
@@ -172,12 +226,6 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
             Tx(if (b.nak != null) "चंद्रबल और जन्म नक्षत्र के ताराबल से, हर दिन सूर्योदय के समय" else "चंद्रबल से, हर दिन सूर्योदय के समय",
                 Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp))
         } else {
-            val sa = runs["Sa"]
-            if (sa != null) {
-                val ph = sa.segs.mapNotNull { (d, s) -> RashiCalc.saturnPhase(RashiCalc.house(s, b.rashi))?.let { p -> if (d == from) p else "${S.dateShort(d)} से $p" } }
-                Tx(if (ph.isEmpty()) "इस वर्ष आपकी राशि पर शनि की साढ़ेसाती या ढैया नहीं है।" else "शनि: ${ph.joinToString("; ")}।",
-                    para(), color = c.tx, modifier = Modifier.padding(top = 8.dp).testTag("rashi_sade"))
-            }
             val ds = RashiCalc.dashas(b, from, to)
             if (ds.isNotEmpty()) {
                 Tx("दशा इस वर्ष:", para(), color = c.tx, bold = true, modifier = Modifier.padding(top = 8.dp))
@@ -189,31 +237,9 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
     if (g == null || runs.isEmpty()) {
         Tx("इस अवधि के ग्रहों की स्थिति ऐप के डेटा में नहीं है।", Dm.t.s16, color = c.mut, modifier = Modifier.padding(top = 12.dp)); return
     }
-    RashiCalc.areas(runs, slow).forEachIndexed { i, a ->
-        JyCard(Modifier.padding(top = 12.dp).testTag("rashi_area$i")) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Tx(a.name, Dm.t.s18, color = c.tx, bold = true, modifier = Modifier.weight(1f))
-                StChip(a.k)
-            }
-            Tx(a.text, para(), color = c.tx, modifier = Modifier.padding(top = 6.dp))
-            if (a.why.isNotEmpty()) Tx(a.why, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 4.dp))
-        }
-    }
-    RCard(Ic.Star, "ग्रहों का गोचर", "rashi_planets") {
-        codes.forEachIndexed { i, k ->
-            val r = runs[k] ?: return@forEachIndexed
-            Column(Modifier.padding(top = if (i == 0) 0.dp else 10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Tx(RashiCalc.NAME.getValue(k), Dm.t.s18, color = c.tx, bold = true, modifier = Modifier.weight(1f))
-                    StChip(r.k)
-                }
-                Tx(RashiCalc.runLine(r, b.rashi), Dm.t.s16, color = c.tx, modifier = Modifier.padding(top = 2.dp))
-                val lagnaNote = b.lagna?.let { l -> val lh = RashiCalc.house(r.segs.last().second, l); " · आपके लग्न से ${RashiCalc.ord(lh)} भाव (${RashiCalc.BHAVA[lh - 1]}) में" } ?: ""
-                Tx(RashiCalc.effect(k, r.good) + lagnaNote, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 2.dp))
-            }
-        }
-        Tx("ग्रहों की स्थिति पंचांग इंजन (लाहिड़ी अयनांश) से, घर आपकी राशि से गिने गए।", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp))
-    }
+    val secs = remember(b.rashi, b.nak, b.lagna, from, to, g, stars) { RashiText.period(b, rt, from, to, g, stars) }
+    secs.forEach { RSection(it) }
+    Tx("ग्रहों की स्थिति पंचांग इंजन (लाहिड़ी अयनांश) से, घर आपकी राशि से गिने गए।", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp))
 }
 
 @Composable private fun RWeek(app: AppState, b: RashiCalc.Basis) {
@@ -227,6 +253,50 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
 @Composable private fun RYear(app: AppState, b: RashiCalc.Basis) {
     val a = app.today().withDayOfYear(1)
     RPeriod(app, b, 3, a, a.plusYears(1).minusDays(1))
+}
+
+/**
+ * Choose a saved profile for the राशिफल page. [replace] null adds one (after asking "रोज़ देखना चाहते हैं?");
+ * an index swaps that profile for the chosen one. Without saved profiles it opens the kundli page to make one.
+ */
+fun pickRashiProfile(app: AppState, replace: Int?) {
+    val jy = app.jy
+    val added = jy.rashiProfs()
+    val cand = jy.profs.indices.filter { it !in added || it == replace }
+    if (cand.isEmpty() || (replace != null && cand.size == 1)) {
+        app.toast(if (jy.profs.isEmpty()) "पहले कुंडली में अपनी जन्म प्रोफ़ाइल बनाएँ" else "सभी प्रोफ़ाइल पहले से जुड़ी हैं, नई प्रोफ़ाइल कुंडली में बनाएँ")
+        app.open("kundli"); return
+    }
+    val opts = cand.map { jy.profs[it].let { p -> "${p.n} · ${p.d.split("-").reversed().joinToString("-")}" } } + "नई प्रोफ़ाइल बनाएँ"
+    openChoice(app, if (replace == null) "किसका राशिफल जोड़ें?" else "किसका राशिफल देखें?", opts, replace?.let { cand.indexOf(it) } ?: -1, { i ->
+        if (i == cand.size) { app.open("kundli"); return@openChoice }
+        val pi = cand[i]
+        if (replace != null) {
+            val k = jy.rprofs.indexOf(jy.profKey(jy.profs[replace]))
+            if (k >= 0) jy.rprofs[k] = jy.profKey(jy.profs[pi]) else jy.rprofs.add(jy.profKey(jy.profs[pi]))
+            jy.saveRprofs(); jy.rprof = pi
+        } else confirmRashiProfile(app, pi)
+    }, "rashi_pick")
+}
+
+internal fun confirmRashiProfile(app: AppState, pi: Int) {
+    val jy = app.jy
+    val name = jy.profs[pi].n
+    app.sheet = Sheet.Custom("rashi_confirm", "राशिफल में जोड़ें?") { a ->
+        val c = Dm.c
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
+            Tx("क्या आप $name का राशिफल भी रोज़ यहाँ देखना चाहते हैं? यह राशिफल पेज पर एक अलग नाम से जुड़ जाएगा।", Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.5f), color = c.tx)
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PillButton("नहीं", { a.sheet = null }, Modifier.weight(1f).testTag("rashi_confirm_no"), filled = false)
+                PillButton("हाँ, जोड़ें", {
+                    a.sheet = null
+                    val k = jy.profKey(jy.profs[pi]); if (k !in jy.rprofs) jy.rprofs.add(k)
+                    jy.saveRprofs(); jy.rprof = pi
+                    a.toast("$name का राशिफल जुड़ गया")
+                }, Modifier.weight(1f).testTag("rashi_confirm_yes"))
+            }
+        }
+    }
 }
 
 /** Scrolling top tabs (.tabs): selected = --hl with a short underline. */
