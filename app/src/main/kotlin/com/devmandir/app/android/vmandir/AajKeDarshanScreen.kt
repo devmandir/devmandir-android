@@ -284,18 +284,18 @@ fun AajKeDarshanScreen(
 
             // (2B. The shloka card under the image area was taken out: Ami, 16 Dec — the deity's full picture will fill that area.)
 
-            // 2C. अखंड ज्योति: two lit diyas at the deity's feet while it burns
+            // 2C. अखंड ज्योति: two small lit diyas beside the aarti thali, level with पंचांग and भजन, so they stay off the deity image (Ami, 16 Dec)
             if (viewModel.jyotiLit) {
                 com.devmandir.app.ui.area.mandir.JyotiDiya(
                     Modifier
-                        .offset(x = stageW * (205f / 1080f), y = stageH * (880f / 1700f))
-                        .size(width = stageW * (150f / 1080f), height = stageH * (185f / 1700f))
+                        .offset(x = stageW * (232f / 1080f), y = stageH * (1500f / 1700f))
+                        .size(width = stageW * (100f / 1080f), height = stageH * (125f / 1700f))
                         .testTag("darshan_jyoti_left")
                 )
                 com.devmandir.app.ui.area.mandir.JyotiDiya(
                     Modifier
-                        .offset(x = stageW * (725f / 1080f), y = stageH * (880f / 1700f))
-                        .size(width = stageW * (150f / 1080f), height = stageH * (185f / 1700f))
+                        .offset(x = stageW * (745f / 1080f), y = stageH * (1500f / 1700f))
+                        .size(width = stageW * (100f / 1080f), height = stageH * (125f / 1700f))
                         .testTag("darshan_jyoti_right")
                 )
             }

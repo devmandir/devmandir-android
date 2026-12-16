@@ -83,6 +83,12 @@ def main():
                 warn.append(f"{o['id']}: duplicate in {os.path.basename(f)}, dropped"); continue
             seen.add(o["id"]); out.append(o)
         print(f"{os.path.basename(f)}: {len(out) - n0} temples")
+    reg = os.path.join(HERE, "temple_photos.json")  # Commons photos and their credits (tools/add_temple_photos.py)
+    if os.path.exists(reg):
+        photos = json.load(open(reg, encoding="utf-8"))
+        for t in out:
+            r = photos.get(t["id"])
+            if r: t["pic"], t["pic_by"], t["pic_lic"], t["pic_page"] = r["pic"], r["by"], r["lic"], r["page"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))

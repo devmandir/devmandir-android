@@ -49,8 +49,8 @@ object VmStage {
                 fun y(v: Float) = h * (v / 1700f)
                 res("darshan_base_stage")?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
                 if (withJyoti && Jyoti.lit(app)) {
-                    JyotiDiya(Modifier.offset(x(205f), y(880f)).size(x(150f), y(185f)))
-                    JyotiDiya(Modifier.offset(x(725f), y(880f)).size(x(150f), y(185f)))
+                    JyotiDiya(Modifier.offset(x(232f), y(1500f)).size(x(100f), y(125f)))
+                    JyotiDiya(Modifier.offset(x(745f), y(1500f)).size(x(100f), y(125f)))
                 }
                 if (withShloka) Box(Modifier.align(Alignment.TopCenter).padding(top = h * 0.635f)) {
                     Column(Modifier.widthIn(max = 260.dp).padding(horizontal = 16.dp).background(Color(0xF03E1F0D), RoundedCornerShape(14.dp))

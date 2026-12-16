@@ -43,5 +43,9 @@ fun mandirShots(): List<Shot> = listOf(
     Shot("mandir_photo_credit_demo", setup = { goTab(Tab.Mandir); open("profile", "kashi_demo") }),
     Shot("mandir_photo_credits_page_demo", setup = { goTab(Tab.Home); open("photocredits") }),
     Shot("mandir_photo_credits_info_demo", setup = { goTab(Tab.Home); open("info") }),
+    Shot("mandir_pic_somnath", setup = { goTab(Tab.Mandir); open("profile", "somnath") }),
+    Shot("mandir_pic_kedarnath", setup = { goTab(Tab.Mandir); open("profile", "kedarnath") }),
+    Shot("mandir_pic_dir_q", setup = { goTab(Tab.Mandir); open("mandirdir"); tp.q = "नाथ" }),
+    Shot("mandir_pic_credits", setup = { goTab(Tab.Home); open("photocredits") }),
     Shot("mandir_chview", setup = { goTab(Tab.Chat); aiBegin(this, 0, open = false); aiFlush(this); open("chview", "0") }),
 )
