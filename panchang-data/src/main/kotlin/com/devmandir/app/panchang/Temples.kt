@@ -37,6 +37,11 @@ data class Mandir(
     val liveName: String,
     val src: List<String>,
     val checked: String,
+    /** Freely licensed photo (assets/ui/mp/<file>) and its credit: author, licence, source page. Empty when none. */
+    val pic: String = "",
+    val picBy: String = "",
+    val picLic: String = "",
+    val picPage: String = "",
 ) {
     companion object {
         fun parseAll(text: String): List<Mandir> {
@@ -60,7 +65,8 @@ data class Mandir(
             return Mandir(id, n, s("en"), s("dev").ifEmpty { "अन्य" }, s("deity"), s("city"), s("st"), d("lat"), d("lon"), l("cir"),
                 s("intro"), s("est"), s("open"), s("darshan"), aarti, s("aarti_note"), s("fee"), s("dress"), s("photo"),
                 s("rail"), s("air"), s("road"), s("addr"), s("best"), l("fest"), s("web"), s("live"), s("live_name"),
-                l("src").filter { it.startsWith("http") }, s("checked"))
+                l("src").filter { it.startsWith("http") }, s("checked"),
+                s("pic"), s("pic_by"), s("pic_lic"), s("pic_page"))
         }
 
         /** Great-circle distance in km. */

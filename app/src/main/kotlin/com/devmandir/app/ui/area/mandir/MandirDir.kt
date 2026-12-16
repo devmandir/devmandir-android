@@ -17,7 +17,12 @@ object MandirDir {
     private val PICS = mapOf("kashi_vishwanath" to "mandir_kashi.webp", "siddhivinayak" to "mandir_siddhivinayak.webp",
         "vaishno_devi" to "mandir_vaishno.webp", "mahakaleshwar" to "mandir_mahakal.webp", "badrinath" to "mandir_badrinath.webp")
 
-    fun pic(m: Mandir?, name: String): String? = m?.let { PICS[it.id] } ?: com.devmandir.app.ui.area.home.TemplePics.forName(name)
+    fun pic(m: Mandir?, name: String): String? = m?.let { PICS[it.id] ?: it.pic.takeIf { p -> p.isNotEmpty() }?.let { p -> "mp/$p" } }
+        ?: com.devmandir.app.ui.area.home.TemplePics.forName(name)
+
+    /** Credit line for a freely licensed photo ("फ़ोटो: author, licence, Wikimedia Commons"); null for the app's own pictures. */
+    fun picCredit(m: Mandir?): String? = m?.takeIf { it.id !in PICS && it.pic.isNotEmpty() && it.picBy.isNotEmpty() }
+        ?.let { "फ़ोटो: ${it.picBy}, ${it.picLic}, Wikimedia Commons" }
 
     private fun norm(s: String) = s.replace("श्री", "").replace("मंदिर", "").replace("धाम", "").replace(Regex("[\\s\\-–·,.()]"), "")
 

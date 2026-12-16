@@ -62,6 +62,7 @@ fun main(args: Array<String>) {
     val data = File(args.getOrElse(1) { "/mnt/project-files/kundli-engine/app_data/assets/panchang" })
     val out = File(args.getOrElse(2) { "screenshots" }).apply { mkdirs() }
     val imagesDir = File(args.getOrElse(3) { "/mnt/project-files/devmandir-android/app/src/main/assets/ui" })
+    PreviewDirs.images = imagesDir
     val family = FontFamily(
         Font("noto-deva-400", File(fonts, "NotoSansDevanagari-400.ttf").readBytes(), FontWeight.Normal),
         Font("noto-deva-700", File(fonts, "NotoSansDevanagari-700.ttf").readBytes(), FontWeight.Bold),
@@ -126,6 +127,7 @@ fun main(args: Array<String>) {
             gocharText = { File(imagesDir.parentFile, "gochar.json").takeIf { it.isFile }?.readText() },
             muhuratListsText = { File(imagesDir.parentFile, "muhurat_checked.txt").takeIf { it.isFile }?.readText() },
             mandirText = { (System.getenv("TEMPLES")?.let { File(it) } ?: File(imagesDir.parentFile, "mandir/temples.json")).takeIf { it.isFile }?.readText() })
+        com.devmandir.app.ui.area.mandir.PlatformPages.virtualMandir = null  // a shot sets its own (VmStage)
         com.devmandir.app.ui.registerAllPages()  // pages must exist before a shot opens one
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP

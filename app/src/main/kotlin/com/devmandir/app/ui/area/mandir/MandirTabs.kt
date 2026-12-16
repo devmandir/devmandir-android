@@ -168,7 +168,7 @@ private fun VirtPanel(app: AppState) {
     val c = Dm.c
     Sec2(MdT.virtBn, MdT.virtSub, Color(0xFF66267C)) {
         Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
-            SoftRow("mandir_open_vd", onClick = { app.open("vd") }) {
+            SoftRow("mandir_open_vd", onClick = { if (PlatformPages.virtualMandir != null) app.goTab(com.devmandir.app.ui.Tab.Mandir) else app.open("vd") }) {
                 Ico(Ic.Mandir, size = 44.dp, bg = c.card)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {

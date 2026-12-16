@@ -32,5 +32,13 @@ fun mandirShots(): List<Shot> = listOf(
     Shot("mandir_profile_kashi_full", full = true, setup = { goTab(Tab.Mandir); open("profile", "kashi_vishwanath") }),
     Shot("mandir_live_list_full", full = true, setup = { goTab(Tab.Mandir); open("mandirdir", "x"); tp.seg = 0 }),
     Shot("mandir_live_player_full", full = true, setup = { goTab(Tab.Mandir); open("live", "kashi_vishwanath") }),
+    Shot("mandir_vm_before", setup = { VmStage.withJyoti = false; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_vm_after_off", setup = { VmStage.withJyoti = true; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_vm_after_lit", prefs = listOf("vm_jyoti_since" to "2026-11-15"), setup = { VmStage.withJyoti = true; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_vm_jyoti_sheet_off", setup = { VmStage.withJyoti = true; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir); openJyotiSheet(this) }),
+    Shot("mandir_vm_jyoti_sheet_lit", prefs = listOf("vm_jyoti_since" to "2026-11-15"), setup = { VmStage.withJyoti = true; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir); openJyotiSheet(this) }),
+    Shot("mandir_vm_bhajan_sheet", setup = { VmStage.withJyoti = true; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir); openBhajanSheet(this, "दुर्गा") }),
+    Shot("mandir_vd_after", prefs = listOf("vm_jyoti_since" to "2026-11-15"), setup = { goTab(Tab.Mandir); open("vd") }),
+    Shot("mandir_photo_credit_demo", setup = { goTab(Tab.Mandir); open("profile", "kashi_demo") }),
     Shot("mandir_chview", setup = { goTab(Tab.Chat); aiBegin(this, 0, open = false); aiFlush(this); open("chview", "0") }),
 )

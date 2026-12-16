@@ -31,7 +31,7 @@ data class DevMandirUiState(
     val currentTime: LocalTime,
 )
 
-class DevMandirViewModel(private val app: AppState) {
+class DevMandirViewModel(val app: AppState) {
     /** Temple sounds (bell, shankh, mala click): off until the person turns them on; kept in prefs. */
     var soundOn by androidx.compose.runtime.mutableStateOf(app.prefs.get("vm_sound") == "on")
         private set
@@ -55,6 +55,11 @@ class DevMandirViewModel(private val app: AppState) {
     fun openTempleDetail(templeId: String) = app.open("profile", templeId)
     /** "संपूर्ण विस्तृत पंचांग": today's daily panchang, whatever tab was open last. */
     fun openFullPanchang() = app.openPanchang(app.today())
+    /** अखंड ज्योति: lit or not (kept in prefs), and its sheet. */
+    val jyotiLit: Boolean get() = com.devmandir.app.ui.area.mandir.Jyoti.lit(app)
+    fun openJyoti() = com.devmandir.app.ui.area.mandir.openJyotiSheet(app)
+    /** भजन: the app's आरती and भजन, this deity's first; a row opens its पाठ. */
+    fun openBhajan(deityId: String) = com.devmandir.app.ui.area.mandir.openBhajanSheet(app, com.devmandir.app.ui.area.mandir.vmDeityKey(deityId))
 }
 
 /** The screen with this app's state. */

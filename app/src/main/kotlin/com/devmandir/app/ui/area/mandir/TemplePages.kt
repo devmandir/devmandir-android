@@ -25,6 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -449,6 +454,17 @@ fun VdScreen(app: AppState) {
     val s = app.tp
     val gold = Color(0xFFC9A227)
     val gtx = Dm.c.gold
+    // effects: आरती (glow round the arch), फूल (petals falling), शंख (rings); each runs on its own clock
+    var aarti by remember { mutableStateOf(false) }
+    var flowers by remember { mutableIntStateOf(0) }
+    var shankh by remember { mutableIntStateOf(0) }
+    var ft by remember { mutableFloatStateOf(-1f) }
+    var st by remember { mutableFloatStateOf(-1f) }
+    var at by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(flowers) { if (flowers > 0) { val t0 = withFrameNanos { it }; ft = 0f; while (ft < 5f) ft = (withFrameNanos { it } - t0) / 1e9f; ft = -1f } }
+    LaunchedEffect(shankh) { if (shankh > 0) { val t0 = withFrameNanos { it }; st = 0f; while (st < 3f) st = (withFrameNanos { it } - t0) / 1e9f; st = -1f } }
+    LaunchedEffect(aarti) { if (aarti) { val t0 = withFrameNanos { it }; while (aarti && at < 180f) at = (withFrameNanos { it } - t0) / 1e9f; aarti = false; at = 0f } }
+    val lit = Jyoti.lit(app)
     Box(Modifier.fillMaxSize().testTag("vd_page").drawBehind {
         drawRect(Brush.radialGradient(listOf(Color(0xFF6B2410), Color(0xFF3A0F06)), Offset(size.width * .5f, size.height * .38f), size.maxDimension * .7f))
     }) {
@@ -470,21 +486,50 @@ fun VdScreen(app: AppState) {
                 }
             }
             Spacer(Modifier.height(26.dp))
-            Box(Modifier.size(210.dp, 300.dp).clip(RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)).background(Color(0x2E000000))
-                .border(3.dp, gold, RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)), contentAlignment = Alignment.Center) {
-                Tx("ॐ", Dm.t.px(96f, 1f, 1f), color = gtx)
+            Box(Modifier.size(270.dp, 300.dp), contentAlignment = Alignment.Center) {
+                if (aarti) Canvas(Modifier.fillMaxSize()) {
+                    val a = at * 2.2f
+                    val c = Offset(size.width / 2 + kotlin.math.cos(a) * size.width * 0.36f, size.height * 0.5f + kotlin.math.sin(a) * size.height * 0.36f)
+                    drawCircle(Brush.radialGradient(listOf(Color(0xCCFFD54F), Color(0x55FF8F00), Color.Transparent), c, 48f), 48f, c)
+                    drawCircle(Color(0xFFFFF3C4), 7f, c)
+                }
+                Box(Modifier.size(210.dp, 300.dp).clip(RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)).background(Color(0x2E000000))
+                    .border(3.dp, gold, RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)), contentAlignment = Alignment.Center) {
+                    Tx("ॐ", Dm.t.px(96f, 1f, 1f), color = gtx)
+                }
+                if (lit) {
+                    JyotiDiya(Modifier.align(Alignment.BottomStart).padding(start = 44.dp).size(56.dp, 70.dp).testTag("vd_diya_left"))
+                    JyotiDiya(Modifier.align(Alignment.BottomEnd).padding(end = 44.dp).size(56.dp, 70.dp).testTag("vd_diya_right"))
+                }
             }
+            if (aarti) Tx("${Hon.deity(s.vd)} की आरती", Dm.t.s16, color = gtx, bold = true, modifier = Modifier.padding(top = 10.dp).testTag("vd_aarti_on"))
             Spacer(Modifier.height(110.dp))
         }
+        if (ft >= 0f || st >= 0f) Canvas(Modifier.fillMaxSize()) {
+            if (st >= 0f) for (ring in 1..4) {
+                val p = (st / 3f + ring * 0.12f) % 1f
+                drawCircle(Color(0xFFFFD54F).copy(alpha = (1f - p) * 0.5f), size.width * 0.55f * p, Offset(size.width / 2, size.height * 0.42f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            }
+            if (ft >= 0f) for (i in 0 until 28) {
+                fun rnd(k: Int): Float { val x = kotlin.math.sin(i * 12.9898f + k * 78.233f) * 43758.547f; return x - kotlin.math.floor(x) }
+                val p = (ft - rnd(1) * 2f) / (2.2f + rnd(2))
+                if (p <= 0f || p >= 1f) continue
+                val x = size.width * (0.1f + rnd(3) * 0.8f) + kotlin.math.sin(p * 6f + i) * size.width * 0.03f
+                val y = size.height * (0.05f + p * 0.85f)
+                drawCircle((if (i % 3 == 2) Color(0xFFD81B60) else if (i % 2 == 0) Color(0xFFFF8F00) else Color(0xFFFFB300)).copy(alpha = minOf(1f, (1f - p) * 4f)),
+                    (5f + rnd(4) * 5f) * density, Offset(x, y))
+            }
+        }
         Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            VdBtn(Ic.Lamp, "vd_aarti") { app.toast("आरती: जल्द उपलब्ध") }
-            VdBtn(Ic.Flower, "vd_flower") { app.toast("फूल अर्पित: जल्द उपलब्ध") }
-            VdBtn(Ic.Shell, "vd_shankh") { app.toast("शंख: जल्द उपलब्ध") }
+            VdBtn(Ic.Lamp, "vd_aarti") { aarti = !aarti; at = 0f; app.platform.vibrate(30) }
+            VdBtn(Ic.Flower, "vd_flower") { flowers++; app.platform.vibrate(20) }
+            VdBtn(Ic.Shell, "vd_shankh") { shankh++; app.platform.vibrate(60) }
             VdBtn(Ic.Cal, "vd_panchang") { app.open("panchang") }
         }
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            VdBtn(Ic.Sun, "vd_jyoti") { app.toast("अखंड ज्योति: जल्द उपलब्ध") }
-            VdBtn(Ic.Music, "vd_bhajan") { app.toast("भजन: जल्द उपलब्ध") }
+            VdBtn(Ic.Sun, "vd_jyoti") { openJyotiSheet(app) }
+            VdBtn(Ic.Music, "vd_bhajan") { openBhajanSheet(app, vmDeityKey(s.vd)) }
         }
         Tx(TpT.vdNote, Dm.t.s12, color = Color(0xCCFFF1D6), align = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 16.dp))
@@ -538,9 +583,15 @@ private fun MandirProfile(app: AppState, m: com.devmandir.app.panchang.Mandir) {
     val para = Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.55f)
     MPage(tag = "profile_scroll") {
         val photo = MandirDir.pic(m, m.n)?.let { com.devmandir.app.ui.components.img(it) }
-        if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = m.n,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).testTag("profile_photo"))
+        if (photo != null) Box(Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp))) {
+            androidx.compose.foundation.Image(photo, contentDescription = m.n,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().testTag("profile_photo"))
+        }
+        // credit of a freely licensed photo, just under it (its licence asks for the author's name and the licence)
+        if (photo != null) MandirDir.picCredit(m)?.let { cr ->
+            Tx(cr, Dm.t.px(12f), color = c.mut, align = TextAlign.End, maxLines = 2,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, end = 6.dp).testTag("profile_photo_credit"))
+        }
         // title card (.lh)
         Column(Modifier.fillMaxWidth().padding(top = if (photo != null) 10.dp else 14.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)), Offset(0f, 0f), Offset(500f, 1100f)))

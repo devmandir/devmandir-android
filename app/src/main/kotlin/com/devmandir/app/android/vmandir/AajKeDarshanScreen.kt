@@ -184,6 +184,18 @@ fun AajKeDarshanScreen(
         }
     }
 
+    // Aarti: while it runs the bell rings every 4 seconds (only with the temple sound on); it ends by itself after 3 minutes.
+    LaunchedEffect(isAartiActive) {
+        if (isAartiActive) {
+            var t = 0
+            while (t < 180) {
+                delay(4000); t += 4
+                if (SacredSoundEngine.soundOn) SacredSoundEngine.playTempleBell(context)
+            }
+            isAartiActive = false
+        }
+    }
+
     // Auto-stop Shankh visual wave after 3.2 seconds
     LaunchedEffect(isShankhWaveActive) {
         if (isShankhWaveActive) {
@@ -283,6 +295,22 @@ fun AajKeDarshanScreen(
                 DivineSanctumShlokaCard(
                     deity = selectedDeity,
                     activeChadhavaLabel = activeChadhavaLabel
+                )
+            }
+
+            // 2C. अखंड ज्योति: two lit diyas at the deity's feet while it burns
+            if (viewModel.jyotiLit) {
+                com.devmandir.app.ui.area.mandir.JyotiDiya(
+                    Modifier
+                        .offset(x = stageW * (225f / 1080f), y = stageH * (900f / 1700f))
+                        .size(width = stageW * (120f / 1080f), height = stageH * (150f / 1700f))
+                        .testTag("darshan_jyoti_left")
+                )
+                com.devmandir.app.ui.area.mandir.JyotiDiya(
+                    Modifier
+                        .offset(x = stageW * (735f / 1080f), y = stageH * (900f / 1700f))
+                        .size(width = stageW * (120f / 1080f), height = stageH * (150f / 1700f))
+                        .testTag("darshan_jyoti_right")
                 )
             }
 
@@ -569,12 +597,23 @@ fun AajKeDarshanScreen(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) {
-                        isBhajanPlaying = true
                         SacredSoundEngine.playTempleBell(context)
-                        activeModal = DarshanModalSheet.BHAJAN_PLAYER
+                        viewModel.openBhajan(selectedDeity.id)
                     }
                     .testTag("darshan_btn_bhajan")
             )
+
+            // Right Side Button: "ज्योति" (अखंड ज्योति), drawn like the stage's own buttons, above भजन.
+            // Once lit it stays lit (also after the app is closed) and counts its days.
+            com.devmandir.app.ui.area.mandir.JyotiMedallion(
+                lit = viewModel.jyotiLit,
+                modifier = Modifier
+                    .offset(x = stageW * (862f / 1080f), y = stageH * (1225f / 1700f))
+                    .size(width = stageW * (196f / 1080f), height = stageH * (210f / 1700f))
+            ) {
+                SacredSoundEngine.playTempleBell(context)
+                viewModel.openJyoti()
+            }
 
             // Speaker button (top right, below the status bar): temple sounds on / off, off by default.
             val soundOn = viewModel.soundOn
@@ -928,8 +967,8 @@ private fun DarshanInteractiveModal(
                                 Text("• नक्षत्र: ${panchang.nakshatraName.hi} (${panchang.nakshatraEndTime} तक)", color = Color.White)
                                 Text("• योग: ${panchang.yogaName.hi} • करण: ${panchang.karanaName.hi}", color = Color.White)
                                 Text("• सूर्योदय: ${panchang.sunrise} • सूर्यास्त: ${panchang.sunset}", color = Color(0xFFFFE082))
-                                Text("• अभिजीत मुहूर्त: ${panchang.shubhKaals.getOrNull(1)?.timeWindow ?: "11:54 AM - 12:42 PM"}", color = Color(0xFF81C784))
-                                Text("• राहुकाल: ${panchang.ashubhKaals.firstOrNull()?.timeWindow ?: "10:30 AM - 12:00 PM"}", color = Color(0xFFFF8A80))
+                                Text("• अभिजीत मुहूर्त: ${panchang.shubhKaals.getOrNull(1)?.timeWindow ?: "—"}", color = Color(0xFF81C784))
+                                Text("• राहुकाल: ${panchang.ashubhKaals.firstOrNull()?.timeWindow ?: "—"}", color = Color(0xFFFF8A80))
                             }
                         }
                         Button(
