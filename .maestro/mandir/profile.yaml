@@ -6,7 +6,7 @@ name: मंदिर विवरण
     env: { SCREEN: profile }
 - assertVisible: "मंदिर विवरण"
 - assertVisible: { id: profile_title }
-- assertVisible: "अंतिम जाँच: .*"
+- assertNotVisible: "अंतिम जाँच: .*"
 - takeScreenshot: mandir_profile_0
 - tapOn: { id: profile_save_top }
 - assertVisible: "सहेजा गया"
@@ -29,5 +29,5 @@ name: मंदिर विवरण
 - takeScreenshot: mandir_profile_3
 - tapOn: { id: profile_near_0 }
 - assertVisible: "मंदिर विवरण"
-- assertVisible: "अंतिम जाँच: .*"
+- assertNotVisible: "अंतिम जाँच: .*"
 - takeScreenshot: mandir_profile_4

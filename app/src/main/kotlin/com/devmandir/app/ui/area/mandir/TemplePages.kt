@@ -92,7 +92,6 @@ object TpT {
     const val vdNote = "इस पेज पर विज्ञापन नहीं"
     // profile
     const val picture = "मंदिर का चित्र"
-    const val checkedOn = "अंतिम जाँच: "
     const val saveThis = "इस मंदिर को सहेजें"
     const val savedThis = "सहेजा हुआ · हटाने के लिए दबाएँ"
     const val savedT = "सहेजा गया"
@@ -597,12 +596,8 @@ private fun MandirProfile(app: AppState, m: com.devmandir.app.panchang.Mandir) {
             val line = listOf(place, Hon.deity(m.dev)).filter { it.isNotEmpty() }.joinToString(" · ")
             Tx(line, Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
             if (m.cir.isNotEmpty()) Tx(m.cir.joinToString(" · "), Dm.t.s14, color = Color(0xFFFFE9A8), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
-            if (m.checked.isNotEmpty()) Row(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                DmIcon(Ic.Ok, tint = Color(0xFFFFF1D6), size = 16.dp)
-                Spacer(Modifier.width(4.dp))
-                Tx(TpT.checkedOn + MandirDir.dateHi(m.checked), Dm.t.s14, color = Color(0xFFFFF1D6), modifier = Modifier.testTag("profile_checked"))
-            }
+            // (The "अंतिम जाँच" date is no longer shown: months later it would make the data look old. Ami, 16 Dec.
+            //  It stays in temples.json as "checked", for our own refresh checks.)
         }
         // quick actions (.qa): दिशा, वेबसाइट (if known), शेयर
         val qa = buildList {

@@ -69,7 +69,7 @@ object MdT {
     const val none = "कुछ नहीं मिला"
     const val suggest = "कोई मंदिर छूटा है? सुझाएँ"
     const val suggestToast = "मंदिर सुझाव भेजना: जल्द उपलब्ध"
-    const val dirNote = "हर मंदिर के पेज पर जानकारी के स्रोत और अंतिम जाँच की तारीख़ दी है"
+    const val dirNote = "हर मंदिर के पेज पर जानकारी के स्रोत दिए हैं"
 }
 
 @Composable
