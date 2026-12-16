@@ -5,15 +5,17 @@ name: मंदिर दर्शन (directory page; desktop मंदिर t
     file: ../common/open.yaml
     env: { SCREEN: mandirdir }
 - assertVisible: "मंदिर दर्शन"
-- assertVisible: "13 मंदिर · पास से दूर"
+- assertVisible: "आपका शहर: नई दिल्ली"
+- assertVisible: ".* मंदिर · पास से दूर"
 - takeScreenshot: mandir_dir_0
 - tapOn: { id: mandir_city_change }
-- assertVisible: "शहर बदलना: जल्द उपलब्ध"
+- assertVisible: "मेरी लोकेशन से शहर चुनें"
+- back
 - tapOn: { id: mandir_mode_dev }
 - tapOn: { id: mandir_f_1 }
 - takeScreenshot: mandir_dir_1
 - tapOn: { id: mandir_mode_cir }
-- assertVisible: "12 ज्योतिर्लिंग"
+- assertVisible: "ज्योतिर्लिंग"
 - tapOn: { id: mandir_cir_0 }
 - takeScreenshot: mandir_dir_2
 - tapOn: { id: mandir_mode_st }
@@ -24,9 +26,9 @@ name: मंदिर दर्शन (directory page; desktop मंदिर t
 - tapOn: { id: mandir_mode_near }
 - tapOn: { id: mandir_search }
 - inputText: "kashi"
-- assertVisible: "काशी विश्वनाथ"
+- assertVisible: "काशी.*"
 - takeScreenshot: mandir_dir_4
-- tapOn: "काशी विश्वनाथ"
+- tapOn: { id: mandir_row_.* }
 - assertVisible: "मंदिर विवरण"
 - back
 - tapOn: "लाइव दर्शन"

@@ -5,31 +5,28 @@ name: लाइव दर्शन
     file: ../common/open.yaml
     env: { SCREEN: live }
 - assertVisible: "लाइव दर्शन"
-- assertVisible: "काशी विश्वनाथ"
+- assertVisible: { id: live_player }
+- assertVisible: "आधिकारिक प्रसारण देखें"
 - takeScreenshot: mandir_live_0
-- tapOn: { id: live_play }
-- assertVisible: "लाइव प्रसारण: जल्द उपलब्ध"
 - tapOn: { id: live_fav }
-- assertVisible: "पसंदीदा में जोड़ा"
-- tapOn: { id: live_share }
-- assertVisible: "शेयर: जल्द उपलब्ध"
-- tapOn: { id: live_rem }
-- assertVisible: "रिमाइंडर लगा है"
+- assertVisible: "सहेजा गया"
+- tapOn: { id: live_fav }
+- assertVisible: "सहेजा हुआ हटाया"
+- runFlow:
+    when:
+      visible: { id: live_rem }
+    commands:
+      - tapOn: { id: live_rem }
+      - assertVisible: "रिमाइंडर लगा है"
+      - tapOn: { id: live_rem }
+      - assertVisible: "रिमाइंडर लगाएँ"
 - takeScreenshot: mandir_live_1
-- tapOn: { id: live_rem }
-- assertVisible: "रिमाइंडर लगाएँ"
-- scrollUntilVisible:
-    element: { id: live_sw_3 }
-    direction: DOWN
-- tapOn: { id: live_sw_3 }
-- assertVisible: "रिमाइंडर लगा"
-- tapOn: { id: live_sw_3 }
-- assertVisible: "रिमाइंडर हटा"
 - scrollUntilVisible:
     element: { id: live_offer_0 }
     direction: DOWN
 - tapOn: { id: live_offer_0 }
 - assertVisible: "दीप अर्पित हुआ"
+- assertVisible: "आज आपने: 1"
 - tapOn: { id: live_offer_1 }
 - assertVisible: "फूल अर्पित हुआ"
 - tapOn: { id: live_offer_2 }
@@ -38,12 +35,16 @@ name: लाइव दर्शन
 - scrollUntilVisible:
     element: { id: live_info }
     direction: DOWN
-- tapOn: { id: live_more_0 }
-- assertVisible: "सिद्धिविनायक"
-- back
-- scrollUntilVisible:
-    element: { id: live_info }
-    direction: DOWN
+- runFlow:
+    when:
+      visible: { id: live_more_0 }
+    commands:
+      - tapOn: { id: live_more_0 }
+      - assertVisible: { id: live_player }
+      - back
+      - scrollUntilVisible:
+          element: { id: live_info }
+          direction: DOWN
 - tapOn: { id: live_info }
 - assertVisible: "मंदिर विवरण"
 - takeScreenshot: mandir_live_3

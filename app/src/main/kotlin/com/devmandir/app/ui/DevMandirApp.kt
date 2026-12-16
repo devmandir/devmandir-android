@@ -175,7 +175,13 @@ class AppState(
     val platform: Platform = NoPlatform,
     private val gocharText: () -> String? = { null },
     private val muhuratListsText: () -> String? = { null },
+    private val mandirText: () -> String? = { null },
 ) {
+    /** Temple directory (assets/mandir/temples.json); empty if missing or unreadable. */
+    val mandirs: List<com.devmandir.app.panchang.Mandir> by lazy {
+        try { mandirText()?.let { com.devmandir.app.panchang.Mandir.parseAll(it) } ?: emptyList() } catch (e: Exception) { emptyList() }
+    }
+
     /** Checked muhurat days (our own computed days already matched with a published list) (assets/muhurat_checked.txt); null if missing. */
     val muhuratLists: com.devmandir.app.panchang.MuhuratLists? by lazy {
         try { muhuratListsText()?.let { com.devmandir.app.panchang.MuhuratLists.parse(it) } } catch (e: Exception) { null }

@@ -52,8 +52,8 @@ import com.devmandir.app.ui.components.softShadow
 import com.devmandir.app.ui.theme.Dm
 
 /* ------------------------------------------------------------------------------------------------
- * मंदिर pages (prototype v-live, v-vd, v-profile, v-deva): sample temples and toasts exactly as in the
- * prototype; no backend yet.
+ * मंदिर pages (prototype v-live, v-vd, v-profile, v-deva). लाइव दर्शन and मंदिर विवरण read the checked
+ * temple directory (assets/mandir/temples.json, see MandirDir); the virtual mandir and वार के आराध्य are local.
  * ---------------------------------------------------------------------------------------------- */
 
 object TpT {
@@ -62,13 +62,16 @@ object TpT {
     const val profTitle = "मंदिर विवरण"
     const val devaTitle = "वार के आराध्य"
     // live
-    const val viewers = "1.2 हज़ार भक्त देख रहे हैं"
-    const val official = "आधिकारिक प्रसारण"
-    const val playToast = "लाइव प्रसारण: जल्द उपलब्ध"
-    const val favToast = "पसंदीदा में जोड़ा"
+    const val watchOfficial = "आधिकारिक प्रसारण देखें"
+    const val noLive = "इस मंदिर का लाइव प्रसारण अभी नहीं जुड़ा"
+    const val openFail = "फ़ोन पर इसे खोलने वाला ऐप नहीं मिला"
     const val waToast = "शेयर: जल्द उपलब्ध"
     const val nextAarti = "अगली आरती"
-    const val sandhya = "संध्या आरती"
+    const val nextAartiTom = "अगली आरती (कल)"
+    const val aartiNowT = "अभी आरती का समय है"
+    const val nowChip = "अभी"
+    const val offerNone = "आज अभी नहीं"
+    const val offerToday = "आज आपने: "
     const val remSet = "रिमाइंडर लगाएँ"
     const val remOn = "रिमाइंडर लगा है"
     const val todaySch = "आज की आरती और दर्शन"
@@ -76,32 +79,33 @@ object TpT {
     const val remAdded = "रिमाइंडर लगा"
     const val remGone = "रिमाइंडर हटा"
     const val offer = "भाव अर्पित करें"
-    const val offerNote = "निःशुल्क"
+    const val offerNote = "निःशुल्क · गिनती सिर्फ़ आपके फ़ोन पर रहती है"
     const val moreLive = "अन्य लाइव मंदिर"
     const val seeInfo = "मंदिर की जानकारी देखें"
-    const val liveNote = "इस पेज पर विज्ञापन नहीं · प्रसारण आधिकारिक चैनल से"
+    const val liveNote = "इस पेज पर विज्ञापन नहीं · प्रसारण मंदिर के आधिकारिक चैनल पर खुलता है"
     // vd
     const val vdNote = "इस पेज पर विज्ञापन नहीं"
     // profile
     const val picture = "मंदिर का चित्र"
-    const val verified = "अंतिम सत्यापन: जल्द"
+    const val checkedOn = "अंतिम जाँच: "
     const val saveThis = "इस मंदिर को सहेजें"
     const val savedThis = "सहेजा हुआ · हटाने के लिए दबाएँ"
     const val savedT = "सहेजा गया"
     const val unsavedT = "सहेजा हुआ हटाया"
     const val intro = "परिचय"
-    const val introP = "इस मंदिर का इतिहास और महत्व जल्द जोड़ा जाएगा।"
     const val darshan = "दर्शन और आरती"
-    const val crowd = "भीड़ का अनुमान"
-    const val fests = "आगामी उत्सव"
+    const val fests = "मुख्य उत्सव"
+    const val bestTime = "जाने का अच्छा समय: "
     const val reach = "कैसे पहुँचें"
-    const val near = "आसपास की सुविधाएँ"
+    const val sources = "स्रोत: "
+    const val notInDir = "इस मंदिर की जाँची हुई जानकारी अभी सूची में नहीं है।"
+    const val openDir = "मंदिरों की सूची देखें"
     const val rules = "नियम"
     const val nearTemples = "पास के मंदिर"
     const val save = "सहेजें"
     const val wrong = "गलत जानकारी?"
     const val wrongToast = "रिपोर्ट करना: जल्द उपलब्ध"
-    const val profNote = "बुकिंग ऐप में नहीं · केवल आधिकारिक साइट का लिंक"
+    const val profNote = "समय बदल सकते हैं, जाने से पहले मंदिर की आधिकारिक साइट देख लें · बुकिंग ऐप में नहीं"
     // deva
     const val todayDo = "आज क्या करें"
     const val todayVar = "आज का वार"
@@ -144,10 +148,6 @@ object TpData {
         listOf("51 शक्तिपीठ", "शक्तिपीठ", "51", "2"), listOf("सप्त पुरी", "सप्त पुरी", "7", "0"),
     )
     val DEVS = listOf("शिव", "विष्णु", "देवी", "गणेश", "हनुमान", "राम", "कृष्ण")
-
-    /** Today's aarti schedule (prototype LS): name, time, state. */
-    val LS = listOf(Triple("मंगला आरती", "03:00", "done"), Triple("भोग आरती", "11:15", "done"),
-        Triple("संध्या आरती", "18:30", "next"), Triple("शयन आरती", "22:30", ""))
 
     /** Weekday deities (prototype WD): day, deity, to-do, mantra; colours WC. */
     val WD = listOf(
@@ -205,8 +205,7 @@ class TpState(private val app: AppState) {
     val sv = mutableStateListOf<String>().apply {
         app.prefs.get("mandir_sv")?.split("|")?.filter { it.isNotEmpty() }?.let { addAll(it) }
     }
-    val of = mutableStateListOf(1248, 2031, 864)
-    val lsw = mutableStateMapOf<Int, Boolean>()
+    val lsw = mutableStateMapOf<String, Boolean>()
     var lrem by mutableStateOf(false)
     var liveStart = 0L
     var prSave by mutableStateOf(false)
@@ -269,11 +268,14 @@ fun MCardFlat(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
 
 /** Temple tile of a horizontal list (prototype .ic): 140 x 120 picture box + name + sub. */
 @Composable
-fun TempleTile(name: String, sub: String, tag: String, onClick: () -> Unit) {
+fun TempleTile(name: String, sub: String, tag: String, pic: String? = null, onClick: () -> Unit) {
     val c = Dm.c
     Column(Modifier.width(140.dp).testTag(tag).clickable(onClick = onClick)) {
         Box(Modifier.size(140.dp, 120.dp).clip(RoundedCornerShape(20.dp)).background(c.soft), contentAlignment = Alignment.Center) {
-            DmIcon(Ic.Mandir, tint = c.hl.copy(alpha = .8f), size = 40.dp)
+            val photo = pic?.let { com.devmandir.app.ui.components.img(it) }
+            if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else DmIcon(Ic.Mandir, tint = c.hl.copy(alpha = .8f), size = 40.dp)
         }
         Spacer(Modifier.height(6.dp))
         Tx(name, Dm.t.s16, color = c.tx, bold = true, maxLines = 1)
@@ -302,95 +304,141 @@ fun IconBtn(icon: Ic, tag: String, tint: Color = Dm.c.hl, size: Dp = 44.dp, onCl
 fun LiveScreen(app: AppState, arg: String?) {
     val s = app.tp
     val c = Dm.c
-    val (title, sub) = TpData.resolve(arg)
-    val now = rememberTicker()
-    if (s.liveStart == 0L) s.liveStart = now
-    val left = (2 * 3600 + 14 * 60 + 30 - ((now - s.liveStart) / 1000L).toInt()).coerceAtLeast(0)
+    val m = MandirDir.find(app, arg)?.takeIf { arg != null || it.live.isNotEmpty() } ?: if (arg == null) MandirDir.liveList(app).firstOrNull() else null
+    val (title, sub) = if (m != null) m.n to listOf(m.city, m.dev).filter { it.isNotEmpty() }.joinToString(" · ") else TpData.resolve(arg)
+    val tick = rememberTicker()
+    val now = app.nowMinutes()
+    val nowSec = now * 60 + ((tick / 1000L) % 60).toInt()
+    var bump by remember { mutableStateOf(0) }
     MPage(tag = "live_scroll") {
-        // video box (.vp)
         Spacer(Modifier.height(14.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp))
-            .drawBehind {
-                drawRect(Brush.radialGradient(listOf(Color(0xFF7D2A12), Color(0xFF2E0C05)), Offset(size.width * .5f, size.height * .4f), size.maxDimension * .6f))
-            }) {
-            Row(Modifier.padding(10.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFD62F2F)).padding(horizontal = 10.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFFFB3B3)))
-                Spacer(Modifier.width(6.dp))
-                Tx("LIVE", Dm.t.s12, color = Color.White, bold = true)
-            }
-            Box(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x59000000))
-                .padding(horizontal = 10.dp, vertical = 2.dp)) { Tx(TpT.viewers, Dm.t.s12, color = Color(0xFFFFF1D6)) }
-            Box(Modifier.align(Alignment.Center).size(64.dp).testTag("live_play").clip(CircleShape).background(Color(0x33FFFFFF))
-                .border(2.dp, c.gold, CircleShape).clickable { app.toast(TpT.playToast) }, contentAlignment = Alignment.Center) {
-                DmIcon(Ic.Play, tint = c.gold, size = 28.dp)
-            }
-            Tx(TpT.official, Dm.t.s12, color = Color(0xD9FFF1D6), modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp))
-        }
+        LivePlayer(app, m)
         // title row (.lvh)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Tx(title, Dm.t.s20, color = c.hl, bold = true, maxLines = 1)
                 if (sub.isNotEmpty()) Tx(Hon.line(sub), Dm.t.s14, color = c.mut, maxLines = 1)
             }
-            IconBtn(Ic.Mark, "live_fav") { app.toast(TpT.favToast) }
-            IconBtn(Ic.Share, "live_share") { app.toast(TpT.waToast) }
+            IconBtn(Ic.Mark, "live_fav", tint = if (title in s.sv) c.good else c.hl) { s.toggleSave(title) }
+            IconBtn(Ic.Share, "live_share") { if (m != null) app.platform.share(MandirDir.shareText(m)) else app.toast(TpT.waToast) }
         }
-        // next aarti (.lna)
-        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(c.peach).padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            Tx(TpT.nextAarti, Dm.t.s14, color = c.mut)
-            Tx(TpT.sandhya, Dm.t.s18, color = c.hl, bold = true)
-            val hms = listOf(left / 3600, left % 3600 / 60, left % 60).joinToString(":") { it.toString().padStart(2, '0') }
-            Tx(hms, Dm.t.px(44f, 1.2f), color = c.hl, bold = true, modifier = Modifier.testTag("live_countdown").padding(top = 2.dp, bottom = 8.dp))
-            MCta(if (s.lrem) TpT.remOn else TpT.remSet, "live_rem", icon = Ic.Bell, fill = if (s.lrem) c.good else null) { s.lrem = !s.lrem }
-        }
-        // schedule
-        Spacer(Modifier.height(12.dp))
-        MCard {
-            Ct2(TpT.todaySch)
-            TpData.LS.forEachIndexed { i, (n, t, st) ->
-                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.bd))
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Tx(n, Dm.t.s16, color = c.tx, bold = true, modifier = Modifier.weight(1f))
-                    Tx(t, Dm.t.s16, color = c.good)
-                    if (st == "next") { Spacer(Modifier.width(10.dp)); Chp(TpT.next, modifier = Modifier.border(1.dp, c.bd, RoundedCornerShape(10.dp))) }
-                    Spacer(Modifier.width(10.dp))
-                    MSwitch(s.lsw[i] == true, "live_sw_$i") {
-                        s.lsw[i] = s.lsw[i] != true
-                        app.toast(if (s.lsw[i] == true) TpT.remAdded else TpT.remGone)
-                    }
+        val aarti = m?.aarti.orEmpty()
+        // next aarti (.lna): real countdown to the temple's next aarti
+        val going = m?.let { MandirDir.aartiNow(it, now) }
+        val next = m?.let { MandirDir.nextAarti(it, now) }
+        if (going != null || next != null) {
+            Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(c.peach).padding(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                if (going != null) {
+                    Tx(TpT.aartiNowT, Dm.t.s14, color = c.mut)
+                    Tx(going.name + " · " + MandirDir.hm(going.time), Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.testTag("live_now"))
+                } else if (next != null) {
+                    val (a, tom) = next
+                    Tx(if (tom) TpT.nextAartiTom else TpT.nextAarti, Dm.t.s14, color = c.mut)
+                    Tx(a.name + " · " + MandirDir.hm(a.time), Dm.t.s18, color = c.hl, bold = true)
+                    val left = (a.time * 60 + (if (tom) 24 * 3600 else 0) - nowSec).coerceAtLeast(0)
+                    val hms = listOf(left / 3600, left % 3600 / 60, left % 60).joinToString(":") { it.toString().padStart(2, '0') }
+                    Tx(hms, Dm.t.px(44f, 1.2f), color = c.hl, bold = true, modifier = Modifier.testTag("live_countdown").padding(top = 2.dp, bottom = 8.dp))
                 }
+                MCta(if (s.lrem) TpT.remOn else TpT.remSet, "live_rem", icon = Ic.Bell, fill = if (s.lrem) c.good else null) { s.lrem = !s.lrem }
             }
         }
-        // offerings (.offr)
+        // schedule from the temple's own aarti times
+        if (aarti.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            MCard {
+                Ct2(TpT.todaySch)
+                val nextT = next?.takeIf { !it.second }?.first
+                aarti.forEachIndexed { i, a ->
+                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.bd))
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val done = a.time + 40 <= now
+                        Tx(a.name, Dm.t.s16, color = if (done) c.mut else c.tx, bold = true, modifier = Modifier.weight(1f))
+                        Tx(MandirDir.hm(a.time), Dm.t.s16, color = if (done) c.mut else c.good)
+                        when {
+                            a == going -> { Spacer(Modifier.width(10.dp)); Chp(TpT.nowChip, bg = Color(0xFFD62F2F), fg = Color.White) }
+                            a == nextT -> { Spacer(Modifier.width(10.dp)); Chp(TpT.next, modifier = Modifier.border(1.dp, c.bd, RoundedCornerShape(10.dp))) }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        val key = "${m?.id}_$i"
+                        MSwitch(s.lsw[key] == true, "live_sw_$i") {
+                            s.lsw[key] = s.lsw[key] != true
+                            app.toast(if (s.lsw[key] == true) TpT.remAdded else TpT.remGone)
+                        }
+                    }
+                }
+                if (m != null && m.aartiNote.isNotEmpty()) Tx(m.aartiNote, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        // offerings (.offr): the user's own count for today
         Spacer(Modifier.height(12.dp))
         MCard {
             Ct2(TpT.offer)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val items = listOf(Triple(Ic.Lamp, "दीप", "दीप अर्पित हुआ"), Triple(Ic.Flower, "फूल", "फूल अर्पित हुआ"), Triple(Ic.Shell, "शंख", "शंखनाद हुआ"))
                 items.forEachIndexed { k, (ic, label, msg) ->
+                    @Suppress("UNUSED_EXPRESSION") bump
                     Column(Modifier.weight(1f).testTag("live_offer_$k").clip(RoundedCornerShape(18.dp)).background(c.soft)
-                        .clickable { s.of[k] = s.of[k] + 1; app.toast(msg) }.padding(vertical = 10.dp, horizontal = 4.dp),
+                        .clickable { MandirDir.offer(app, k); bump++; app.toast(msg) }.padding(vertical = 10.dp, horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Ico(ic, size = 44.dp, bg = c.card)
                         Spacer(Modifier.height(2.dp))
                         Tx(label, Dm.t.s16, color = c.hl, bold = true)
-                        Tx(inr(s.of[k]), Dm.t.s14, color = c.mut)
+                        val n = MandirDir.offerings(app, k)
+                        Tx(if (n == 0) TpT.offerNone else TpT.offerToday + n, Dm.t.s14, color = c.mut, modifier = Modifier.testTag("live_offer_n_$k"))
                     }
                 }
             }
             Tx(TpT.offerNote, Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 8.dp))
         }
-        H2l(TpT.moreLive)
-        TileRow {
-            TpData.TEMPLES.drop(1).forEachIndexed { k, (n, sb) ->
-                TempleTile(n, sb, "live_more_$k") { app.open("live", TpData.arg(n, sb)) }
+        val more = MandirDir.liveList(app).filter { it.id != m?.id }
+        if (more.isNotEmpty()) {
+            H2l(TpT.moreLive)
+            TileRow {
+                more.forEachIndexed { k, t ->
+                    TempleTile(t.n, listOf(t.city, t.dev).filter { it.isNotEmpty() }.joinToString(" · "), "live_more_$k", MandirDir.pic(t, t.n)) { app.open("live", t.id) }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
-        MFab(TpT.seeInfo, "live_info", Modifier.fillMaxWidth(), icon = Ic.Mandir) { app.open("profile", TpData.arg(title, sub)) }
+        MFab(TpT.seeInfo, "live_info", Modifier.fillMaxWidth(), icon = Ic.Mandir) { app.open("profile", m?.id ?: TpData.arg(title, sub)) }
         MNote(TpT.liveNote)
+    }
+}
+
+/**
+ * The video slot of लाइव दर्शन. The in-app stream plugs in here later (source: [com.devmandir.app.panchang.Mandir.live]);
+ * for now it opens the temple's official live broadcast outside the app.
+ */
+@Composable
+fun LivePlayer(app: AppState, m: com.devmandir.app.panchang.Mandir?) {
+    val c = Dm.c
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).testTag("live_player")
+        .drawBehind {
+            drawRect(Brush.radialGradient(listOf(Color(0xFF7D2A12), Color(0xFF2E0C05)), Offset(size.width * .5f, size.height * .4f), size.maxDimension * .6f))
+        }) {
+        val photo = MandirDir.pic(m, m?.n.orEmpty())?.let { com.devmandir.app.ui.components.img(it) }
+        if (photo != null) {
+            androidx.compose.foundation.Image(photo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Color(0x8C1E0802)))
+        }
+        Column(Modifier.align(Alignment.Center).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (m != null && m.live.isNotEmpty()) {
+                Row(Modifier.testTag("live_play").clip(RoundedCornerShape(26.dp)).background(Color(0x33FFFFFF)).border(2.dp, c.gold, RoundedCornerShape(26.dp))
+                    .clickable { if (!app.platform.openUrl(m.live)) app.toast(TpT.openFail) }.padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    DmIcon(Ic.Play, tint = c.gold, size = 24.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Tx(TpT.watchOfficial, Dm.t.s16, color = Color.White, bold = true)
+                }
+                if (m.liveName.isNotEmpty()) Tx(m.liveName, Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp).testTag("live_source"))
+            } else {
+                DmIcon(Ic.Play, tint = c.gold.copy(alpha = .7f), size = 36.dp)
+                Tx(TpT.noLive, Dm.t.s16, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 8.dp).testTag("live_none"))
+            }
+        }
     }
 }
 
@@ -453,7 +501,141 @@ private fun VdBtn(icon: Ic, tag: String, onClick: () -> Unit) {
 
 @Composable
 fun ProfileScreen(app: AppState, arg: String?) {
+    val m = MandirDir.find(app, arg)
+    if (m != null) MandirProfile(app, m) else ProfileFallback(app, arg)
+}
+
+/** Label/value row that wraps (long values such as how to reach). */
+@Composable
+fun KvWrap(k: String, v: String, zebra: Boolean, tag: String? = null) {
+    val c = Dm.c
+    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).background(if (zebra) c.soft else Color.Transparent)
+        .let { if (tag != null) it.testTag(tag) else it }
+        .padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)) {
+        Tx(k, Dm.t.s16, color = c.hl, align = TextAlign.End, modifier = Modifier.width(110.dp))
+        Spacer(Modifier.width(10.dp))
+        Tx(v, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.45f), color = c.tx, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Card of label/value rows; rows with a blank value are left out, and the card too when none is left. */
+@Composable
+private fun KvCard(title: String, tag: String, rows: List<Pair<String, String>>, extra: (@Composable ColumnScope.() -> Unit)? = null) {
+    val r = rows.filter { it.second.isNotBlank() }
+    if (r.isEmpty() && extra == null) return
+    Spacer(Modifier.height(12.dp))
+    MCardFlat(Modifier.testTag(tag)) {
+        Ct2(title, true)
+        r.forEachIndexed { i, (k, v) -> KvWrap(k, v, i % 2 == 1) }
+        extra?.invoke(this)
+    }
+}
+
+@Composable
+private fun MandirProfile(app: AppState, m: com.devmandir.app.panchang.Mandir) {
     val s = app.tp
+    val c = Dm.c
+    val para = Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.55f)
+    MPage(tag = "profile_scroll") {
+        val photo = MandirDir.pic(m, m.n)?.let { com.devmandir.app.ui.components.img(it) }
+        if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = m.n,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).testTag("profile_photo"))
+        // title card (.lh)
+        Column(Modifier.fillMaxWidth().padding(top = if (photo != null) 10.dp else 14.dp).clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)), Offset(0f, 0f), Offset(500f, 1100f)))
+            .padding(horizontal = 16.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Tx(m.n, Dm.t.s24, color = c.gold, bold = true, align = TextAlign.Center, modifier = Modifier.testTag("profile_title"))
+            val place = listOf(m.city, m.st).filter { it.isNotEmpty() }.joinToString(", ")
+            val line = listOf(place, Hon.deity(m.dev)).filter { it.isNotEmpty() }.joinToString(" · ")
+            Tx(line, Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
+            if (m.cir.isNotEmpty()) Tx(m.cir.joinToString(" · "), Dm.t.s14, color = Color(0xFFFFE9A8), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
+            if (m.checked.isNotEmpty()) Row(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                DmIcon(Ic.Ok, tint = Color(0xFFFFF1D6), size = 16.dp)
+                Spacer(Modifier.width(4.dp))
+                Tx(TpT.checkedOn + MandirDir.dateHi(m.checked), Dm.t.s14, color = Color(0xFFFFF1D6), modifier = Modifier.testTag("profile_checked"))
+            }
+        }
+        // quick actions (.qa): दिशा, वेबसाइट (if known), शेयर
+        val qa = buildList {
+            add(Triple(Ic.Route, "दिशा") { if (!app.platform.openUrl(MandirDir.mapsUrl(m))) app.toast(TpT.openFail) })
+            if (m.web.isNotEmpty()) add(Triple(Ic.Globe, "वेबसाइट") { if (!app.platform.openUrl(m.web)) app.toast(TpT.openFail) })
+            if (m.live.isNotEmpty()) add(Triple(Ic.Play, "लाइव") { app.open("live", m.id) })
+            add(Triple(Ic.Share, "शेयर") { app.platform.share(MandirDir.shareText(m)) })
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            qa.forEachIndexed { k, (ic, l, go) ->
+                Column(Modifier.weight(1f).testTag("profile_qa_$k").clip(RoundedCornerShape(16.dp)).background(c.soft).clickable { go() }
+                    .padding(vertical = 10.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    DmIcon(ic, tint = c.hl, size = 24.dp)
+                    Spacer(Modifier.height(6.dp))
+                    Tx(l, Dm.t.s14, color = c.hl, bold = true, maxLines = 1)
+                }
+            }
+        }
+        // save (.svc)
+        val saved = m.n in s.sv
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("profile_save_top").clip(RoundedCornerShape(16.dp))
+            .background(if (saved) c.peach else c.card).border(1.5.dp, c.bd, RoundedCornerShape(16.dp)).clickable { s.toggleSave(m.n) }.padding(12.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            DmIcon(Ic.Mark, tint = c.hl, size = 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Tx(if (saved) TpT.savedThis else TpT.saveThis, Dm.t.s16, color = c.hl, bold = true)
+        }
+        // परिचय
+        if (m.intro.isNotEmpty() || m.deity.isNotEmpty() || m.est.isNotEmpty() || m.open.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            MCardFlat(Modifier.testTag("profile_intro")) {
+                Ct2(TpT.intro, true)
+                if (m.intro.isNotEmpty()) Tx(m.intro, para, color = c.tx, modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp))
+                listOf("देवता" to m.deity, "स्थापना" to m.est, "कपाट / मौसम" to m.open).filter { it.second.isNotEmpty() }
+                    .forEachIndexed { i, (k, v) -> KvWrap(k, v, i % 2 == 0) }
+            }
+        }
+        // दर्शन और आरती
+        KvCard(TpT.darshan, "profile_darshan",
+            listOf("दर्शन का समय" to m.darshan) + m.aarti.map { it.name to MandirDir.hm(it.time) } + listOf("ध्यान दें" to m.aartiNote, "शुल्क" to m.fee))
+        // उत्सव
+        if (m.fest.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            MCard(Modifier.testTag("profile_fest")) {
+                Ct2(TpT.fests)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    m.fest.forEach { Chp(it) }
+                }
+                if (m.best.isNotEmpty()) Tx(TpT.bestTime + m.best, Dm.t.s16, color = c.tx, modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+        // कैसे पहुँचें
+        val fromCity = MandirDir.kmFromCity(app, m)?.let { km -> app.city?.let { "${it.nameHi} से लगभग ${MandirDir.kmText(km)} (सीधी दूरी)" } }.orEmpty()
+        KvCard(TpT.reach, "profile_reach", listOf("रेल" to m.rail, "हवाई" to m.air, "सड़क" to m.road, "पता" to m.addr, "आपसे दूरी" to fromCity,
+            "जाने का समय" to (if (m.fest.isEmpty()) m.best else "")))
+        // नियम
+        KvCard(TpT.rules, "profile_rules", listOf("ड्रेस कोड" to m.dress, "मोबाइल / फ़ोटो" to m.photo))
+        // पास के मंदिर
+        val near = MandirDir.nearest(app, m, 6)
+        if (near.isNotEmpty()) {
+            H2l(TpT.nearTemples)
+            TileRow {
+                near.forEachIndexed { k, (t, km) ->
+                    TempleTile(t.n, "${t.city} · ${MandirDir.kmText(km)}", "profile_near_$k", MandirDir.pic(t, t.n)) { app.open("profile", t.id) }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MFab(if (saved) TpT.savedT else TpT.save, "profile_save", Modifier.weight(1f), icon = Ic.Mark, fill = if (saved) c.good else null) { s.toggleSave(m.n) }
+            MBtn2(TpT.wrong, "profile_wrong", Modifier.weight(1f)) { app.toast(TpT.wrongToast) }
+        }
+        val dom = MandirDir.domains(m)
+        if (dom.isNotEmpty()) Tx(TpT.sources + dom.joinToString(", "), Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 12.dp).testTag("profile_src"))
+        MNote(TpT.profNote)
+    }
+}
+
+/** A temple that isn't in the directory data: only its name and the city line. */
+@Composable
+private fun ProfileFallback(app: AppState, arg: String?) {
     val c = Dm.c
     val (title, sub) = TpData.resolve(arg, full = true)
     MPage(tag = "profile_scroll") {
@@ -461,112 +643,14 @@ fun ProfileScreen(app: AppState, arg: String?) {
         if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = title,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).testTag("profile_photo"))
-        else Column(Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).background(c.soft),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            DmIcon(Ic.Mandir, tint = c.mut, size = 40.dp)
-            Spacer(Modifier.height(6.dp))
-            Tx(TpT.picture, Dm.t.s14, color = c.mut)
-        }
-        // title card (.lh)
-        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp))
+        Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)), Offset(0f, 0f), Offset(500f, 1100f)))
             .padding(horizontal = 16.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Tx(title, Dm.t.s24, color = c.gold, bold = true, align = TextAlign.Center, modifier = Modifier.testTag("profile_title"))
             if (sub.isNotEmpty()) Tx(Hon.line(sub), Dm.t.s14, color = Color(0xE6FFF1D6), align = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
-            Row(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                DmIcon(Ic.Ok, tint = Color(0xFFFFF1D6), size = 16.dp)
-                Spacer(Modifier.width(4.dp))
-                Tx(TpT.verified, Dm.t.s14, color = Color(0xFFFFF1D6))
-            }
         }
-        // quick actions (.qa)
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Triple(Ic.Route, "दिशा", "दिशा (मैप): जल्द उपलब्ध"), Triple(null, "कॉल", "कॉल: जल्द उपलब्ध"),
-                Triple(Ic.Globe, "वेबसाइट", "आधिकारिक वेबसाइट जल्द जुड़ेगी"), Triple(Ic.Share, "शेयर", TpT.waToast)).forEachIndexed { k, (ic, l, t) ->
-                Column(Modifier.weight(1f).testTag("profile_qa_$k").clip(RoundedCornerShape(16.dp)).background(c.soft).clickable { app.toast(t) }
-                    .padding(vertical = 10.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (ic != null) DmIcon(ic, tint = c.hl, size = 24.dp) else MIcon(MIc.Phone, tint = c.hl, size = 24.dp)
-                    Spacer(Modifier.height(6.dp))
-                    Tx(l, Dm.t.s14, color = c.hl, bold = true, maxLines = 1)
-                }
-            }
-        }
-        // save (.svc)
-        val saved = title in s.sv
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("profile_save_top").clip(RoundedCornerShape(16.dp))
-            .background(if (saved) c.peach else c.card).border(1.5.dp, c.bd, RoundedCornerShape(16.dp)).clickable { s.toggleSave(title) }.padding(12.dp),
-            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            DmIcon(Ic.Mark, tint = c.hl, size = 22.dp)
-            Spacer(Modifier.width(8.dp))
-            Tx(if (saved) TpT.savedThis else TpT.saveThis, Dm.t.s16, color = c.hl, bold = true)
-        }
-        Spacer(Modifier.height(12.dp))
-        MCard {
-            Ct2(TpT.intro)
-            Tx(TpT.introP, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.55f), color = c.mut, modifier = Modifier.padding(bottom = 6.dp))
-            KvText("देवता", "—", false); KvText("स्थापना", "—", true)
-        }
-        Spacer(Modifier.height(12.dp))
-        MCardFlat {
-            Ct2(TpT.darshan, true)
-            listOf("दर्शन का समय" to "—", "मंगला आरती" to "—", "संध्या आरती" to "—", "एंट्री शुल्क" to "—")
-                .forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
-        }
-        Spacer(Modifier.height(12.dp))
-        MCardFlat {
-            Ct2(TpT.crowd, true)
-            listOf(Triple("सुबह", "कम", 'g'), Triple("दोपहर", "मध्यम", 'm'), Triple("शाम", "अधिक", 'b'), Triple("उत्सव के दिन", "बहुत अधिक", 'b'))
-                .forEachIndexed { i, (k, v, kind) -> KvA(k, i % 2 == 1) { Row { StPill(v, kind) } } }
-        }
-        Spacer(Modifier.height(12.dp))
-        MCardFlat {
-            Ct2(TpT.fests, true)
-            KvText("उत्सव", "सूची जल्द जुड़ेगी", false)
-        }
-        Spacer(Modifier.height(12.dp))
-        MCardFlat {
-            Ct2(TpT.reach, true)
-            listOf("रेल" to "—", "हवाई" to "—", "सड़क" to "—", "पता" to "—").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
-        }
-        Spacer(Modifier.height(12.dp))
-        MCard {
-            Ct2(TpT.near)
-            val fac = listOf(Triple(Ic.Bed, "ठहरना", "ठहरने की जगह: जल्द उपलब्ध"), Triple(Ic.Food, "भोजन", "भोजन: जल्द उपलब्ध"),
-                Triple(Ic.Car, "पार्किंग", "पार्किंग: जल्द उपलब्ध"), Triple(Ic.Plus, "चिकित्सा", "चिकित्सा: जल्द उपलब्ध"))
-            for (r in 0..1) {
-                Row(Modifier.fillMaxWidth().padding(top = if (r == 1) 8.dp else 0.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (k in 0..1) {
-                        val (ic, l, t) = fac[r * 2 + k]
-                        Column(Modifier.weight(1f).testTag("profile_fac_${r * 2 + k}").clip(RoundedCornerShape(16.dp)).background(c.soft)
-                            .clickable { app.toast(t) }.padding(12.dp)) {
-                            DmIcon(ic, tint = c.hl, size = 24.dp)
-                            Spacer(Modifier.height(4.dp))
-                            Tx(l, Dm.t.s16, color = c.tx, bold = true)
-                            Tx("—", Dm.t.s14, color = c.mut)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        MCardFlat {
-            Ct2(TpT.rules, true)
-            listOf("ड्रेस कोड" to "—", "मोबाइल / फ़ोटो" to "—", "जूते-चप्पल" to "—").forEachIndexed { i, (k, v) -> KvText(k, v, i % 2 == 1) }
-        }
-        H2l(TpT.nearTemples)
-        TileRow {
-            TpData.DT.take(6).forEachIndexed { k, t ->
-                TempleTile(t.n, t.city, "profile_near_$k") { app.open("profile", TpData.arg(t.n, "${t.city} · ${t.dev}")) }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MFab(TpT.save, "profile_save", Modifier.weight(1f), icon = Ic.Mark, fill = if (s.prSave) c.good else null) {
-                s.prSave = !s.prSave; app.toast(if (s.prSave) TpT.savedT else TpT.unsavedT)
-            }
-            MBtn2(TpT.wrong, "profile_wrong", Modifier.weight(1f)) { app.toast(TpT.wrongToast) }
-        }
-        MNote(TpT.profNote)
+        MNote(TpT.notInDir, Modifier.padding(top = 14.dp))
+        MBtn2(TpT.openDir, "profile_open_dir", Modifier.fillMaxWidth().padding(top = 10.dp), icon = Ic.Mandir) { app.open("mandirdir") }
     }
 }
 

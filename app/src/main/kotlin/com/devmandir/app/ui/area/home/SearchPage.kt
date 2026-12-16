@@ -167,9 +167,11 @@ fun SearchPage(app: AppState, initial: String? = null) {
         H.gFest to events.filter { smatch(it.nameHi, qt) }.take(5).map { e ->
             Hit(e.nameHi, "${e.date.dayOfMonth} ${S.wdShort(e.date)} ${S.monthYear(e.date)}") { a -> a.openFestivals() }
         },
-        H.gTemples to DT.filter { smatch(it.joinToString(" "), qt) }.take(5).map { t ->
+        H.gTemples to (if (app.mandirs.isNotEmpty()) app.mandirs.filter { smatch(listOf(it.n, it.en, it.city, it.st, it.dev, it.deity).joinToString(" "), qt) }
+            .take(5).map { t -> Hit(t.n, "${t.city}, ${t.st} · ${Hon.deity(t.dev)}") { a -> a.open("profile", t.id) } }
+        else DT.filter { smatch(it.joinToString(" "), qt) }.take(5).map { t ->
             Hit(t[0], "${t[1]}, ${t[2]} · ${Hon.deity(t[3])}") { a -> a.open("profile", t[0]) }
-        },
+        }),
         H.gSahitya to SAH.filter { smatch(it[0] + " " + it[1] + " " + it[3], qt) }.take(5).map { x ->
             Hit(x[0], "${x[1]} · ${x[2]}") { a -> a.open(x[4], x[0]) }
         },

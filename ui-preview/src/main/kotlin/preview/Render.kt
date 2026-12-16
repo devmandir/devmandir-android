@@ -124,7 +124,8 @@ fun main(args: Array<String>) {
         val prefs = MapPrefs("city_id" to s.city, "state_code" to s.state, "theme" to "system", *s.prefs.toTypedArray())
         val app = AppState(repo, prefs, { s.today }, { s.now }, { cb -> cb(com.devmandir.app.ui.LocResult.NoFix) },
             gocharText = { File(imagesDir.parentFile, "gochar.json").takeIf { it.isFile }?.readText() },
-            muhuratListsText = { File(imagesDir.parentFile, "muhurat_checked.txt").takeIf { it.isFile }?.readText() })
+            muhuratListsText = { File(imagesDir.parentFile, "muhurat_checked.txt").takeIf { it.isFile }?.readText() },
+            mandirText = { (System.getenv("TEMPLES")?.let { File(it) } ?: File(imagesDir.parentFile, "mandir/temples.json")).takeIf { it.isFile }?.readText() })
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
         val audit = if (System.getenv("AUDIT") != null) LinkedHashMap<String, String>() else null

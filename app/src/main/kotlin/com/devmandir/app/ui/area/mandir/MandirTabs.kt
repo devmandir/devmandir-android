@@ -46,28 +46,30 @@ object MdT {
     val seg = listOf("लाइव दर्शन", "वर्चुअल मंदिर", "निर्देशिका")
     const val liveBn = "लाइव दर्शन"
     const val liveSub = "मंदिरों के आधिकारिक प्रसारण"
-    const val liveNow = "सुबह की आरती · लाइव"
-    const val liveNext = "अगली आरती [समय]"
-    const val liveChip = "लाइव"
-    const val liveNote = "प्रसारण आधिकारिक चैनल से जुड़ेंगे"
+    const val nextAarti = "अगली आरती: "
+    const val tomorrow = "कल: "
+    const val aartiChip = "आरती का समय"
+    const val liveNone = "जिन मंदिरों का आधिकारिक लाइव प्रसारण है, वे यहाँ दिखेंगे।"
+    const val liveNote = "प्रसारण मंदिरों के आधिकारिक चैनल से"
     const val virtBn = "वर्चुअल मंदिर"
     const val virtSub = "घर बैठे आरती, फूल, शंख और दीप"
     const val openOwn = "अपना मंदिर खोलें"
     const val openOwnSub = "देवता चुनें और पूजा करें"
     const val search = "मंदिर, शहर, राज्य या देवता खोजें"
     val modes = listOf("near" to "मेरे पास", "dev" to "देवता", "cir" to "सर्किट", "st" to "राज्य", "sv" to "सहेजे हुए")
-    const val yourCity = "आपका शहर: जम्मू"
+    const val yourCity = "आपका शहर: "
+    const val noCity = "चुना नहीं"
     const val change = "बदलें"
-    const val changeToast = "शहर बदलना: जल्द उपलब्ध"
+    val circuits = listOf("ज्योतिर्लिंग", "चार धाम", "छोटा चार धाम", "शक्तिपीठ", "सप्त पुरी", "अष्टविनायक", "पंच केदार", "दिव्य देशम", "पंचभूत स्थल")
+    const val loading = "मंदिरों की सूची अभी जुड़ रही है।"
     const val all = "सभी"
     const val temples = " मंदिर"
     const val nearFar = " · पास से दूर"
-    const val km = " कि.मी."
     const val noneSaved = "अभी कोई मंदिर सहेजा नहीं। किसी मंदिर के बगल का निशान दबाएँ।"
     const val none = "कुछ नहीं मिला"
     const val suggest = "कोई मंदिर छूटा है? सुझाएँ"
     const val suggestToast = "मंदिर सुझाव भेजना: जल्द उपलब्ध"
-    const val dirNote = "नमूना सूची · हर मंदिर पर अंतिम सत्यापन की तारीख़ रहेगी"
+    const val dirNote = "हर मंदिर के पेज पर जानकारी के स्रोत और अंतिम जाँच की तारीख़ दी है"
 }
 
 @Composable
@@ -126,23 +128,39 @@ private fun SoftRow(tag: String, radius: Int = 26, card: Boolean = false, onClic
 @Composable
 private fun LivePanel(app: AppState) {
     val c = Dm.c
+    val live = MandirDir.liveList(app)
+    rememberTicker(30_000L)
+    val now = app.nowMinutes()
     Sec2(MdT.liveBn, MdT.liveSub, if (c.dark) Color(0xFF9A3C10) else Color(0xFFC0400A)) {
-        TpData.TEMPLES.take(4).forEachIndexed { i, (n, sb) ->
+        if (live.isEmpty()) Tx(MdT.liveNone, Dm.t.s16, color = c.mut, align = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(14.dp).testTag("mandir_live_none"))
+        live.forEachIndexed { i, m ->
             Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp)) {
-                SoftRow("mandir_live_$i", onClick = { app.open("live", TpData.arg(n, sb)) }) {
-                    Ico(Ic.Mandir, size = 44.dp, bg = c.card)
+                SoftRow("mandir_live_$i", onClick = { app.open("live", m.id) }) {
+                    val photo = MandirDir.pic(m, m.n)?.let { com.devmandir.app.ui.components.img(it) }
+                    if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+                    else Ico(Ic.Mandir, size = 44.dp, bg = c.card)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Tx(n, Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
-                        Tx(if (i == 0) MdT.liveNow else MdT.liveNext, Dm.t.s14, color = c.tx, maxLines = 1)
+                        Tx(m.n, Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
+                        Tx(liveLine(m, now), Dm.t.s14, color = c.tx, maxLines = 1)
                     }
-                    if (i == 0) { Chp(MdT.liveChip, bg = Color(0xFFD62F2F), fg = Color.White); Spacer(Modifier.width(6.dp)) }
+                    if (MandirDir.aartiNow(m, now) != null) { Chp(MdT.aartiChip, bg = Color(0xFFD62F2F), fg = Color.White); Spacer(Modifier.width(6.dp)) }
                     DmIcon(Ic.Fwd, tint = c.mut, size = 20.dp)
                 }
             }
         }
     }
     MNote(MdT.liveNote)
+}
+
+/** "अगली आरती: संध्या आरती 18:30", "कल: मंगला आरती 03:00", or the city when the temple's aarti times aren't known. */
+internal fun liveLine(m: com.devmandir.app.panchang.Mandir, now: Int): String {
+    MandirDir.aartiNow(m, now)?.let { return it.name + " · " + MandirDir.hm(it.time) }
+    val (a, tom) = MandirDir.nextAarti(m, now) ?: return listOf(m.city, Hon.deity(m.dev)).filter { it.isNotEmpty() }.joinToString(" · ")
+    return (if (tom) MdT.tomorrow else MdT.nextAarti) + a.name + " " + MandirDir.hm(a.time)
 }
 
 @Composable
@@ -167,6 +185,7 @@ private fun VirtPanel(app: AppState) {
 private fun DirPanel(app: AppState) {
     val s = app.tp
     val c = Dm.c
+    val all = app.mandirs
     Spacer(Modifier.height(14.dp))
     SearchBox(s.q, { s.q = it }, MdT.search, "mandir_search")
     Spacer(Modifier.height(10.dp))
@@ -178,12 +197,13 @@ private fun DirPanel(app: AppState) {
         "near" -> Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             DmIcon(Ic.Pin, tint = c.hl, size = 22.dp)
             Spacer(Modifier.width(8.dp))
-            Tx(MdT.yourCity, Dm.t.s16, color = c.tx, modifier = Modifier.weight(1f))
+            Tx(MdT.yourCity + (app.city?.nameHi ?: MdT.noCity), Dm.t.s16, color = c.tx, modifier = Modifier.weight(1f).testTag("mandir_city"))
             Tx(MdT.change, Dm.t.s16, color = c.hl, bold = true,
-                modifier = Modifier.testTag("mandir_city_change").clickable { app.toast(MdT.changeToast) }.padding(4.dp))
+                modifier = Modifier.testTag("mandir_city_change").clickable { app.push(com.devmandir.app.ui.Route.CityPicker) }.padding(4.dp))
         }
         "dev", "st" -> {
-            val vals = if (s.dm == "dev") TpData.DEVS else TpData.DT.map { it.st }.distinct()
+            val vals = if (s.dm == "dev") (TpData.DEVS + all.map { it.dev }).distinct().filter { d -> all.any { it.dev == d } }
+                else all.map { it.st }.filter { it.isNotEmpty() }.distinct().sorted()
             Spacer(Modifier.height(10.dp))
             ChipRow(start = 0.dp) {
                 (listOf("") + vals).forEachIndexed { k, v ->
@@ -191,46 +211,44 @@ private fun DirPanel(app: AppState) {
                 }
             }
         }
-        "cir" -> TpData.CIR.forEachIndexed { k, cr ->
-            val sel = s.dv == cr[1]
+        "cir" -> MdT.circuits.map { it to all.count { t -> it in t.cir } }.filter { it.second > 0 }.forEachIndexed { k, (cr, n) ->
+            val sel = s.dv == cr
             Row(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("mandir_cir_$k").clip(RoundedCornerShape(22.dp)).background(c.peach)
                 .let { if (sel) it.border(2.dp, c.hl, RoundedCornerShape(22.dp)) else it }
-                .clickable { s.dv = if (sel) "" else cr[1] }.padding(horizontal = 14.dp, vertical = 12.dp),
+                .clickable { s.dv = if (sel) "" else cr }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Ico(Ic.Flag, size = 44.dp, bg = c.card)
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Tx(cr[0], Dm.t.s18, color = c.tx, bold = true)
-                    val p = cr[3].toFloat() / cr[2].toFloat()
-                    Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(c.pill)) {
-                        if (p > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(p).background(c.hlb))
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Tx("${cr[3]} / ${cr[2]}", Dm.t.s20, color = c.hl, bold = true)
+                Tx(cr, Dm.t.s18, color = c.tx, bold = true, modifier = Modifier.weight(1f))
+                Tx(n.toString() + MdT.temples, Dm.t.s16, color = c.hl, bold = true)
             }
         }
     }
     val q = s.q.trim()
-    var rows = TpData.DT.filter { t ->
+    val rows0 = all.filter { t ->
         when {
             s.dm == "dev" && s.dv.isNotEmpty() && t.dev != s.dv -> false
             s.dm == "st" && s.dv.isNotEmpty() && t.st != s.dv -> false
             s.dm == "cir" && s.dv.isNotEmpty() && s.dv !in t.cir -> false
             s.dm == "sv" && t.n !in s.sv -> false
-            q.isNotEmpty() && !Smatch.match(t.n + " " + t.city + " " + t.st + " " + t.dev, q) -> false
+            q.isNotEmpty() && !Smatch.match(t.n + " " + t.en + " " + t.city + " " + t.st + " " + t.dev + " " + t.deity, q) -> false
             else -> true
         }
     }
-    if (s.dm == "near") rows = rows.sortedBy { it.km }
-    Tx(rows.size.toString() + MdT.temples + (if (s.dm == "near") MdT.nearFar else ""), Dm.t.s14, color = c.mut,
+    val dist = rows0.associateWith { MandirDir.kmFromCity(app, it) }
+    val rows = if (s.dm == "near") rows0.sortedBy { dist[it] ?: Int.MAX_VALUE } else rows0.sortedBy { it.n }
+    Tx(rows.size.toString() + MdT.temples + (if (s.dm == "near" && app.city != null) MdT.nearFar else ""), Dm.t.s14, color = c.mut,
         modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 2.dp).heightIn(min = 30.dp).testTag("mandir_count"))
-    if (rows.isEmpty()) MNote(if (s.dm == "sv") MdT.noneSaved else MdT.none, Modifier.padding(top = 8.dp))
+    if (rows.isEmpty()) MNote(when {
+        all.isEmpty() -> MdT.loading
+        s.dm == "sv" -> MdT.noneSaved
+        else -> MdT.none
+    }, Modifier.padding(top = 8.dp))
     rows.forEach { t ->
-        val k = TpData.DT.indexOf(t)
+        val k = all.indexOf(t)
         Box(Modifier.padding(top = 8.dp)) {
-            SoftRow("mandir_row_$k", radius = 22, card = true, onClick = { app.open("profile", TpData.arg(t.n, "${t.city} · ${t.dev}")) }) {
-                val photo = com.devmandir.app.ui.area.home.TemplePics.forName(t.n)?.let { com.devmandir.app.ui.components.img(it) }
+            SoftRow("mandir_row_$k", radius = 22, card = true, onClick = { app.open("profile", t.id) }) {
+                val photo = MandirDir.pic(t, t.n)?.let { com.devmandir.app.ui.components.img(it) }
                 if (photo != null) androidx.compose.foundation.Image(photo, contentDescription = null,
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)))
@@ -238,9 +256,9 @@ private fun DirPanel(app: AppState) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(t.n, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
-                    Tx("${t.city}, ${t.st} · ${Hon.deity(t.dev)}", Dm.t.s14, color = c.mut, maxLines = 1)
+                    Tx(listOf(t.city, t.st).filter { it.isNotEmpty() }.joinToString(", ") + " · " + Hon.deity(t.dev), Dm.t.s14, color = c.mut, maxLines = 1)
                 }
-                if (s.dm == "near") Tx(t.km.toString() + MdT.km, Dm.t.s14, color = c.hl, bold = true)
+                if (s.dm == "near") dist[t]?.let { Tx(MandirDir.kmText(it), Dm.t.s14, color = c.hl, bold = true) }
             }
         }
     }

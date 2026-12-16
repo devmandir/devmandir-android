@@ -141,6 +141,7 @@ class MainActivity : ComponentActivity() {
                     platform = platform,
                     gocharText = { assets.open("gochar.json").bufferedReader().use { it.readText() } },
                     muhuratListsText = { assets.open("muhurat_checked.txt").bufferedReader().use { it.readText() } },
+                    mandirText = { assets.open("mandir/temples.json").bufferedReader().use { it.readText() } },
                 ).also { st -> st.headingSource = { cb -> HeadingSensor.start(this@MainActivity, cb) } }
                 .also { if (BuildConfig.TEST_HOOKS) { if (intent?.hasExtra("dm_screen") == true) { it.toastMs = 15000L; it.testMode = true }; openDebugScreen(it, intent?.getStringExtra("dm_screen")) } }
                 .also { if (!it.testMode && savedInstanceState == null) it.splashDone = false }

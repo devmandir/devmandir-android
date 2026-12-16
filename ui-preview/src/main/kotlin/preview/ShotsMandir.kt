@@ -27,5 +27,10 @@ fun mandirShots(): List<Shot> = listOf(
     Shot("mandir_dir_dark", dark = true, setup = { goTab(Tab.Mandir); open("mandirdir") }),
     Shot("mandir_dir_cir", setup = { goTab(Tab.Mandir); open("mandirdir"); tp.dm = "cir" }),
     Shot("mandir_seg_live", setup = { goTab(Tab.Mandir); open("mandirdir", "x"); tp.seg = 0 }),
+    Shot("mandir_dir_near_full", full = true, setup = { goTab(Tab.Mandir); open("mandirdir"); tp.dm = "near" }),
+    Shot("mandir_dir_cir_light", setup = { goTab(Tab.Mandir); open("mandirdir"); tp.dm = "cir" }),
+    Shot("mandir_profile_kashi_full", full = true, setup = { goTab(Tab.Mandir); open("profile", "kashi_vishwanath") }),
+    Shot("mandir_live_list_full", full = true, setup = { goTab(Tab.Mandir); open("mandirdir", "x"); tp.seg = 0 }),
+    Shot("mandir_live_player_full", full = true, setup = { goTab(Tab.Mandir); open("live", "kashi_vishwanath") }),
     Shot("mandir_chview", setup = { goTab(Tab.Chat); aiBegin(this, 0, open = false); aiFlush(this); open("chview", "0") }),
 )
