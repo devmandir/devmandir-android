@@ -22,6 +22,7 @@ fun registerMandirArea() {
     Pages.add("vd", TpT.vdTitle, tab = Tab.Mandir, back = true) { app, _ -> VdScreen(app) }
     // arg: temple id as a directory index ("2"), a temple name, or "name|city · deity"
     Pages.add("profile", TpT.profTitle, tab = Tab.Mandir, back = true) { app, r -> ProfileScreen(app, r.arg) }
+    Pages.add("photocredits", "फ़ोटो श्रेय", back = true) { app, _ -> PhotoCreditsScreen(app) }
     Pages.add("deva", TpT.devaTitle, tab = Tab.Home) { app, _ -> DevaScreen(app) }
     // The prototype's मंदिर दर्शन page (लाइव / वर्चुअल / निर्देशिका) as an inner page, since the Android tab is the virtual mandir.
     Pages.add("mandirdir", S.titleMandir, tab = Tab.Mandir, back = true) { app, r -> MandirScreen(app, r.arg ?: "dir") }

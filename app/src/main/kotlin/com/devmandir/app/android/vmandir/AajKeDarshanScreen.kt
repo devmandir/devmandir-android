@@ -282,34 +282,20 @@ fun AajKeDarshanScreen(
                 }
             }
 
-            // 2B. Shloka Box Positioned BELOW the Deity Image Area (Fix 14)
-            Box(
-                contentAlignment = Alignment.TopCenter,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = stageH * 0.635f)
-            ) {
-                // v2.5 §3.2 re-applied (v12): no close callback — the shloka
-                // card is ALWAYS visible below the image area; there is no
-                // close affordance.
-                DivineSanctumShlokaCard(
-                    deity = selectedDeity,
-                    activeChadhavaLabel = activeChadhavaLabel
-                )
-            }
+            // (2B. The shloka card under the image area was taken out: Ami, 16 Dec — the deity's full picture will fill that area.)
 
             // 2C. अखंड ज्योति: two lit diyas at the deity's feet while it burns
             if (viewModel.jyotiLit) {
                 com.devmandir.app.ui.area.mandir.JyotiDiya(
                     Modifier
-                        .offset(x = stageW * (225f / 1080f), y = stageH * (900f / 1700f))
-                        .size(width = stageW * (120f / 1080f), height = stageH * (150f / 1700f))
+                        .offset(x = stageW * (205f / 1080f), y = stageH * (880f / 1700f))
+                        .size(width = stageW * (150f / 1080f), height = stageH * (185f / 1700f))
                         .testTag("darshan_jyoti_left")
                 )
                 com.devmandir.app.ui.area.mandir.JyotiDiya(
                     Modifier
-                        .offset(x = stageW * (735f / 1080f), y = stageH * (900f / 1700f))
-                        .size(width = stageW * (120f / 1080f), height = stageH * (150f / 1700f))
+                        .offset(x = stageW * (725f / 1080f), y = stageH * (880f / 1700f))
+                        .size(width = stageW * (150f / 1080f), height = stageH * (185f / 1700f))
                         .testTag("darshan_jyoti_right")
                 )
             }

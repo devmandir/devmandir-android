@@ -587,11 +587,7 @@ private fun MandirProfile(app: AppState, m: com.devmandir.app.panchang.Mandir) {
             androidx.compose.foundation.Image(photo, contentDescription = m.n,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().testTag("profile_photo"))
         }
-        // credit of a freely licensed photo, just under it (its licence asks for the author's name and the licence)
-        if (photo != null) MandirDir.picCredit(m)?.let { cr ->
-            Tx(cr, Dm.t.px(12f), color = c.mut, align = TextAlign.End, maxLines = 2,
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, end = 6.dp).testTag("profile_photo_credit"))
-        }
+        // (a freely licensed photo's credit is on the फ़ोटो श्रेय page, from जानकारी: Ami, 16 Dec)
         // title card (.lh)
         Column(Modifier.fillMaxWidth().padding(top = if (photo != null) 10.dp else 14.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)), Offset(0f, 0f), Offset(500f, 1100f)))

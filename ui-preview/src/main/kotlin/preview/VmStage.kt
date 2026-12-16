@@ -33,6 +33,7 @@ object PreviewDirs { var images: File = File(".") }
  */
 object VmStage {
     var withJyoti = true
+    var withShloka = false
     private val cache = HashMap<String, ImageBitmap?>()
     private fun res(n: String) = cache.getOrPut(n) {
         val f = File(PreviewDirs.images, "../../res/drawable-nodpi/$n.png")
@@ -48,10 +49,10 @@ object VmStage {
                 fun y(v: Float) = h * (v / 1700f)
                 res("darshan_base_stage")?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
                 if (withJyoti && Jyoti.lit(app)) {
-                    JyotiDiya(Modifier.offset(x(225f), y(900f)).size(x(120f), y(150f)))
-                    JyotiDiya(Modifier.offset(x(735f), y(900f)).size(x(120f), y(150f)))
+                    JyotiDiya(Modifier.offset(x(205f), y(880f)).size(x(150f), y(185f)))
+                    JyotiDiya(Modifier.offset(x(725f), y(880f)).size(x(150f), y(185f)))
                 }
-                Box(Modifier.align(Alignment.TopCenter).padding(top = h * 0.635f)) {
+                if (withShloka) Box(Modifier.align(Alignment.TopCenter).padding(top = h * 0.635f)) {
                     Column(Modifier.widthIn(max = 260.dp).padding(horizontal = 16.dp).background(Color(0xF03E1F0D), RoundedCornerShape(14.dp))
                         .border(1.2.dp, Color(0xFFD9A436), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {

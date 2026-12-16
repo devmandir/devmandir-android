@@ -77,37 +77,48 @@ object Jyoti {
 private val Brass = Color(0xFFC98A2B)
 private val BrassDark = Color(0xFF7A4510)
 
-/** Draws one diya (clay lamp) with its wick at [c]; [w] is the lamp's width. Flame only when [flame] > 0 (its scale). */
+/**
+ * Draws one diya (clay lamp) seen from the front, like the one on the puja thali: a round bowl, its lip
+ * pinched towards the viewer, the wick and flame in the middle. [c] is the bowl's rim centre, [w] its width.
+ * Flame only when [flame] > 0 (its scale).
+ */
 private fun DrawScope.diya(c: Offset, w: Float, flame: Float, sway: Float) {
-    val bowlH = w * 0.34f
+    val bowlH = w * 0.36f
     // glow
     if (flame > 0f) drawCircle(
-        Brush.radialGradient(listOf(Color(0x88FFC94A), Color(0x33FF8F00), Color.Transparent), Offset(c.x, c.y - w * 0.32f), w * 0.95f),
-        w * 0.95f, Offset(c.x, c.y - w * 0.32f),
+        Brush.radialGradient(listOf(Color(0x88FFC94A), Color(0x33FF8F00), Color.Transparent), Offset(c.x, c.y - w * 0.3f), w * 0.95f),
+        w * 0.95f, Offset(c.x, c.y - w * 0.3f),
     )
-    // bowl: a shallow half-ellipse with a pointed spout on the right
+    // small foot
+    drawOval(BrassDark, Offset(c.x - w * 0.18f, c.y + bowlH * 0.86f), Size(w * 0.36f, bowlH * 0.28f))
+    // bowl: a half-ellipse under the rim
     val bowl = Path().apply {
         moveTo(c.x - w * 0.5f, c.y)
-        quadraticBezierTo(c.x - w * 0.42f, c.y + bowlH * 1.15f, c.x, c.y + bowlH)
-        quadraticBezierTo(c.x + w * 0.38f, c.y + bowlH * 0.95f, c.x + w * 0.5f, c.y - bowlH * 0.18f)
-        quadraticBezierTo(c.x + w * 0.2f, c.y + bowlH * 0.08f, c.x, c.y + bowlH * 0.06f)
-        quadraticBezierTo(c.x - w * 0.3f, c.y + bowlH * 0.04f, c.x - w * 0.5f, c.y)
+        cubicTo(c.x - w * 0.48f, c.y + bowlH * 0.85f, c.x - w * 0.22f, c.y + bowlH, c.x, c.y + bowlH)
+        cubicTo(c.x + w * 0.22f, c.y + bowlH, c.x + w * 0.48f, c.y + bowlH * 0.85f, c.x + w * 0.5f, c.y)
         close()
     }
-    drawPath(bowl, Brush.verticalGradient(listOf(Color(0xFFE0A040), Brass, BrassDark), c.y - bowlH * 0.2f, c.y + bowlH))
-    drawOval(Color(0xFF5A2E0A), Offset(c.x - w * 0.44f, c.y - bowlH * 0.12f), Size(w * 0.84f, bowlH * 0.3f))
-    // small foot
-    drawOval(BrassDark, Offset(c.x - w * 0.16f, c.y + bowlH * 0.88f), Size(w * 0.32f, bowlH * 0.26f))
-    // wick at the spout
-    val wx = c.x + w * 0.34f
-    val wy = c.y - bowlH * 0.1f
-    drawLine(Color(0xFF3B2A1A), Offset(wx - w * 0.03f, wy + w * 0.02f), Offset(wx, wy - w * 0.06f), strokeWidth = w * 0.035f)
+    drawPath(bowl, Brush.verticalGradient(listOf(Color(0xFFE0A040), Brass, BrassDark), c.y - bowlH * 0.1f, c.y + bowlH))
+    // rim with the oil, seen a little from above
+    drawOval(Color(0xFFE8B660), Offset(c.x - w * 0.5f, c.y - bowlH * 0.2f), Size(w, bowlH * 0.4f))
+    drawOval(Color(0xFF5A2E0A), Offset(c.x - w * 0.43f, c.y - bowlH * 0.13f), Size(w * 0.86f, bowlH * 0.26f))
+    // the lip pinched towards the viewer, in the middle of the front edge
+    val lip = Path().apply {
+        moveTo(c.x - w * 0.13f, c.y + bowlH * 0.12f)
+        quadraticBezierTo(c.x, c.y + bowlH * 0.42f, c.x + w * 0.13f, c.y + bowlH * 0.12f)
+        close()
+    }
+    drawPath(lip, Color(0xFFD9A04A))
+    // wick standing in the lip
+    val wx = c.x
+    val wy = c.y + bowlH * 0.16f
+    drawLine(Color(0xFF3B2A1A), Offset(wx, wy + w * 0.02f), Offset(wx, wy - w * 0.06f), strokeWidth = w * 0.035f)
     if (flame <= 0f) return
     // flame: outer orange tear, inner yellow, white core
     fun tear(scale: Float, color: Color) {
         val h = w * 0.62f * flame * scale
         val r = w * 0.13f * scale
-        val tipX = wx + sway * w * 0.06f
+        val tipX = wx + sway * w * 0.05f
         val base = Offset(wx, wy - w * 0.04f)
         val p = Path().apply {
             moveTo(tipX, base.y - h)
@@ -154,7 +165,7 @@ fun JyotiMedallion(lit: Boolean, modifier: Modifier = Modifier, onClick: () -> U
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFBB36A), Color(0xFFE9733F), Color(0xFFC9402F)), Offset(cx, cy - r * 0.3f), r * 1.2f), r, Offset(cx, cy))
             drawCircle(Color(0xFFF6C35C), r, Offset(cx, cy), style = Stroke(r * 0.06f))
             drawCircle(Color(0x33FFFFFF), r * 0.78f, Offset(cx, cy), style = Stroke(r * 0.025f))
-            diya(Offset(cx - r * 0.1f, cy + r * 0.18f), r * 1.15f, if (lit) s else 0f, sway)
+            diya(Offset(cx, cy + r * 0.12f), r * 1.15f, if (lit) s else 0f, sway)
         }
         Tx("ज्योति", Dm.t.px(w.value * 0.2f, 1.1f, 1f).copy(fontWeight = FontWeight.Bold), color = Color.White, align = TextAlign.Center,
             maxLines = 1, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = w * 0.02f))
@@ -166,7 +177,7 @@ fun JyotiMedallion(lit: Boolean, modifier: Modifier = Modifier, onClick: () -> U
 fun JyotiDiya(modifier: Modifier = Modifier) {
     val (s, sway) = flicker()
     Canvas(modifier) {
-        diya(Offset(size.width * 0.44f, size.height * 0.68f), size.width * 0.8f, s, sway)
+        diya(Offset(size.width * 0.5f, size.height * 0.66f), size.width * 0.8f, s, sway)
     }
 }
 

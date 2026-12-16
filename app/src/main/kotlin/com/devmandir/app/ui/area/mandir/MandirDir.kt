@@ -20,9 +20,8 @@ object MandirDir {
     fun pic(m: Mandir?, name: String): String? = m?.let { PICS[it.id] ?: it.pic.takeIf { p -> p.isNotEmpty() }?.let { p -> "mp/$p" } }
         ?: com.devmandir.app.ui.area.home.TemplePics.forName(name)
 
-    /** Credit line for a freely licensed photo ("फ़ोटो: author, licence, Wikimedia Commons"); null for the app's own pictures. */
-    fun picCredit(m: Mandir?): String? = m?.takeIf { it.id !in PICS && it.pic.isNotEmpty() && it.picBy.isNotEmpty() }
-        ?.let { "फ़ोटो: ${it.picBy}, ${it.picLic}, Wikimedia Commons" }
+    /** Temples shown with a freely licensed photo (its author and licence are listed on the फ़ोटो श्रेय page). */
+    fun credited(app: AppState): List<Mandir> = app.mandirs.filter { it.id !in PICS && it.pic.isNotEmpty() && it.picBy.isNotEmpty() }
 
     private fun norm(s: String) = s.replace("श्री", "").replace("मंदिर", "").replace("धाम", "").replace(Regex("[\\s\\-–·,.()]"), "")
 

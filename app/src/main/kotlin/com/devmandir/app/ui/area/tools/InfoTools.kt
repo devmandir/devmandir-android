@@ -40,6 +40,14 @@ fun InfoScreen(app: AppState) {
         DmCard(Modifier.fillMaxWidth(), radius = 20.dp, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
             Tx(TS.about, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.7f), color = c.tx)
         }
+        // credits of the freely licensed temple photos (their licences ask for the author's name and the licence)
+        if (com.devmandir.app.ui.area.mandir.MandirDir.credited(app).isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            RowsCard {
+                SetRow(Ic.Mandir, "फ़ोटो श्रेय", "मंदिरों की तस्वीरें किसने लीं और उनका लाइसेंस", chevron = true, border = false,
+                    tag = "info_photocredits") { app.open("photocredits") }
+            }
+        }
         ToolNote(TS.infoNote)
     }
 }
