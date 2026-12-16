@@ -54,6 +54,11 @@ class JyStore(private val prefs: Prefs) {
     // ---- rashi ----
     var rsel by mutableStateOf(0)
     var rt by mutableStateOf(0)
+    /** Whose राशिफल: index into [profs], -1 the chosen rashi alone, -2 not picked yet (own profile if any, else rashi). */
+    var rprof by mutableStateOf(-2)
+    /** True once profiles were saved on this phone (false while only the two sample profiles are there). */
+    var ownProfs = false
+        private set
 
     // ---- reports ----
     var repCat by mutableStateOf("all")
@@ -82,6 +87,7 @@ class JyStore(private val prefs: Prefs) {
     // ---------------------------------------------------------------- persistence
     private fun load() {
         val p = read("jyotish_profs")
+        ownProfs = p != null
         if (p != null) p.forEach { f -> if (f.size >= 7) profs.add(Prof(f[0], f[1], f[2], f[3], f[4], f[5], f[6])) }
         else profs.addAll(listOf(
             Prof("अर्जुन", "पुरुष", "1995-08-15", "06:30", "आगरा, उत्तर प्रदेश", "अविवाहित", "नौकरी"),
@@ -110,7 +116,7 @@ class JyStore(private val prefs: Prefs) {
         read("jyotish_fhist")?.forEach { f -> if (f.size >= 4) fhist.add(FHist(f[0], f[1], f[2], f[3])) }
     }
 
-    fun saveProfs() { write("jyotish_profs", profs.map { listOf(it.n, it.g, it.d, it.t, it.p, it.m, it.o) }); prefs.put("jyotish_sel", sel.toString()) }
+    fun saveProfs() { ownProfs = true; write("jyotish_profs", profs.map { listOf(it.n, it.g, it.d, it.t, it.p, it.m, it.o) }); prefs.put("jyotish_sel", sel.toString()) }
     fun saveMatches() { write("jyotish_match", matches.map { listOf(it.b.n, it.b.d, it.b.t, it.b.p, it.g.n, it.g.d, it.g.t, it.g.p, it.sc.toString()) }) }
     fun saveReports() { write("jyotish_reports", reports.map { listOf(it.t, it.s, it.d, it.c.toString(), it.kind) }) }
     fun saveFProfs() { write("jyotish_fprofs", fprofs.map { listOf(it.n, it.r, it.g, it.iso, it.t, it.p, if (it.nt) "1" else "0") }) }

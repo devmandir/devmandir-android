@@ -1,22 +1,24 @@
 appId: com.devmandir.app
-name: Jyotish - rashifal (today / week / month / year, 12 signs)
+name: Jyotish - rashifal (today / week / month / year, by rashi and by birth profile)
 ---
 - runFlow:
     file: ../common/open.yaml
     env: { SCREEN: rashi }
 - assertVisible: "राशिफल"
+- assertVisible: "किसके लिए देखें"
 - assertVisible: "अपनी राशि चुनें"
 - assertVisible: "चंद्रबल"
 - assertVisible: "ताराबल"
-- assertVisible: "यह परंपरा-आधारित सामान्य जानकारी है, पक्की भविष्यवाणी नहीं।"
 - takeScreenshot: jyotish_rashi_0
 - tapOn: { id: rashi_r_4 }
-- assertVisible: "आज का तारा: .*"
-- assertVisible: ".*नियम-आधारित पाठ.*"
+- assertVisible: "चंद्रमा आपकी राशि से .* घर में"
+- assertVisible: "मघा: .*"
+- assertVisible: { id: rashi_rf }
 - takeScreenshot: jyotish_rashi_1
 - tapOn: { id: rashi_tab_1 }
 - assertVisible: "साप्ताहिक राशिफल"
 - assertVisible: "सिंह राशि · इस सप्ताह · .*"
+- assertVisible: "अच्छे दिन: .*"
 - assertVisible: "करियर और काम"
 - takeScreenshot: jyotish_rashi_2
 - tapOn: { id: rashi_tab_2 }
@@ -25,8 +27,15 @@ name: Jyotish - rashifal (today / week / month / year, 12 signs)
 - tapOn: { id: rashi_tab_3 }
 - assertVisible: "वार्षिक राशिफल"
 - assertVisible: "सिंह राशि · वर्ष .*"
+- assertVisible: { id: rashi_sade }
 - takeScreenshot: jyotish_rashi_4
 - swipe: { direction: RIGHT }
 - assertVisible: "मासिक राशिफल"
 - tapOn: { id: rashi_tab_0 }
 - assertVisible: "चंद्रबल"
+- tapOn: { id: rashi_who_0 }
+- assertVisible: ".* की कुंडली से"
+- assertVisible: "चल रही दशा: .*"
+- assertVisible: "आपका तारा: .*"
+- takeScreenshot: jyotish_rashi_5
+- assertVisible: ".*पक्की भविष्यवाणी नहीं.*"
