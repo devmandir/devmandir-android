@@ -601,9 +601,7 @@ private fun MandirProfile(app: AppState, m: com.devmandir.app.panchang.Mandir) {
             Spacer(Modifier.height(12.dp))
             MCard(Modifier.testTag("profile_fest")) {
                 Ct2(TpT.fests)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    m.fest.forEach { Chp(it) }
-                }
+                com.devmandir.app.ui.area.panchang.Flow(Modifier.fillMaxWidth()) { m.fest.forEach { Chp(it) } }
                 if (m.best.isNotEmpty()) Tx(TpT.bestTime + m.best, Dm.t.s16, color = c.tx, modifier = Modifier.padding(top = 10.dp))
             }
         }

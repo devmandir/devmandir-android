@@ -41,10 +41,11 @@ def clean(t, where, warn):
     try:
         lat, lon = float(t.get("lat")), float(t.get("lon"))
     except (TypeError, ValueError):
-        warn.append(f"{tid}: no lat/lon, dropped"); return None
-    if not (6.0 <= lat <= 37.5 and 68.0 <= lon <= 97.5):
+        lat = lon = None
+        warn.append(f"{tid}: no lat/lon, kept without distance")
+    if lat is not None and not (6.0 <= lat <= 37.5 and 68.0 <= lon <= 97.5):
         warn.append(f"{tid}: lat/lon {lat},{lon} outside India, dropped"); return None
-    o["lat"], o["lon"] = round(lat, 5), round(lon, 5)
+    o["lat"], o["lon"] = (round(lat, 5), round(lon, 5)) if lat is not None else (None, None)
     cir = [c for c in (t.get("cir") or []) if isinstance(c, str)]
     bad = [c for c in cir if c not in CIRS]
     if bad: warn.append(f"{tid}.cir dropped {bad}")
@@ -59,7 +60,7 @@ def clean(t, where, warn):
             warn.append(f"{tid}.aarti bad entry {a!r} dropped")
     o["aarti"] = sorted(aa, key=lambda a: a["t"])
     for k in ("web", "live"):
-        if o[k] and not o[k].startswith("https://"):
+        if o[k] and not o[k].startswith(("https://", "http://")):
             warn.append(f"{tid}.{k} not https, blanked"); o[k] = ""
     if not o["live"]: o["live_name"] = ""
     return o

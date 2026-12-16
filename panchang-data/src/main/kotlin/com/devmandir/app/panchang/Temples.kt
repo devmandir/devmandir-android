@@ -46,7 +46,7 @@ data class Mandir(
 
         private fun from(m: Map<*, *>): Mandir {
             fun s(k: String) = (m[k] as? String)?.trim().orEmpty()
-            fun d(k: String) = (m[k] as? Number)?.toDouble() ?: throw PanchangDataException("temples.json: $k")
+            fun d(k: String) = (m[k] as? Number)?.toDouble() ?: Double.NaN  // NaN = coordinates not known
             fun l(k: String) = (m[k] as? List<*>)?.mapNotNull { (it as? String)?.trim()?.takeIf { x -> x.isNotEmpty() } }.orEmpty()
             val aarti = (m["aarti"] as? List<*>).orEmpty().mapNotNull { a ->
                 val am = a as? Map<*, *> ?: return@mapNotNull null

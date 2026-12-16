@@ -126,6 +126,7 @@ fun main(args: Array<String>) {
             gocharText = { File(imagesDir.parentFile, "gochar.json").takeIf { it.isFile }?.readText() },
             muhuratListsText = { File(imagesDir.parentFile, "muhurat_checked.txt").takeIf { it.isFile }?.readText() },
             mandirText = { (System.getenv("TEMPLES")?.let { File(it) } ?: File(imagesDir.parentFile, "mandir/temples.json")).takeIf { it.isFile }?.readText() })
+        com.devmandir.app.ui.registerAllPages()  // pages must exist before a shot opens one
         s.setup.invoke(app, repo)
         val hDp = if (s.full) 5200 else H_DP
         val audit = if (System.getenv("AUDIT") != null) LinkedHashMap<String, String>() else null

@@ -44,10 +44,10 @@ object MandirDir {
     fun km(a: Mandir, b: Mandir): Double = Mandir.km(a.lat, a.lon, b.lat, b.lon)
 
     /** Distance from the user's city (saved or located), rounded km; null if the city isn't known. */
-    fun kmFromCity(app: AppState, m: Mandir): Int? = app.city?.let { Mandir.km(it.lat, it.lon, m.lat, m.lon).roundToInt() }
+    fun kmFromCity(app: AppState, m: Mandir): Int? = if (m.lat.isNaN()) null else app.city?.let { Mandir.km(it.lat, it.lon, m.lat, m.lon).roundToInt() }
 
     fun nearest(app: AppState, m: Mandir, n: Int): List<Pair<Mandir, Int>> =
-        app.mandirs.filter { it.id != m.id }.map { it to km(m, it).roundToInt() }.sortedBy { it.second }.take(n)
+        if (m.lat.isNaN()) emptyList() else app.mandirs.filter { it.id != m.id && !it.lat.isNaN() }.map { it to km(m, it).roundToInt() }.sortedBy { it.second }.take(n)
 
     fun liveList(app: AppState): List<Mandir> {
         val live = app.mandirs.filter { it.live.isNotEmpty() }
@@ -83,7 +83,8 @@ object MandirDir {
     fun offerings(app: AppState, k: Int): Int = app.prefs.get(ofKey(app, k))?.toIntOrNull() ?: 0
     fun offer(app: AppState, k: Int) { app.prefs.put(ofKey(app, k), (offerings(app, k) + 1).toString()) }
 
-    fun mapsUrl(m: Mandir) = "https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}"
+    fun mapsUrl(m: Mandir) = "https://www.google.com/maps/search/?api=1&query=" +
+        (if (m.lat.isNaN()) java.net.URLEncoder.encode("${m.en.ifEmpty { m.n }} ${m.city}", "UTF-8") else "${m.lat},${m.lon}")
 
     fun shareText(m: Mandir): String = buildString {
         append(m.n)

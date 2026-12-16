@@ -159,7 +159,7 @@ private fun LivePanel(app: AppState) {
 /** "अगली आरती: संध्या आरती 18:30", "कल: मंगला आरती 03:00", or the city when the temple's aarti times aren't known. */
 internal fun liveLine(m: com.devmandir.app.panchang.Mandir, now: Int): String {
     MandirDir.aartiNow(m, now)?.let { return it.name + " · " + MandirDir.hm(it.time) }
-    val (a, tom) = MandirDir.nextAarti(m, now) ?: return listOf(m.city, Hon.deity(m.dev)).filter { it.isNotEmpty() }.joinToString(" · ")
+    val (a, tom) = MandirDir.nextAarti(m, now) ?: return listOf(m.city, if (m.dev == "अन्य") "" else Hon.deity(m.dev)).filter { it.isNotEmpty() }.joinToString(" · ")
     return (if (tom) MdT.tomorrow else MdT.nextAarti) + a.name + " " + MandirDir.hm(a.time)
 }
 
@@ -256,7 +256,7 @@ private fun DirPanel(app: AppState) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(t.n, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
-                    Tx(listOf(t.city, t.st).filter { it.isNotEmpty() }.joinToString(", ") + " · " + Hon.deity(t.dev), Dm.t.s14, color = c.mut, maxLines = 1)
+                    Tx(listOf(t.city, t.st).filter { it.isNotEmpty() }.joinToString(", ") + (if (t.dev == "अन्य") "" else " · " + Hon.deity(t.dev)), Dm.t.s14, color = c.mut, maxLines = 1)
                 }
                 if (s.dm == "near") dist[t]?.let { Tx(MandirDir.kmText(it), Dm.t.s14, color = c.hl, bold = true) }
             }
