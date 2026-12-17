@@ -77,6 +77,8 @@ internal fun registerPanditPages() {
 }
 
 private val PC = listOf("नौकरी" to Ic.Flag, "विवाह" to Ic.Flower, "धन" to Ic.Star, "स्वास्थ्य" to Ic.Plus, "शिक्षा" to Ic.Book, "संतान" to Ic.Lamp)
+private val PC_ART = mapOf("नौकरी" to "menu/p_naukri.webp", "विवाह" to "menu/p_vivah.webp", "धन" to "menu/p_dhan.webp",
+    "स्वास्थ्य" to "menu/p_swasthya.webp", "शिक्षा" to "menu/p_shiksha.webp", "संतान" to "menu/p_santan.webp")
 private val F_PAGES = setOf("fq", "fp", "fc", "fw", "fr")
 
 /** Tile look of the prototype's .pcat / .pqc / .fqr (tile background, warm border, soft shadow). */
@@ -152,7 +154,10 @@ fun PanditPage(app: AppState) {
                     Column(Modifier.weight(1f).let { if (!c.dark) it.softShadow2(shape) else it }.clip(shape).background(tileBg()).border(1.dp, tileBd(), shape)
                         .clickable { jy.fc = cat; jy.fq = ""; jy.fown = false; app.open("fq") }.testTag("pandit_cat_${PC.indexOfFirst { it.first == cat }}").padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.card), contentAlignment = Alignment.Center) { DmIcon(ic, tint = c.hl, size = 22.dp) }
+                        // Ami's topic pictures (17 Dec icon set); the line icon stays as the fallback
+                        val pic = PC_ART[cat]?.let { com.devmandir.app.ui.components.img(it) }
+                        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(48.dp))
+                        else Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.card), contentAlignment = Alignment.Center) { DmIcon(ic, tint = c.hl, size = 22.dp) }
                         Spacer(Modifier.height(5.dp))
                         Tx(cat, Dm.t.s14, color = c.tx, weight = FontWeight.Medium, maxLines = 1)
                     }

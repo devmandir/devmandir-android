@@ -61,6 +61,26 @@ fun panchangShots(): List<Shot> {
             val d = r.day(cityId, today(), stateCode); val n = d.nakshatras.first()
             com.devmandir.app.ui.screens.openPg(this, d, S.nakshatra, n.name, "")
         }),
+        Shot("panchang_full_yoga", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode); val n = d.yogas.first()
+            com.devmandir.app.ui.screens.openPg(this, d, S.yoga, n.name, "")
+        }),
+        Shot("panchang_full_karana", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode); val n = d.karanas.first()
+            com.devmandir.app.ui.screens.openPg(this, d, S.karana, n.name, "")
+        }),
+        Shot("panchang_full_masa", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode)
+            com.devmandir.app.ui.screens.openPg(this, d, S.masaPurnimanta, d.masaPurnimantaHi, "")
+        }),
+        Shot("panchang_full_jan27_tn_full", full = true, state = "TN", setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 1, 1) }),
+        Shot("panchang_full_aug27_kl_full", full = true, state = "KL", setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 8, 1) }),
+        Shot("panchang_full_daily_dark_full", true, full = true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_full_cho_dark_full", true, full = true, setup = ptab(PTab.CHOGHADIYA)),
+        Shot("panchang_full_drawer_dark", true, setup = { drawerOpen = true }),
         Shot("panchang_ic_tithi", setup = { r ->
             tab = Tab.Panchang; panchangTab = PTab.DAILY
             val d = r.day(cityId, today(), stateCode); val t = d.tithis.first()

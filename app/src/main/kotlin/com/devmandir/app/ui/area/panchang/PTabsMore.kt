@@ -272,7 +272,7 @@ fun MuhuratTab(app: AppState) {
 
 /** Ami's muhurat icons (assets/ui/muhurat, 192 px) by the card's Hindi name. */
 internal fun muhuratArt(name: String): String? = com.devmandir.app.panchang.Muhurat.kinds
-    .firstOrNull { it.nameHi == name }?.let { "muhurat/${it.id}.webp" }
+    .firstOrNull { it.nameHi == name }?.let { "muhurat/${it.id}.webp" } ?: com.devmandir.app.ui.components.PanArt.yoga(name)
 
 private val PLANETS = listOf("Su" to "सूर्य", "Ma" to "मंगल", "Me" to "बुध", "Ju" to "गुरु", "Ve" to "शुक्र", "Sa" to "शनि", "Ra" to "राहु", "Ke" to "केतु")
 
@@ -304,7 +304,7 @@ fun ColumnScope.GocharTab(app: AppState, d: DayPanchang) {
         rows += Triple(P.moon, ml?.let { P.rashis[rashiOfLon(it)] } ?: d.moonSigns.first().name, ml?.let { degMin(it) } ?: "")
         PLANETS.drop(1).forEach { (code, name) -> add(code, name) }
         rows.forEachIndexed { i, (pl, r, deg) ->
-            KvRow(pl, zebra(i), labelWidth = 96.dp) {
+            KvRow(pl, zebra(i), labelWidth = 96.dp, art = com.devmandir.app.ui.components.PanArt.graha(pl)) {
                 Tx(r, Dm.t.s18, color = c.good, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                 if (deg.isNotEmpty()) Tx(deg, Dm.t.s16, color = c.hl, bold = true, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
             }
@@ -333,7 +333,7 @@ fun ColumnScope.GocharTab(app: AppState, d: DayPanchang) {
         shown.forEachIndexed { i, r ->
             val dt = r.t.toLocalDate()
             val whenT = if (dt == d.date) F.t(r.t.hour * 60 + r.t.minute) else if (dt.year == d.date.year) S.dateShort(dt) else S.dateLong(dt)
-            KvRow(r.pl, zebra(i), time = whenT, labelWidth = 76.dp) { Tx(r.what, Dm.t.s18, color = c.good, maxLines = 1) }
+            KvRow(r.pl, zebra(i), time = whenT, labelWidth = 76.dp, art = com.devmandir.app.ui.components.PanArt.graha(r.pl)) { Tx(r.what, Dm.t.s18, color = c.good, maxLines = 1) }
         }
     }
     Note(P2.gocharNote)

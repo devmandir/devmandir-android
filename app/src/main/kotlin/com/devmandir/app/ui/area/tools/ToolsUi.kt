@@ -61,6 +61,7 @@ internal fun SetRow(
     border: Boolean = true,
     tag: String? = null,
     iconText: String? = null,
+    art: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Dm.c
@@ -71,8 +72,10 @@ internal fun SetRow(
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.width(38.dp), contentAlignment = Alignment.CenterStart) {
-                if (iconText != null) Tx(iconText, Dm.t.s20, color = c.hl, modifier = Modifier.width(26.dp), align = TextAlign.Center)
+            val pic = art?.let { com.devmandir.app.ui.components.img(it) }
+            Box(Modifier.width(if (pic != null) 52.dp else 38.dp), contentAlignment = Alignment.CenterStart) {
+                if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(40.dp))
+                else if (iconText != null) Tx(iconText, Dm.t.s20, color = c.hl, modifier = Modifier.width(26.dp), align = TextAlign.Center)
                 else if (icon != null) DmIcon(icon, tint = c.hl, size = 24.dp)
             }
             Column(Modifier.weight(1f)) {

@@ -57,15 +57,15 @@ fun DlgBox(radius: Dp = 24.dp, content: @Composable ColumnScope.() -> Unit) {
 
 // ---------------- notifications (prototype openNotif) ----------------
 
-private class Nt(val icon: Ic, val title: String, val sub: String, val on: Boolean)
+private class Nt(val icon: Ic, val title: String, val sub: String, val on: Boolean, val art: String? = null)
 
 private val NT = listOf(
-    Nt(Ic.Fest, "त्यौहार", "दीपावली, होली, कृष्ण जन्माष्टमी, गणेश चतुर्थी…", true),
-    Nt(Ic.Flag, "व्रत", "एकादशी, संकष्ट चतुर्थी, प्रदोष, अमावस्या, पूर्णिमा", false),
-    Nt(Ic.Mytithi, "मेरी तिथि", "", true),
-    Nt(Ic.Sun, "संक्रांति", "मकर संक्रांति, मेष संक्रांति…", false),
-    Nt(Ic.Muhurt, "पंचक", "", false),
-    Nt(Ic.Flag, "गंड मूल", "", false),
+    Nt(Ic.Fest, "त्यौहार", "दीपावली, होली, कृष्ण जन्माष्टमी, गणेश चतुर्थी…", true, "menu/n_tyohar.webp"),
+    Nt(Ic.Flag, "व्रत", "एकादशी, संकष्ट चतुर्थी, प्रदोष, अमावस्या, पूर्णिमा", false, "menu/n_vrat.webp"),
+    Nt(Ic.Mytithi, "मेरी तिथि", "", true, "menu/n_mytithi.webp"),
+    Nt(Ic.Sun, "संक्रांति", "मकर संक्रांति, मेष संक्रांति…", false, "menu/n_sankranti.webp"),
+    Nt(Ic.Muhurt, "पंचक", "", false, "menu/n_panchak.webp"),
+    Nt(Ic.Flag, "गंड मूल", "", false, "menu/n_gandmool.webp"),
 )
 
 /** "मुझे इनकी सूचना दें…" dialog: six switches (saved), रद्द करें / ठीक है. */
@@ -90,8 +90,9 @@ private fun NotifBody(app: AppState) {
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DmIcon(n.icon, tint = c.hl, size = 24.dp)
-                Spacer(Modifier.width(14.dp))
+                val pic = n.art?.let { com.devmandir.app.ui.components.img(it) }
+                if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(36.dp)) else DmIcon(n.icon, tint = c.hl, size = 24.dp)
+                Spacer(Modifier.width(if (pic != null) 10.dp else 14.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(n.title, Dm.t.s18, color = c.hl, weight = FontWeight.Medium, maxLines = 1)
                     if (n.sub.isNotEmpty()) Tx(n.sub, Dm.t.s14, color = c.mut)

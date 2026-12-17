@@ -52,6 +52,10 @@ fun InfoScreen(app: AppState) {
     }
 }
 
+/** Ami's pictures for the tool rows (17 Dec icon set, assets/ui/menu). */
+private val TOOL_ART = mapOf("hindutime" to "menu/ghati.webp", "compass" to "menu/compass.webp", "rchakra" to "menu/rashichakra.webp",
+    "pchakra" to "menu/chakra.webp", "sankalp" to "menu/sankalp.webp")
+
 /** टूल्स (prototype #v-tools): five rows in one card, each opens its page. */
 @Composable
 fun ToolsScreen(app: AppState) {
@@ -60,7 +64,7 @@ fun ToolsScreen(app: AppState) {
         RowsCard {
             TS.toolRows.forEachIndexed { i, (id, title, sub) ->
                 SetRow(icons[i], title, sub, chevron = true, border = i < TS.toolRows.size - 1, tag = "tools_$id",
-                    iconText = if (icons[i] == null) "ॐ" else null) { app.open(id) }
+                    iconText = if (icons[i] == null) "ॐ" else null, art = TOOL_ART[id]) { app.open(id) }
             }
         }
     }

@@ -66,24 +66,24 @@ import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.theme.Dm
 
 /** Drawer menu items: icon, title, sub line (null = none), target page id. Texts as the prototype's drawer. */
-private class Mi(val icon: Ic, val title: String, val sub: String?, val id: String)
+private class Mi(val icon: Ic, val title: String, val sub: String?, val id: String, val art: String? = null)
 
 private val CAL = listOf(
-    Mi(Ic.Month, "मासिक", "माह के पक्ष एवं तिथि", "calendar"),
-    Mi(Ic.Panch, "पंचांग", "दैनिक पंचांग, सूर्य-चन्द्र उदय/अस्त समय", "panchang"),
-    Mi(Ic.Fest, "आगामी पर्व", "त्यौहार और व्रत", "festivals"),
-    Mi(Ic.Mytithi, "मेरी तिथि", "अपनी तिथि सहेजें", "mytithi"),
+    Mi(Ic.Month, "मासिक", "माह के पक्ष एवं तिथि", "calendar", "menu/calendar.webp"),
+    Mi(Ic.Panch, "पंचांग", "दैनिक पंचांग, सूर्य-चन्द्र उदय/अस्त समय", "panchang", "menu/panchang.webp"),
+    Mi(Ic.Fest, "आगामी पर्व", "त्यौहार और व्रत", "festivals", "menu/upcoming.webp"),
+    Mi(Ic.Mytithi, "मेरी तिथि", "अपनी तिथि सहेजें", "mytithi", "menu/mytithi.webp"),
 )
 private val ASTRO = listOf(
-    Mi(Ic.Kundli, "कुंडली", "ग्रह स्थिति, लग्न", "kundli"),
-    Mi(Ic.Match, "कुंडली मिलान", "गुण मिलान, अष्ट कूट", "milan"),
+    Mi(Ic.Kundli, "कुंडली", "ग्रह स्थिति, लग्न", "kundli", "menu/kundli.webp"),
+    Mi(Ic.Match, "कुंडली मिलान", "गुण मिलान, अष्ट कूट", "milan", "menu/milan.webp"),
 )
-private val TIME = Mi(Ic.Time, "वैदिक समय", "इष्टकाल, घटी-पल", "hindutime")
+private val TIME = Mi(Ic.Time, "वैदिक समय", "इष्टकाल, घटी-पल", "hindutime", "menu/vedic_time.webp")
 private val OTHER = listOf(
-    Mi(Ic.Music, "भक्ति रिंगटोन", "रिंगटोन खोजें और लगाएँ", "ringtone"),
-    Mi(Ic.Tool, "टूल्स", null, "tools"),
-    Mi(Ic.Gear, "सेटिंग्स", "स्थान और पसंद बदलें", "settings"),
-    Mi(Ic.Info, "जानकारी", "देव मंदिर के बारे में", "info"),
+    Mi(Ic.Music, "भक्ति रिंगटोन", "रिंगटोन खोजें और लगाएँ", "ringtone", "menu/ringtone.webp"),
+    Mi(Ic.Tool, "टूल्स", null, "tools", "menu/tools.webp"),
+    Mi(Ic.Gear, "सेटिंग्स", "स्थान और पसंद बदलें", "settings", "menu/settings.webp"),
+    Mi(Ic.Info, "जानकारी", "देव मंदिर के बारे में", "info", "menu/info.webp"),
 )
 
 /** Side menu (☰), as the prototype's drawer. Every item opens its page (unbuilt pages show "जल्द आ रहा है"). */
@@ -136,7 +136,7 @@ fun Drawer(app: AppState) {
             CAL.forEach { Item(app, it) }
             Section(H.secAstro)
             ASTRO.forEach { Item(app, it) }
-            Item(app, Mi(Ic.Muhurt, "मुहूर्त", "मुहूर्त, चौघड़िया एवं होरा", "muhurat_menu"), trailing = if (muhuratOpen) Ic.Up else Ic.Down) {
+            Item(app, Mi(Ic.Muhurt, "मुहूर्त", "मुहूर्त, चौघड़िया एवं होरा", "muhurat_menu", "menu/muhurat.webp"), trailing = if (muhuratOpen) Ic.Up else Ic.Down) {
                 muhuratOpen = !muhuratOpen
             }
             if (muhuratOpen) {
@@ -180,8 +180,11 @@ private fun Item(app: AppState, m: Mi, trailing: Ic? = null, onClick: (() -> Uni
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DmIcon(m.icon, tint = if (c.dark) Color(0xFFEFE4CE) else c.tx, size = 24.dp)
-        Spacer(Modifier.width(16.dp))
+        // Ami's menu pictures (17 Dec icon set); the line icon stays as the fallback
+        val pic = m.art?.let { com.devmandir.app.ui.components.img(it) }
+        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(40.dp))
+        else DmIcon(m.icon, tint = if (c.dark) Color(0xFFEFE4CE) else c.tx, size = 24.dp)
+        Spacer(Modifier.width(if (pic != null) 12.dp else 16.dp))
         Column(Modifier.weight(1f)) {
             Tx(m.title, Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.3f), color = c.hl, bold = true, maxLines = 1)
             if (m.sub != null) Tx(m.sub, Dm.t.s14.copy(lineHeight = Dm.t.s14.fontSize * 1.3f), color = c.tx, maxLines = 2)

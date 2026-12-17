@@ -202,7 +202,7 @@ fun Kv(
     value: @Composable RowScope.() -> Unit,
 ) {
     Box(Modifier.fillMaxWidth().let { if (tag != null) it.tag(tag) else it }.let { if (onClick != null) it.clickable(onClick = onClick) else it }) {
-        KvRow(label, bg, time, timeColor, timeBold, labelBold, labelColor, labelWidth, now, value)
+        KvRow(label, bg, time, timeColor, timeBold, labelBold, labelColor, labelWidth, now, value = value)
     }
 }
 

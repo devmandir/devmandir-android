@@ -84,6 +84,8 @@ import com.devmandir.app.ui.components.DmCard
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.ErrorCard
 import com.devmandir.app.ui.components.Ic
+import com.devmandir.app.ui.components.PanArt
+import com.devmandir.app.ui.components.ArtIcon
 import com.devmandir.app.ui.components.KvRow
 import com.devmandir.app.ui.components.KvValue
 import com.devmandir.app.ui.components.MoonPhase
@@ -197,9 +199,9 @@ fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: St
     val art = when (label) {
         S.tithi -> d.tithis.firstOrNull { F.tithiPlain(it.name) == value }?.index?.let { moonArt(it) }
         S.paksha -> if (value.contains("शुक्ल")) "panchang_ic/shukla_paksha.webp" else "panchang_ic/krishna_paksha.webp"
-        S.nakshatra, P2.sunNak, P2.moonNak -> "panchang_ic/nakshatra.webp"
-        S.yoga -> "panchang_ic/yoga.webp"
-        S.karana -> "panchang_ic/karana.webp"
+        S.nakshatra, P2.sunNak, P2.moonNak -> PanArt.nakshatra(value) ?: "panchang_ic/nakshatra.webp"
+        S.yoga -> PanArt.yoga(value) ?: "panchang_ic/yoga.webp"
+        S.karana -> PanArt.karana(value) ?: "panchang_ic/karana.webp"
         S.vara -> "panchang_ic/vaar.webp"
         S.sunrise -> "panchang_ic/suryoday.webp"
         S.sunset -> "panchang_ic/suryast.webp"
@@ -207,7 +209,9 @@ fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: St
         S.moonset -> "panchang_ic/chandrast.webp"
         S.moonSign, S.sunSign -> "panchang_ic/rashi_chakra.webp"
         S.lagna -> "panchang_ic/lagna.webp"
-        S.masaAmanta, S.masaPurnimanta -> "panchang_ic/chandra_maas.webp"
+        S.masaAmanta, S.masaPurnimanta -> PanArt.masa(value) ?: "panchang_ic/chandra_maas.webp"
+        S.ritu -> PanArt.ritu(value)
+        S.ayana -> PanArt.ayana(value)
         P.sauraPravishte -> "panchang_ic/sankranti.webp"
         else -> null
     }
@@ -258,14 +262,14 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
             }
         }
         for (t in d.dayRows(d.tithis)) row(S.tithi, F.tithiPlain(t.name), F.end(t),
-            next = { limbNext(app, d, inside(d, t), { it.tithis }) }) { KvValue(F.tithiPlain(t.name)) }
+            next = { limbNext(app, d, inside(d, t), { it.tithis }) }) { KvValue(F.tithiPlain(t.name), art = t.index?.let { moonArt(it) }) }
         row(S.paksha, F.pakshaPlain(d.pakshaHi), "", next = {
             limbNext(app, d, d.sunrise, { it.tithis }, key = { (it.index ?: 1) <= 15 },
                 label = { if ((it.index ?: 1) <= 15) "शुक्ल पक्ष" else "कृष्ण पक्ष" }, n = 3)
-        }) { KvValue(F.pakshaPlain(d.pakshaHi)) }
-        for (n in d.dayRows(d.nakshatras)) row(S.nakshatra, n.name, F.end(n), next = { limbNext(app, d, inside(d, n), { it.nakshatras }) }) { Tag(n.name, Ic.Star) }
-        for (y in d.dayRows(d.yogas)) row(S.yoga, y.name, F.end(y), next = { limbNext(app, d, inside(d, y), { it.yogas }) }) { KvValue(y.name) }
-        for (k in d.dayRows(d.karanas)) row(S.karana, k.name, F.end(k), next = { limbNext(app, d, inside(d, k), { it.karanas }, maxDays = 20) }) { KvValue(k.name) }
+        }) { KvValue(F.pakshaPlain(d.pakshaHi), art = if (d.pakshaHi.contains("शुक्ल")) "panchang_ic/shukla_paksha.webp" else "panchang_ic/krishna_paksha.webp") }
+        for (n in d.dayRows(d.nakshatras)) row(S.nakshatra, n.name, F.end(n), next = { limbNext(app, d, inside(d, n), { it.nakshatras }) }) { Tag(n.name, Ic.Star, art = PanArt.nakshatra(n.name)) }
+        for (y in d.dayRows(d.yogas)) row(S.yoga, y.name, F.end(y), next = { limbNext(app, d, inside(d, y), { it.yogas }) }) { KvValue(y.name, art = PanArt.yoga(y.name)) }
+        for (k in d.dayRows(d.karanas)) row(S.karana, k.name, F.end(k), next = { limbNext(app, d, inside(d, k), { it.karanas }, maxDays = 20) }) { KvValue(k.name, art = PanArt.karana(k.name)) }
         row(S.vara, d.varaHi, "") { KvValue(d.varaHi) }
     }
 
@@ -274,23 +278,23 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 6.dp)) {
         var i = 0
         val adh = if (d.adhika) "${S.adhik} " else ""
-        @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null, next: (() -> LimbNext?)? = null) {
+        @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null, art: String? = null, next: (() -> LimbNext?)? = null) {
             val k = i++
             Box(Modifier.fillMaxWidth().tag("pan_month_$k").clickable { openPg(app, d, label, value, time, next?.let { f -> try { f() } catch (e: Exception) { null } }) }) {
                 // the chosen माह system and विक्रम संवत: bold label only, no band (Ami, 17 Dec: the band is for the current hora etc.)
                 KvRow(label, zebra(k), labelBold = sel, time = time) {
-                    if (tagIcon != null) Tag(value, tagIcon) else KvValue(value)
+                    if (tagIcon != null) Tag(value, tagIcon) else KvValue(value, art = art)
                 }
             }
         }
-        row(S.masaAmanta, adh + d.masaAmantaHi, sel = app.amanta)
-        row(S.masaPurnimanta, adh + d.masaPurnimantaHi, sel = !app.amanta)
+        row(S.masaAmanta, adh + d.masaAmantaHi, sel = app.amanta, art = PanArt.masa(adh + d.masaAmantaHi))
+        row(S.masaPurnimanta, adh + d.masaPurnimantaHi, sel = !app.amanta, art = PanArt.masa(adh + d.masaPurnimantaHi))
         val ms = d.dayRows(d.moonSigns)
         for (m in ms) row(S.moonSign, m.name, time = if (ms.size > 1) F.end(m) else "", tagIcon = Ic.Wheel,
             next = { limbNext(app, d, inside(d, m), { it.moonSigns }, label = { "${it.name} राशि" }) })
         row(S.sunSign, d.sunSignHi, tagIcon = Ic.Wheel, next = { sunSignNext(app, d) })
-        row(S.ritu, d.rituHi)
-        row(S.ayana, d.ayanaHi)
+        row(S.ritu, d.rituHi, art = PanArt.ritu(d.rituHi))
+        row(S.ayana, d.ayanaHi, art = PanArt.ayana(d.ayanaHi))
         row(S.samvatsara, d.vikramSamvat.nameHi)
         row(P.samvatSouth, d.shakaSamvat.nameHi)
         row(S.vikramSamvat, P.vikramVal(d.vikramSamvat.year), sel = true)
@@ -328,7 +332,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         var i = 0
         @Composable fun mrow(label: String, value: String, good: Boolean, isNow: Boolean = false) {
             KvRow(label, if (isNow) c.nowRow else zebra(i++), time = if (good) S.good else S.bad,
-                timeColor = if (good) c.good else c.bad, timeBold = good) {
+                timeColor = if (good) c.good else c.bad, timeBold = good, art = PanArt.samay(label)) {
                 KvValue(value, color = if (good) c.good else c.bad, style = Dm.t.s16, maxLines = 3)
             }
         }
@@ -352,7 +356,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         // दिशा शूल by the weekday (Ami, 15 Dec): one line here, the meaning and the remedy in its popup.
         val ds = P.dishaShool[d.date.dayOfWeek.value % 7]
         Box(Modifier.fillMaxWidth().tag("pan_disha").clickable { openDisha(app, d) }) {
-            KvRow(S.dishaShool, zebra(i++), time = S.bad, timeColor = c.bad) {
+            KvRow(S.dishaShool, zebra(i++), time = S.bad, timeColor = c.bad, art = PanArt.samay(S.dishaShool)) {
                 KvValue(ds.first, color = c.bad, style = Dm.t.s16)
             }
         }
@@ -424,7 +428,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
                 ) {
                     Tx(l, Dm.t.s16, color = c.hl, weight = Medium, maxLines = 1)
                     Spacer(Modifier.width(6.dp))
-                    Tag(v, Ic.Star, style = Dm.t.s14, iconSize = 14.dp)
+                    Tag(v, Ic.Star, style = Dm.t.s14, iconSize = 14.dp, art = PanArt.nakshatra(v))
                 }
             }
         }
@@ -439,7 +443,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
             padas.forEachIndexed { i, p ->
                 val nak = d.nakshatras.firstOrNull { it.name == p.name }
                 val syl = p.index?.let { pi -> nak?.index?.let { NakshatraPada.syllable(it, pi) } }
-                KvRow("${p.index ?: ""} ${syl ?: ""}".trim(), zebra(i), time = F.end(p)) { Tag(p.name, Ic.Star) }
+                KvRow("${p.index ?: ""} ${syl ?: ""}".trim(), zebra(i), time = F.end(p)) { Tag(p.name, Ic.Star, art = PanArt.nakshatra(p.name)) }
             }
         }
     }
@@ -537,9 +541,13 @@ private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, night
             list.forEachIndexed { i, s ->
                 val bad = quality && s.good == false
                 val tg = if (!quality) null else when (s.good) { true -> S.good; false -> S.bad; else -> null }
+                // Ami's choghadiya / graha pictures (17 Dec icon set) before each slot's name
+                val art = if (quality) PanArt.choghadiya(s.name) else PanArt.graha(s.name)
+                val lead: (@Composable () -> Unit)? = art?.let { a -> { ArtIcon(a, 34.dp) } }
+                val lw = if (quality) 136.dp else 132.dp
                 if (i == cur) ScrollHere(p) {
-                    SlotRow(s.name, F.nspan(s), zebra(i), now = true, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
-                } else SlotRow(s.name, F.nspan(s), zebra(i), now = false, tag = tg, bad = bad, labelWidth = if (quality) 96.dp else 132.dp, testTag = "${p}_${pi}_$i")
+                    SlotRow(s.name, F.nspan(s), zebra(i), now = true, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", lead = lead)
+                } else SlotRow(s.name, F.nspan(s), zebra(i), now = false, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", lead = lead)
             }
         }
     }

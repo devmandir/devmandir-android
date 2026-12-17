@@ -396,14 +396,16 @@ fun Seg(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: M
 
 /** Small outlined tag with an icon (prototype .tag): "☆ अश्विनी". */
 @Composable
-fun Tag(text: String, icon: Ic? = null, modifier: Modifier = Modifier, style: TextStyle = Dm.t.s16, iconSize: Dp = 16.dp) {
+fun Tag(text: String, icon: Ic? = null, modifier: Modifier = Modifier, style: TextStyle = Dm.t.s16, iconSize: Dp = 16.dp, art: String? = null) {
     val c = Dm.c
+    val pic = art?.let { img(it) }
     Row(
         modifier.clip(RoundedCornerShape(12.dp)).background(c.card).border(1.dp, c.bd, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 1.dp),
+            .padding(start = if (pic != null) 4.dp else 10.dp, end = 10.dp, top = 1.dp, bottom = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) { DmIcon(icon, tint = c.tg, size = iconSize, stroke = 1.6f); Spacer(Modifier.width(8.dp)) }
+        if (pic != null) { androidx.compose.foundation.Image(pic, null, Modifier.size(iconSize + 12.dp)); Spacer(Modifier.width(6.dp)) }
+        else if (icon != null) { DmIcon(icon, tint = c.tg, size = iconSize, stroke = 1.6f); Spacer(Modifier.width(8.dp)) }
         Tx(text, style, color = c.tg, maxLines = 1)
     }
 }
@@ -501,6 +503,7 @@ fun KvRow(
     labelColor: Color = Dm.c.hl,
     labelWidth: Dp = Dm.s.kvLabel,
     now: Boolean = false,
+    art: String? = null,
     value: @Composable RowScope.() -> Unit,
 ) {
     val c = Dm.c
@@ -508,7 +511,15 @@ fun KvRow(
         Modifier.fillMaxWidth().background(bg).heightIn(min = Dm.s.rowMin).padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.25f), color = labelColor, bold = labelBold, align = TextAlign.End,
+        // Ami's picture for the row (17 Dec icon set): at the start of the label column, the label stays right-aligned
+        val pic = art?.let { img(it) }
+        if (pic != null) {
+            Row(Modifier.width(labelWidth + 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.Image(pic, null, Modifier.padding(start = 2.dp, end = 4.dp).size(30.dp))
+                Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.25f), color = labelColor, bold = labelBold, align = TextAlign.End,
+                    modifier = Modifier.weight(1f))
+            }
+        } else Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.25f), color = labelColor, bold = labelBold, align = TextAlign.End,
             modifier = Modifier.width(labelWidth))
         Spacer(Modifier.width(8.dp))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = value)
@@ -525,7 +536,9 @@ fun KvRow(
 
 /** Value text in a [KvRow]. */
 @Composable
-fun RowScope.KvValue(text: String, color: Color = Dm.c.good, style: TextStyle = Dm.t.s18, bold: Boolean = false, maxLines: Int = 1) {
+fun RowScope.KvValue(text: String, color: Color = Dm.c.good, style: TextStyle = Dm.t.s18, bold: Boolean = false, maxLines: Int = 1, art: String? = null) {
+    val pic = art?.let { img(it) }
+    if (pic != null) { androidx.compose.foundation.Image(pic, null, Modifier.size(28.dp)); Spacer(Modifier.width(8.dp)) }
     Tx(text, style, color = color, bold = bold, maxLines = maxLines, modifier = Modifier.weight(1f, fill = false))
 }
 
