@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -344,11 +345,16 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
             FitTx(S.monthsHi[e.date.monthValue - 1], Dm.t.px(13f, 1.25f), color = c.mut, minScale = 0.6f)
         }
         Spacer(Modifier.width(12.dp))
-        // Ami's picture for this vrat (प्रदोष for now), in front of the name
-        com.devmandir.app.ui.components.EventArt.of(e)?.let { com.devmandir.app.ui.components.img(it) }?.let {
-            androidx.compose.foundation.Image(it, null, Modifier.size(48.dp).let { m -> if (tag != null) m.tag("${tag}_art") else m })
-            Spacer(Modifier.width(8.dp))
+        // Ami's picture for this vrat in front of the name (17 Dec: on the left, the same 48 dp slot on every row so
+        // all names line up; a small lamp holds the place until a vrat/festival has its own picture)
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            val pic = com.devmandir.app.ui.components.EventArt.of(e)?.let { com.devmandir.app.ui.components.img(it) }
+            if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.fillMaxSize().let { m -> if (tag != null) m.tag("${tag}_art") else m })
+            else Box(Modifier.size(36.dp).clip(CircleShape).background(c.soft), contentAlignment = Alignment.Center) {
+                DmIcon(Ic.Lamp, tint = c.hl, size = 20.dp)
+            }
         }
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Tx(e.nameHi, Dm.t.s18, color = c.tx, maxLines = 2, weight = androidx.compose.ui.text.font.FontWeight.Medium)
             Row(verticalAlignment = Alignment.CenterVertically) {
