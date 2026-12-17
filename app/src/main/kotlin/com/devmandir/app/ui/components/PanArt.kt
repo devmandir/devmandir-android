@@ -103,7 +103,7 @@ fun ArtIcon(name: String?, size: Dp, modifier: Modifier = Modifier): Boolean {
  * for aarti, chalisa, bhajan and mantra. [of] takes a deity name as the screens show it ("हनुमान जी", "दुर्गा माँ", "श्री राम").
  */
 object Murti {
-    private val IDS = listOf("गणेश" to "ganesh", "शिव" to "shiv", "हनुमान" to "hanuman", "लक्ष्मी" to "lakshmi", "दुर्गा" to "durga",
+    private val IDS = listOf("साई" to "sai", "गणेश" to "ganesh", "शिव" to "shiv", "हनुमान" to "hanuman", "लक्ष्मी" to "lakshmi", "दुर्गा" to "durga",
         "राम" to "ram", "कृष्ण" to "krishna", "विष्णु" to "vishnu", "सत्यनारायण" to "vishnu", "शनि" to "shani")
     fun of(name: String?): String? {
         if (name.isNullOrBlank()) return null
@@ -112,19 +112,13 @@ object Murti {
 }
 
 /**
- * Round cover with the murti's face and shoulders: the full figure is drawn larger than the circle and moved so that the top
- * part of the picture shows. Returns false when there is no murti for [deity] (the caller then draws its own fallback).
+ * The murti as a small picture, whole and plain on the card (no circle, no coloured background; Ami, 17 Dec 20:26).
+ * [size] is the picture's height; it is 0.7 as wide. Returns false when there is no murti for [deity].
  */
 @Composable
-fun MurtiFace(deity: String?, size: Dp, modifier: Modifier = Modifier, ring: Color = Dm.c.bd): Boolean {
+fun MurtiFace(deity: String?, size: Dp, modifier: Modifier = Modifier): Boolean {
     val b = Murti.of(deity)?.let { img(it) } ?: return false
-    val w = size * 1.9f
-    val h = w / 0.7f
-    Box(modifier.size(size).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Color(0xFFFFE7B0), Color(0xFFE9A23B))))
-        .border(1.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
-        Image(b, null, Modifier.requiredSize(w, h).offset(y = h * 0.29f), contentScale = ContentScale.FillBounds)
-    }
+    Image(b, null, modifier.size(size), contentScale = ContentScale.Fit)
     return true
 }
 

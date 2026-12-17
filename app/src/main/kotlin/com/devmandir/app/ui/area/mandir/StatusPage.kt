@@ -88,16 +88,16 @@ object StT {
 }
 
 /** One story card: title, line, icon, two gradient colours, tag (prototype RLS). */
-class Story(val t: String, val p: String, val ic: Ic, val c0: Color, val c1: Color, val tag: String)
+class Story(val t: String, val p: String, val ic: Ic, val c0: Color, val c1: Color, val tag: String, val bg: String? = null)
 
 val STORIES = listOf(
-    Story("सुप्रभात", "आपका दिन मंगलमय हो", Ic.Sun, Color(0xFFF59E0B), Color(0xFFB45309), "सुप्रभात"),
-    Story("जय श्री गणेश", "हर कार्य निर्विघ्न संपन्न हो", Ic.Star, Color(0xFFE8590C), Color(0xFF9A2E0A), "बुधवार विशेष"),
-    Story("आज का श्लोक", "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन॥", Ic.Book, Color(0xFF0F766E), Color(0xFF0B3F3A), "गीता 2.47"),
-    Story("आज का मंत्र", "ॐ घृणि सूर्याय नमः", Ic.Sun, Color(0xFFB91C1C), Color(0xFF6B0F1A), "रविवार"),
-    Story("कार्तिक पूर्णिमा की शुभकामनाएँ", "दीप जलाएँ, पुण्य कमाएँ", Ic.Lamp, Color(0xFF7C3AED), Color(0xFF3B1B7A), "त्यौहार"),
-    Story("शुभ संध्या", "दीप जलाकर करें दिन का समापन", Ic.Lamp, Color(0xFF1D4ED8), Color(0xFF10265F), "संध्या"),
-    Story("शुभ रात्रि", "प्रभु की कृपा बनी रहे", Ic.Moon, Color(0xFF1E293B), Color(0xFF0B1220), "रात्रि"),
+    Story("सुप्रभात", "आपका दिन मंगलमय हो", Ic.Sun, Color(0xFFF59E0B), Color(0xFFB45309), "सुप्रभात", "status/suprabhat.webp"),
+    Story("जय श्री गणेश", "हर कार्य निर्विघ्न संपन्न हो", Ic.Star, Color(0xFFE8590C), Color(0xFF9A2E0A), "बुधवार विशेष", "status/ganesh.webp"),
+    Story("आज का श्लोक", "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन॥", Ic.Book, Color(0xFF0F766E), Color(0xFF0B3F3A), "गीता 2.47", "status/shlok.webp"),
+    Story("आज का मंत्र", "ॐ घृणि सूर्याय नमः", Ic.Sun, Color(0xFFB91C1C), Color(0xFF6B0F1A), "रविवार", "status/mantra.webp"),
+    Story("कार्तिक पूर्णिमा की शुभकामनाएँ", "दीप जलाएँ, पुण्य कमाएँ", Ic.Lamp, Color(0xFF7C3AED), Color(0xFF3B1B7A), "त्यौहार", "status/tyohar.webp"),
+    Story("शुभ संध्या", "दीप जलाकर करें दिन का समापन", Ic.Lamp, Color(0xFF1D4ED8), Color(0xFF10265F), "संध्या", "status/sandhya.webp"),
+    Story("शुभ रात्रि", "प्रभु की कृपा बनी रहे", Ic.Moon, Color(0xFF1E293B), Color(0xFF0B1220), "रात्रि", "status/ratri.webp"),
 )
 
 /** Status tab state kept while the app runs (name in prefs). */
@@ -201,9 +201,22 @@ fun StatusScreen(app: AppState) {
 private fun StoryCard(app: AppState, i: Int, open: Boolean, setOpen: (Boolean) -> Unit) {
     val s = app.st
     val r = STORIES[i]
+    // Ami's 7 status backgrounds (17 Dec, Status-WebP.zip, 1080 x 1920): the art fills the card, the words sit in its open middle.
+    val art = r.bg?.let { com.devmandir.app.ui.components.img(it) }
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .drawBehind {
+                if (art != null) {
+                    // centre-crop the picture to the card
+                    val sc = maxOf(size.width / art.width, size.height / art.height)
+                    val w = (art.width * sc).toInt(); val h = (art.height * sc).toInt()
+                    drawImage(art, dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - w) / 2).toInt(), ((size.height - h) / 2).toInt()),
+                        dstSize = androidx.compose.ui.unit.IntSize(w, h))
+                    // a soft shade behind the words so they read on light skies and water
+                    val c = Offset(size.width * .5f, size.height * .56f)
+                    drawCircle(Brush.radialGradient(listOf(Color(0x59000000), Color(0x00000000)), c, size.width * .75f), size.width * .75f, c)
+                    return@drawBehind
+                }
                 // linear-gradient(165deg, c0, c1)
                 drawRect(Brush.linearGradient(listOf(r.c0, r.c1), Offset(size.width * .37f, 0f), Offset(size.width * .63f, size.height)))
                 // .rs::before: soft light at 50% 30% and thin rings every 34px around 50% 38%
@@ -221,12 +234,13 @@ private fun StoryCard(app: AppState, i: Int, open: Boolean, setOpen: (Boolean) -
             Tx(r.tag, Dm.t.s14, color = Color.White)
         }
         Column(
-            Modifier.fillMaxSize().padding(start = 26.dp, end = 70.dp, top = 60.dp, bottom = 110.dp),
+            Modifier.fillMaxSize().testTag("status_card_$i").padding(start = 26.dp, end = 70.dp,
+                top = if (art != null) maxHeight * .34f else 60.dp, bottom = if (art != null) maxHeight * .24f else 110.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.size(84.dp).clip(CircleShape).background(Color(0x2EFFFFFF)).border(2.dp, Color(0xCCFFECAA), CircleShape),
+            if (art == null) Box(Modifier.size(84.dp).clip(CircleShape).background(Color(0x2EFFFFFF)).border(2.dp, Color(0xCCFFECAA), CircleShape),
                 contentAlignment = Alignment.Center) { DmIcon(r.ic, tint = gold, size = 44.dp, stroke = 2f) }
-            Spacer(Modifier.height(18.dp))
+            if (art == null) Spacer(Modifier.height(18.dp))
             Tx(r.t, Dm.t.px(34f, 1.3f).copy(shadow = shadowTx), color = Color.White, weight = FontWeight.ExtraBold, align = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Tx(r.p, Dm.t.s20.copy(lineHeight = Dm.t.s20.fontSize * 1.6f, shadow = shadowTx), color = Color.White, weight = FontWeight.SemiBold, align = TextAlign.Center)

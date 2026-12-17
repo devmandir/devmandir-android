@@ -73,12 +73,6 @@ fun MandirScene(deity: String, geo: SceneGeo, modifier: Modifier = Modifier) {
         val bottom = SceneGeo.FEET_Y + SceneGeo.MURTI_H * 25f / 900f
         val top = bottom - SceneGeo.MURTI_H
         val left = 540f - SceneGeo.MURTI_W / 2f
-        // a soft golden glow behind the murti, like a lamp-lit sanctum
-        Canvas(Modifier.fillMaxSize()) {
-            val c = Offset(geo.x(540f).toPx(), geo.y(top + SceneGeo.MURTI_H * 0.42f).toPx())
-            val r = geo.len(560f).toPx()
-            drawCircle(Brush.radialGradient(listOf(Color(0x55FFD27A), Color(0x22FFB300), Color.Transparent), c, r), r, c)
-        }
         Image(m, deity, Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).offset(geo.x(left), geo.y(top)).size(geo.len(SceneGeo.MURTI_W), geo.len(SceneGeo.MURTI_H))
             .testTag("darshan_murti"), contentScale = ContentScale.Fit)
     }
@@ -110,11 +104,33 @@ object MandirDeities {
         D("krishna", "कृष्ण", "कृष्ण जी", "॥ ॐ नमो भगवते वासुदेवाय ॥", "आरती कुंजबिहारी की"),
         D("vishnu", "विष्णु", "विष्णु जी", "॥ ॐ नमो नारायणाय ॥", "ॐ जय जगदीश हरे"),
         D("shani", "शनि", "शनि देव", "॥ ॐ शं शनैश्चराय नमः ॥", "जय जय श्री शनिदेव भक्तन हितकारी"),
+        D("sai", "साईं", "साईं बाबा", "॥ ॐ साईं राम ॥", "आरती साईं बाबा, सौख्यदातार जीवा"),
     )
     /** The day's deity (Mon शिव, Tue हनुमान, Wed गणेश, Thu विष्णु, Fri लक्ष्मी, Sat शनि); गणेश on Sunday. */
     fun ofDay(dow: java.time.DayOfWeek): D = when (dow) {
         java.time.DayOfWeek.MONDAY -> ALL[1]; java.time.DayOfWeek.TUESDAY -> ALL[2]; java.time.DayOfWeek.WEDNESDAY -> ALL[0]
         java.time.DayOfWeek.THURSDAY -> ALL[7]; java.time.DayOfWeek.FRIDAY -> ALL[3]; java.time.DayOfWeek.SATURDAY -> ALL[8]
         else -> ALL[0]
+    }
+}
+
+/** Temple sounds on / off, drawn like the stage's ज्योति button and set in the right-hand column (Ami, 17 Dec 20:26). */
+@Composable
+fun SoundMedallion(on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    BoxWithConstraints(modifier.clickable(onClick = onClick).testTag("darshan_sound")) {
+        val w = maxWidth
+        Canvas(Modifier.fillMaxSize()) {
+            val cx = size.width / 2f
+            val cy = size.width * 0.5f
+            val r = size.width * 0.37f
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFBB36A), Color(0xFFE9733F), Color(0xFFC9402F)), Offset(cx, cy - r * 0.3f), r * 1.2f), r, Offset(cx, cy))
+            drawCircle(Color(0xFFF6C35C), r, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.06f))
+            drawCircle(Color(0x33FFFFFF), r * 0.78f, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.025f))
+        }
+        com.devmandir.app.ui.components.DmIcon(if (on) com.devmandir.app.ui.components.Ic.Speaker else com.devmandir.app.ui.components.Ic.Mute,
+            Modifier.align(Alignment.TopCenter).padding(top = w * 0.5f - w * 0.19f), tint = Color.White, size = w * 0.38f, stroke = 2.4f)
+        Tx("आवाज़", Dm.t.px(w.value * 0.2f, 1.1f, 1f).copy(fontWeight = FontWeight.Bold,
+            shadow = Shadow(Color(0xCC000000), Offset(0f, 2f), 6f)), color = Color.White, align = TextAlign.Center,
+            maxLines = 1, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = w * 0.02f))
     }
 }

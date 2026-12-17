@@ -475,28 +475,14 @@ fun AajKeDarshanScreen(
                 viewModel.openJyoti()
             }
 
-            // Speaker button (top right, below the status bar): temple sounds on / off, off by default.
-            val soundOn = viewModel.soundOn
-            Box(
+            // Speaker button: temple sounds on / off (off by default), in the right-hand column with ज्योति and भजन,
+            // level with फूल (Ami, 17 Dec 20:26: it sat on the golden arch).
+            com.devmandir.app.ui.area.mandir.SoundMedallion(
+                on = viewModel.soundOn,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(top = 8.dp, end = 12.dp)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color(0x99000000))
-                    .border(1.5.dp, Color(0xFFD9A436), CircleShape)
-                    .clickable { viewModel.toggleSound(); if (viewModel.soundOn) SacredSoundEngine.playTempleBell(context) }
-                    .testTag("darshan_sound"),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = if (soundOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
-                    contentDescription = if (soundOn) "आवाज़ बंद करें" else "आवाज़ चालू करें",
-                    tint = Color(0xFFFFD54F),
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                    .offset(x = stageW * (862f / 1080f), y = stageH * (1064.5f / 1700f) - stageW * (98f / 1080f))
+                    .size(width = stageW * (196f / 1080f), height = stageH * (210f / 1700f))
+            ) { viewModel.toggleSound(); if (viewModel.soundOn) SacredSoundEngine.playTempleBell(context) }
         }
 
         // 8. Bottom Temple Toggle Chips Row directly above the footer (all chips 11.5sp)

@@ -144,7 +144,7 @@ private fun DeityTile(name: String, letter: String, on: Boolean, modifier: Modif
             .clickable(onClick = onClick).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (!MurtiFace(name, 48.dp, ring = if (on) c.hl else c.bd)) Letter(letter)
+        if (!MurtiFace(name, 52.dp)) Letter(letter)
         Spacer(Modifier.width(10.dp))
         Tx(name, Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
     }
@@ -164,7 +164,7 @@ private fun SahRow(it: SahItem, modifier: Modifier, onClick: () -> Unit) {
         val cover = KathaCover.of(it.title)?.let { n -> img(n) }
         if (cover != null) androidx.compose.foundation.Image(cover, null, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
             .border(1.dp, c.bd, RoundedCornerShape(12.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-        else if (!MurtiFace(it.deity, 48.dp)) Letter(it.title.take(1))
+        else if (!MurtiFace(it.deity, 52.dp)) Letter(it.title.take(1))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Tx(it.title, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
@@ -276,8 +276,9 @@ private fun LitHead(title: String, sub: String, deity: String = "", katha: Strin
     if (cover != null) Column(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
         .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)))).testTag("lit_katha_cover"),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.foundation.Image(cover, title, Modifier.fillMaxWidth().aspectRatio(1.25f),
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        // the whole square cover, nothing cut (Ami, 17 Dec 20:26: the heads were cut)
+        androidx.compose.foundation.Image(cover, title, Modifier.fillMaxWidth().aspectRatio(1f),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit)
         Tx(title, Dm.t.s24, color = Dm.c.gold.let { if (Dm.c.dark) it else Color(0xFFF2AA0C) }, bold = true, align = TextAlign.Center,
             modifier = Modifier.padding(top = 12.dp, start = 16.dp, end = 16.dp))
         Tx(sub, Dm.t.s14, color = Color(0xFFFFF1D6), align = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
@@ -288,9 +289,7 @@ private fun LitHead(title: String, sub: String, deity: String = "", katha: Strin
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Ami's murti as the cover (PaintApp.zip), on a soft glow
-        if (murti != null) Box(Modifier.size(150.dp, 170.dp).drawBehind {
-            drawCircle(Brush.radialGradient(listOf(Color(0x66FFD27A), Color.Transparent), center, size.width * .55f), size.width * .55f)
-        }.testTag("lit_murti"), contentAlignment = Alignment.BottomCenter) {
+        if (murti != null) Box(Modifier.size(150.dp, 170.dp).testTag("lit_murti"), contentAlignment = Alignment.BottomCenter) {
             androidx.compose.foundation.Image(murti, deity, Modifier.size(119.dp, 170.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
         }
         Tx(title, Dm.t.s24, color = Dm.c.gold.let { if (Dm.c.dark) it else Color(0xFFF2AA0C) }, bold = true, align = TextAlign.Center)

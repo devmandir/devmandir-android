@@ -23,6 +23,7 @@ import com.devmandir.app.ui.area.mandir.MandirDeities
 import com.devmandir.app.ui.area.mandir.MandirScene
 import com.devmandir.app.ui.area.mandir.SceneGeo
 import com.devmandir.app.ui.area.mandir.StageMedallion
+import com.devmandir.app.ui.area.mandir.SoundMedallion
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.theme.Dm
 import java.io.File
@@ -70,6 +71,7 @@ object VmStage {
                 StageMedallion("panchang", "पंचांग", btn, "darshan_btn_panchang", leftBtn(1548.5f)) {}
                 val bb = w * (172f / 1080f)
                 StageMedallion("bhajan", "भजन", bb, "darshan_btn_bhajan", Modifier.offset(x = w * (954f / 1080f) - bb * 0.66f, y = h * (1538f / 1700f) - bb / 2)) {}
+                SoundMedallion(false, Modifier.offset(x(862f), h * (1064.5f / 1700f) - w * (98f / 1080f)).size(x(196f), y(210f))) {}
                 if (withJyoti) JyotiMedallion(Jyoti.lit(app), Modifier.offset(x(862f), y(1225f)).size(x(196f), y(210f))) { openJyotiSheet(app) }
             }
             Row(Modifier.fillMaxWidth().background(Color(0xFF211308)).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -263,5 +263,6 @@ fun vmDeityKey(idOrName: String): String = when {
     idOrName.contains("krishn") || idOrName.contains("कृष्ण") -> "कृष्ण"
     idOrName.contains("vishnu") || idOrName.contains("विष्णु") -> "विष्णु"
     idOrName.contains("shani") || idOrName.contains("शनि") -> "शनि"
+    idOrName == "sai" || idOrName.contains("साई") -> "साईं"
     else -> ""
 }
