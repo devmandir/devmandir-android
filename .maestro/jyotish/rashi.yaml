@@ -5,13 +5,16 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
     file: ../common/open.yaml
     env: { SCREEN: rashi }
 - assertVisible: "राशिफल"
-- assertVisible: "किसके लिए देखें"
+- assertNotVisible: "किसके लिए देखें"
+- assertVisible: { id: rashi_add }
 - assertVisible: "अपनी राशि चुनें"
-- assertVisible: "चंद्रबल"
-- assertVisible: "ताराबल"
+- assertVisible: "आज का राशिफल"
 - takeScreenshot: jyotish_rashi_0
 - tapOn: { id: rashi_r_4 }
-- assertVisible: "चंद्रमा आपकी राशि से .* घर में"
+# चंद्रबल and ताराबल now come after the reading (Ami, 17 Dec)
+- scrollUntilVisible:
+    element: "चंद्रमा आपकी राशि से .* घर में"
+    direction: DOWN
 - scrollUntilVisible:
     element: { id: rashi_nak_note }
     direction: DOWN
@@ -39,15 +42,23 @@ name: Jyotish - rashifal (today / week / month / year, by rashi and by birth pro
 - swipe: { direction: RIGHT }
 - assertVisible: "मासिक राशिफल"
 - tapOn: { id: rashi_tab_0 }
-- assertVisible: "चंद्रबल"
+- assertVisible: "आज का राशिफल"
 - tapOn: { id: rashi_add }
 - tapOn: { id: rashi_pick_opt_0 }
 - assertVisible: "क्या आप .* का राशिफल भी रोज़ यहाँ देखना चाहते हैं.*"
 - tapOn: { id: rashi_confirm_yes }
 - assertVisible: ".* की कुंडली से"
 - assertVisible: "चल रही दशा: .*"
-- assertVisible: "आपका तारा: .*"
-- assertVisible: { id: rashi_tb_note }
+- assertNotVisible: "अपनी राशि चुनें"
 - takeScreenshot: jyotish_rashi_5
 - scrollUntilVisible: { element: { id: rashi_sec_car } }
+- scrollUntilVisible:
+    element: "आपका तारा: .*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: { id: rashi_tb_note }
+    direction: DOWN
+- scrollUntilVisible:
+    element: "आज आपके लिए शुभ"
+    direction: DOWN
 - assertNotVisible: ".*सामान्य राशिफल है.*"

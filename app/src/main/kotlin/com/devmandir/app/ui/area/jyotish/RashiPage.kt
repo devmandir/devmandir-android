@@ -57,12 +57,13 @@ fun RashiPage(app: AppState) {
     val jy = app.jy
     val c = Dm.c
     var drag = 0f
-    // whose reading: one of the profiles added to this page, or सामान्य (the chosen rashi alone)
+    // whose reading (Ami, 17 Dec): a profile added here (with + by the top tabs) is used straight away;
+    // with none, everyone sees the सामान्य reading of the chosen rashi. No "किसके लिए देखें" chips.
     val added = jy.rashiProfs()
     val pi = when {
-        jy.rprof >= 0 && jy.rprof in added -> jy.rprof
-        jy.rprof == -2 && added.isNotEmpty() -> added.first()
-        else -> -1
+        added.isEmpty() -> -1
+        jy.rprof in added -> jy.rprof
+        else -> added.first()
     }
     val prof = jy.profs.getOrNull(pi)
     val chart = remember(prof, app.cityId) { prof?.let { chartOf(app, it) } }
@@ -73,20 +74,16 @@ fun RashiPage(app: AppState) {
             if (kotlin.math.abs(drag) > 140) jy.rt = (jy.rt + if (drag < 0) 1 else -1).coerceIn(0, 3)
         }) { _, dx -> drag += dx }
     }) {
-        RTabs(JyData.RTN, jy.rt) { jy.rt = it }
-        JyPage {
-            H2L("किसके लिए देखें", Modifier.padding(top = 0.dp))
-            val who = added.map { jy.profs[it].n } + "सामान्य"
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    PillsRow(who, if (pi >= 0) added.indexOf(pi) else who.size - 1, "rashi_who") { i -> jy.rprof = if (i == who.size - 1) -1 else added[i] }
-                }
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.padding(top = 4.dp).size(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, c.hl, RoundedCornerShape(22.dp))
-                    .clickable { pickRashiProfile(app, null) }.testTag("rashi_add"), contentAlignment = Alignment.Center) {
-                    DmIcon(Ic.Plus, tint = c.hl, size = 22.dp)
-                }
+        Row(Modifier.fillMaxWidth().background(c.bg), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { RTabs(JyData.RTN, jy.rt, line = false) { jy.rt = it } }
+            // + beside the tabs: add a birth profile; the reading then follows it
+            Box(Modifier.padding(start = 4.dp, end = 12.dp).size(40.dp).clip(RoundedCornerShape(20.dp)).border(1.dp, c.hl, RoundedCornerShape(20.dp))
+                .clickable { pickRashiProfile(app, null) }.testTag("rashi_add"), contentAlignment = Alignment.Center) {
+                DmIcon(Ic.Plus, tint = c.hl, size = 20.dp)
             }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.bd))
+        JyPage {
             if (basis.chart != null) {
                 RCard(Ic.Kundli, "${basis.name} की कुंडली से", "rashi_basis") {
                     Tx("जन्म राशि ${JyData.RASHI[basis.rashi]} · जन्म नक्षत्र ${JyData.NAK[basis.nak!!]} · लग्न ${JyData.RASHI[basis.lagna!!]}",
@@ -101,6 +98,7 @@ fun RashiPage(app: AppState) {
                         Tx("यहाँ से हटाएँ", Dm.t.s16, color = c.mut,
                             modifier = Modifier.clickable {
                                 jy.rprofs.remove(jy.profKey(jy.profs[pi])); jy.saveRprofs(); jy.rprof = -2
+                                if (jy.rashiProfs().isEmpty()) app.toast("अब सामान्य राशिफल दिख रहा है")
                             }.testTag("rashi_remove").padding(vertical = 6.dp))
                     }
                 }
@@ -138,6 +136,12 @@ private fun RToday(app: AppState, b: RashiCalc.Basis) {
     val nakSpan = F.at(d.nakshatras, now) ?: d.nakshatras.firstOrNull()
     val nak = nakSpan?.index
     val h = moon?.let { RashiCalc.house(it, b.rashi) }
+    if (moon != null) {
+        val secs = remember(b.rashi, b.nak, b.lagna, today, moon, nak) { RashiText.today(b, d, moon, nak, app.gochar) }
+        H2L("आज का राशिफल", Modifier.padding(top = 18.dp))
+        secs.forEach { RSection(it) }
+    }
+    // Ami, 17 Dec: चंद्रबल and ताराबल after the reading (after परिवार और घर), then the lucky things
     if (h != null) RCard(Ic.Moon, "चंद्रबल", "rashi_cb") {
         RLine("चंद्रमा आपकी राशि से ${RashiCalc.ord(h)} घर में", RashiCalc.cbClass(h))
         Tx("चंद्रमा अभी ${JyData.RASHI[moon]} राशि में (आज के पंचांग से)", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 8.dp))
@@ -169,10 +173,7 @@ private fun RToday(app: AppState, b: RashiCalc.Basis) {
         }
     }
     if (moon != null) {
-        val secs = remember(b.rashi, b.nak, b.lagna, today, moon, nak) { RashiText.today(b, d, moon, nak, app.gochar) }
-        H2L("आज का राशिफल", Modifier.padding(top = 18.dp))
-        secs.forEach { RSection(it) }
-        RCard(Ic.Flower, "आज की शुभ बातें", "rashi_lucky") {
+        RCard(Ic.Flower, "आज आपके लिए शुभ", "rashi_lucky") {
             Tx(RashiText.lucky(d, b.rashi), Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.6f), color = c.tx)
         }
     }
@@ -302,7 +303,7 @@ internal fun confirmRashiProfile(app: AppState, pi: Int) {
 
 /** Scrolling top tabs (.tabs): selected = --hl with a short underline. */
 @Composable
-fun RTabs(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
+fun RTabs(items: List<String>, sel: Int, line: Boolean = true, onSel: (Int) -> Unit) {
     val c = Dm.c
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Row(Modifier.fillMaxWidth().height(52.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
@@ -315,7 +316,7 @@ fun RTabs(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.bd))
+        if (line) Box(Modifier.fillMaxWidth().height(1.dp).background(c.bd))
     }
 }
 
