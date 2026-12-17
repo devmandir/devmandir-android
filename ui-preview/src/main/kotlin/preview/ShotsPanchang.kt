@@ -76,6 +76,18 @@ fun panchangShots(): List<Shot> {
             val d = r.day(cityId, today(), stateCode)
             com.devmandir.app.ui.screens.openPg(this, d, S.masaPurnimanta, d.masaPurnimantaHi, "")
         }),
+        Shot("panchang_opta_daily_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.DAILY }),
+        Shot("panchang_opta_dailyd_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.DAILY }),
+        Shot("panchang_opta_cho_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.CHOGHADIYA }),
+        Shot("panchang_opta_chod_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.CHOGHADIYA }),
+        Shot("panchang_opta_hora_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.HORA }),
+        Shot("panchang_opta_gochar_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = false; tab = Tab.Panchang; panchangTab = PTab.GOCHAR }),
+        Shot("panchang_optb_daily_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.DAILY }),
+        Shot("panchang_optb_dailyd_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.DAILY }),
+        Shot("panchang_optb_cho_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.CHOGHADIYA }),
+        Shot("panchang_optb_chod_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.CHOGHADIYA }),
+        Shot("panchang_optb_hora_full", false, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.HORA }),
+        Shot("panchang_optb_gochar_full", true, full = true, setup = { com.devmandir.app.ui.components.PanArt.rowIcons = true; tab = Tab.Panchang; panchangTab = PTab.GOCHAR }),
         Shot("panchang_full_jan27_tn_full", full = true, state = "TN", setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 1, 1) }),
         Shot("panchang_full_aug27_kl_full", full = true, state = "KL", setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 8, 1) }),
         Shot("panchang_full_daily_dark_full", true, full = true, setup = ptab(PTab.DAILY)),

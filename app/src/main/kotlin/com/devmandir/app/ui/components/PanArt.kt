@@ -11,6 +11,11 @@ import androidx.compose.ui.unit.Dp
  * Hindi name the data or the screen shows and gives the image name for [img], or null when there is none.
  */
 object PanArt {
+    /**
+     * Ami, 17 Dec: in the panchang pages' rows the picture sat far left with the data far right. true (B): a small
+     * picture just before the value, the label alone on the left; false (A): no pictures in the rows, only in the popups.
+     */
+    @JvmField var rowIcons: Boolean = true
     private val NAK = listOf("अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा",
         "पूर्वाफाल्गुनी", "उत्तराफाल्गुनी", "हस्त", "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा",
         "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वाभाद्रपद", "उत्तराभाद्रपद", "रेवती")

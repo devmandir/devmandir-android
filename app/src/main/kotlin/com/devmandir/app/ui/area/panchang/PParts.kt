@@ -93,7 +93,7 @@ fun H2c(text: String, top: Dp = 24.dp) {
  */
 @Composable
 fun SlotRow(label: String, value: String, bg: Color, now: Boolean, tag: String?, bad: Boolean, labelWidth: Dp = 132.dp,
-            testTag: String? = null, onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null) {
+            testTag: String? = null, onClick: (() -> Unit)? = null, lead: (@Composable () -> Unit)? = null, art: String? = null) {
     val c = Dm.c
     Row(
         Modifier.fillMaxWidth().let { if (testTag != null) it.tag(testTag) else it }.let { if (onClick != null) it.clickable(onClick = onClick) else it }
@@ -109,6 +109,9 @@ fun SlotRow(label: String, value: String, bg: Color, now: Boolean, tag: String?,
             Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.size(16) * 1.25f), color = c.hl, bold = now, align = TextAlign.End, modifier = Modifier.width(labelWidth))
         }
         Spacer(Modifier.width(8.dp))
+        // Ami's choghadiya / graha picture, small and just before the time (PanArt.rowIcons)
+        val pic = if (com.devmandir.app.ui.components.PanArt.rowIcons) art?.let { com.devmandir.app.ui.components.img(it) } else null
+        if (pic != null) { androidx.compose.foundation.Image(pic, null, Modifier.size(26.dp)); Spacer(Modifier.width(6.dp)) }
         FitTx(value, Dm.t.s18, color = if (bad) c.bad else c.good, modifier = Modifier.weight(1f))
         if (now) NowChip(S.now)
         else if (!tag.isNullOrEmpty()) {

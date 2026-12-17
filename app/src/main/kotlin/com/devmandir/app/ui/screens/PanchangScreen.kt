@@ -85,7 +85,6 @@ import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.ErrorCard
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.PanArt
-import com.devmandir.app.ui.components.ArtIcon
 import com.devmandir.app.ui.components.KvRow
 import com.devmandir.app.ui.components.KvValue
 import com.devmandir.app.ui.components.MoonPhase
@@ -543,11 +542,10 @@ private fun ColumnScope.SlotCards(title: String, dayList: List<NamedSpan>, night
                 val tg = if (!quality) null else when (s.good) { true -> S.good; false -> S.bad; else -> null }
                 // Ami's choghadiya / graha pictures (17 Dec icon set) before each slot's name
                 val art = if (quality) PanArt.choghadiya(s.name) else PanArt.graha(s.name)
-                val lead: (@Composable () -> Unit)? = art?.let { a -> { ArtIcon(a, 34.dp) } }
-                val lw = if (quality) 136.dp else 132.dp
+                val lw = if (quality) 96.dp else 132.dp
                 if (i == cur) ScrollHere(p) {
-                    SlotRow(s.name, F.nspan(s), zebra(i), now = true, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", lead = lead)
-                } else SlotRow(s.name, F.nspan(s), zebra(i), now = false, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", lead = lead)
+                    SlotRow(s.name, F.nspan(s), zebra(i), now = true, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", art = art)
+                } else SlotRow(s.name, F.nspan(s), zebra(i), now = false, tag = tg, bad = bad, labelWidth = lw, testTag = "${p}_${pi}_$i", art = art)
             }
         }
     }
