@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         // CI sets the run number, so every new build installs over the one before it.
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
-        versionName = "0.1.0"
+        versionName = "0.6.0"
         // Panchang data update server. Placeholder until the domain exists: then no update check runs
         // and the app uses only the data inside the APK.
         buildConfigField("String", "PANCHANG_DATA_URL", "\"https://data.example.com/panchang/\"")
