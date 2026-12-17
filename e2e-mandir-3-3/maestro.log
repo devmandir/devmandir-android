@@ -1,0 +1,15 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+
+Waiting for flows to complete...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.maestro/lib/protobuf-java-3.25.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+[Passed] स्टेटस tab (38s)
+[Passed] ज्योतिषी विवरण (38s)
+[Failed] लाइव दर्शन (51s) (Assertion is false: id: live_player is visible)
+[Passed] Virtual mandir in dark theme (18s)
+
+1/4 Flow Failed
+

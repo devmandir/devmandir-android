@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="5" failures="0" time="182.148" timestamp="2026-12-17T20:57:55">
+    <testcase id="Tools / info (जानकारी)" name="Tools / info (जानकारी)" classname="Tools / info (जानकारी)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/info.yaml" time="12.921" timestamp="2026-12-17T20:57:55" status="SUCCESS"/>
+    <testcase id="Tools / city and state pickers" name="Tools / city and state pickers" classname="Tools / city and state pickers" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/city.yaml" time="43.826" timestamp="2026-12-17T20:58:08" status="SUCCESS"/>
+    <testcase id="Tools / lit reader (पाठ)" name="Tools / lit reader (पाठ)" classname="Tools / lit reader (पाठ)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/lit.yaml" time="39.027" timestamp="2026-12-17T20:58:52" status="SUCCESS"/>
+    <testcase id="Tools / settings (सेटिंग्स)" name="Tools / settings (सेटिंग्स)" classname="Tools / settings (सेटिंग्स)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/settings.yaml" time="42.541" timestamp="2026-12-17T20:59:31" status="SUCCESS"/>
+    <testcase id="Tools / ringtone (भक्ति रिंगटोन)" name="Tools / ringtone (भक्ति रिंगटोन)" classname="Tools / ringtone (भक्ति रिंगटोन)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/ringtone.yaml" time="43.797" timestamp="2026-12-17T21:00:13" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="2" failures="1" time="92.54" timestamp="2026-12-17T20:57:47">
+    <testcase id="Location denied - message and settings button, manual pick still works" name="Location denied - message and settings button, manual pick still works" classname="Location denied - message and settings button, manual pick still works" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/location/deny.yaml" time="27.988" timestamp="2026-12-17T20:57:47" status="SUCCESS"/>
+    <testcase id="Location allowed - GPS at Varanasi picks Varanasi" name="Location allowed - GPS at Varanasi picks Varanasi" classname="Location allowed - GPS at Varanasi picks Varanasi" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/location/allow.yaml" time="64.527" timestamp="2026-12-17T20:58:15" status="ERROR">
+      <failure>Assertion is false: id: loc_use is visible</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

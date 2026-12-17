@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="1" time="179.808" timestamp="2026-12-17T20:57:46">
+    <testcase id="संकल्प मंत्र - form, generated text, copy" name="संकल्प मंत्र - form, generated text, copy" classname="संकल्प मंत्र - form, generated text, copy" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/sankalp.yaml" time="55.982" timestamp="2026-12-17T20:57:46" status="SUCCESS"/>
+    <testcase id="पंचांग tab - all 12 top tabs, date nav, limb sheets" name="पंचांग tab - all 12 top tabs, date nav, limb sheets" classname="पंचांग tab - all 12 top tabs, date nav, limb sheets" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/muhurat.yaml" time="46.813" timestamp="2026-12-17T20:58:42" status="ERROR">
+      <failure>Assertion is false: "अभी" is visible</failure>
+    </testcase>
+    <testcase id="पंचांग चक्र - city, date, time, wheel, पंचक" name="पंचांग चक्र - city, date, time, wheel, पंचक" classname="पंचांग चक्र - city, date, time, wheel, पंचक" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/pchakra.yaml" time="45.762" timestamp="2026-12-17T20:59:28" status="SUCCESS"/>
+    <testcase id="आगामी पर्व - tabs, vrat chips, month head, event sheet" name="आगामी पर्व - tabs, vrat chips, month head, event sheet" classname="आगामी पर्व - tabs, vrat chips, month head, event sheet" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/festivals.yaml" time="31.211" timestamp="2026-12-17T21:00:14" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="0" time="169.612" timestamp="2026-12-17T20:57:46">
+    <testcase id="वार के आराध्य" name="वार के आराध्य" classname="वार के आराध्य" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/deva.yaml" time="23.906" timestamp="2026-12-17T20:57:46" status="SUCCESS"/>
+    <testcase id="चैट tab (AI ज्योतिषी)" name="चैट tab (AI ज्योतिषी)" classname="चैट tab (AI ज्योतिषी)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/aichat.yaml" time="43.728" timestamp="2026-12-17T20:58:10" status="SUCCESS"/>
+    <testcase id="Virtual mandir (आज के दर्शन) - every button" name="Virtual mandir (आज के दर्शन) - every button" classname="Virtual mandir (आज के दर्शन) - every button" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/virtual_mandir.yaml" time="71.406" timestamp="2026-12-17T20:58:53" status="SUCCESS"/>
+    <testcase id="मंदिर विवरण" name="मंदिर विवरण" classname="मंदिर विवरण" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/profile.yaml" time="30.532" timestamp="2026-12-17T21:00:05" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="0" time="352.609" timestamp="2026-12-17T20:58:52">
+    <testcase id="Jyotish - birth profiles (kprof) and the birth sheet" name="Jyotish - birth profiles (kprof) and the birth sheet" classname="Jyotish - birth profiles (kprof) and the birth sheet" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/kprof.yaml" time="42.844" timestamp="2026-12-17T20:58:52" status="SUCCESS"/>
+    <testcase id="Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow" name="Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow" classname="Jyotish - bhavishya dekhen (pandit) and the fq > fp > fc > fw > fr flow" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/pandit.yaml" time="143.116" timestamp="2026-12-17T20:59:35" status="SUCCESS"/>
+    <testcase id="Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports (myrep)" name="Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports (myrep)" classname="Jyotish - reports (kpdf), report detail (rpd), profile picker, my reports (myrep)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/reports.yaml" time="74.025" timestamp="2026-12-17T21:01:58" status="SUCCESS"/>
+    <testcase id="Jyotish - kundli milan and mres" name="Jyotish - kundli milan and mres" classname="Jyotish - kundli milan and mres" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/milan.yaml" time="92.56" timestamp="2026-12-17T21:03:12" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

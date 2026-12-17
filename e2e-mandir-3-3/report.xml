@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="1" time="144.464" timestamp="2026-12-17T20:57:59">
+    <testcase id="स्टेटस tab" name="स्टेटस tab" classname="स्टेटस tab" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/status.yaml" time="37.717" timestamp="2026-12-17T20:57:59" status="SUCCESS"/>
+    <testcase id="ज्योतिषी विवरण" name="ज्योतिषी विवरण" classname="ज्योतिषी विवरण" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/aiprof.yaml" time="37.578" timestamp="2026-12-17T20:58:37" status="SUCCESS"/>
+    <testcase id="लाइव दर्शन" name="लाइव दर्शन" classname="लाइव दर्शन" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/live.yaml" time="51.2" timestamp="2026-12-17T20:59:14" status="ERROR">
+      <failure>Assertion is false: id: live_player is visible</failure>
+    </testcase>
+    <testcase id="Virtual mandir in dark theme" name="Virtual mandir in dark theme" classname="Virtual mandir in dark theme" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/virtual_mandir_dark.yaml" time="17.925" timestamp="2026-12-17T21:00:05" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

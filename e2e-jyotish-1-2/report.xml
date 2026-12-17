@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="1" time="276.157" timestamp="2026-12-17T20:58:12">
+    <testcase id="Jyotish - rashifal (today / week / month / year, by rashi and by birth profile)" name="Jyotish - rashifal (today / week / month / year, by rashi and by birth profile)" classname="Jyotish - rashifal (today / week / month / year, by rashi and by birth profile)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/rashi.yaml" time="44.0" timestamp="2026-12-17T20:58:12" status="ERROR">
+      <failure>Assertion is false: "साप्ताहिक राशिफल" is visible</failure>
+    </testcase>
+    <testcase id="Jyotish - kundli (new / open tabs) and kres" name="Jyotish - kundli (new / open tabs) and kres" classname="Jyotish - kundli (new / open tabs) and kres" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/kundli.yaml" time="100.932" timestamp="2026-12-17T20:58:56" status="SUCCESS"/>
+    <testcase id="Jyotish - palm reading" name="Jyotish - palm reading" classname="Jyotish - palm reading" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/palm.yaml" time="65.294" timestamp="2026-12-17T21:00:37" status="SUCCESS"/>
+    <testcase id="Jyotish - face reading" name="Jyotish - face reading" classname="Jyotish - face reading" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/face.yaml" time="65.885" timestamp="2026-12-17T21:01:43" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

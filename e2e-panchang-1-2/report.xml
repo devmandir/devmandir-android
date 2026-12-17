@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="0" time="173.297" timestamp="2026-12-17T20:57:49">
+    <testcase id="राशि चक्र - wheel, sun / moon card, राशि चुनें grid" name="राशि चक्र - wheel, sun / moon card, राशि चुनें grid" classname="राशि चक्र - wheel, sun / moon card, राशि चुनें grid" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/rchakra.yaml" time="24.333" timestamp="2026-12-17T20:57:49" status="SUCCESS"/>
+    <testcase id="वैदिक समय - clock, city, converters, इष्टकाल" name="वैदिक समय - clock, city, converters, इष्टकाल" classname="वैदिक समय - clock, city, converters, इष्टकाल" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/hindutime.yaml" time="45.75" timestamp="2026-12-17T20:58:14" status="SUCCESS"/>
+    <testcase id="मासिक calendar - month head, date sheet, day cells, event rows" name="मासिक calendar - month head, date sheet, day cells, event rows" classname="मासिक calendar - month head, date sheet, day cells, event rows" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/calendar.yaml" time="33.762" timestamp="2026-12-17T20:58:59" status="SUCCESS"/>
+    <testcase id="मेरी तिथि - पुण्यतिथि toggle, list actions, add sheet" name="मेरी तिथि - पुण्यतिथि toggle, list actions, add sheet" classname="मेरी तिथि - पुण्यतिथि toggle, list actions, add sheet" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/mytithi.yaml" time="69.408" timestamp="2026-12-17T20:59:33" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

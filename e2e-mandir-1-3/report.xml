@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="4" failures="1" time="186.956" timestamp="2026-12-17T20:57:36">
+    <testcase id="वर्चुअल मंदिर (vd)" name="वर्चुअल मंदिर (vd)" classname="वर्चुअल मंदिर (vd)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/vd.yaml" time="36.668" timestamp="2026-12-17T20:57:36" status="SUCCESS"/>
+    <testcase id="चैट इतिहास and chat view" name="चैट इतिहास and chat view" classname="चैट इतिहास and chat view" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/chist.yaml" time="38.725" timestamp="2026-12-17T20:58:13" status="SUCCESS"/>
+    <testcase id="Live AI chat (start, ask, end, rate) and chat history" name="Live AI chat (start, ask, end, rate) and chat history" classname="Live AI chat (start, ask, end, rate) and chat history" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/aic.yaml" time="61.008" timestamp="2026-12-17T20:58:51" status="SUCCESS"/>
+    <testcase id="मंदिर दर्शन (directory page; desktop मंदिर tab)" name="मंदिर दर्शन (directory page; desktop मंदिर tab)" classname="मंदिर दर्शन (directory page; desktop मंदिर tab)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/mandirdir.yaml" time="50.51" timestamp="2026-12-17T20:59:52" status="ERROR">
+      <failure>Assertion is false: ".*काशी.*" is visible</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

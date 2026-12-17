@@ -1,0 +1,15 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+
+Waiting for flows to complete...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.maestro/lib/protobuf-java-3.25.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+[Passed] संकल्प मंत्र - form, generated text, copy (56s)
+[Failed] पंचांग tab - all 12 top tabs, date nav, limb sheets (47s) (Assertion is false: "अभी" is visible)
+[Passed] पंचांग चक्र - city, date, time, wheel, पंचक (46s)
+[Passed] आगामी पर्व - tabs, vrat chips, month head, event sheet (31s)
+
+1/4 Flow Failed
+

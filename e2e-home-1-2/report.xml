@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="5" failures="0" time="389.698" timestamp="2026-12-17T20:57:34">
+    <testcase id="Refer and help pages" name="Refer and help pages" classname="Refer and help pages" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/refer_help.yaml" time="39.079" timestamp="2026-12-17T20:57:34" status="SUCCESS"/>
+    <testcase id="Bottom nav and header" name="Bottom nav and header" classname="Bottom nav and header" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/smoke_tabs.yaml" time="23.316" timestamp="2026-12-17T20:58:13" status="SUCCESS"/>
+    <testcase id="Home tab - hero, ringtone strip, tiles, sections" name="Home tab - hero, ringtone strip, tiles, sections" classname="Home tab - hero, ringtone strip, tiles, sections" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/home.yaml" time="116.883" timestamp="2026-12-17T20:58:36" status="SUCCESS"/>
+    <testcase id="Drawer - every row opens its page" name="Drawer - every row opens its page" classname="Drawer - every row opens its page" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/drawer.yaml" time="112.491" timestamp="2026-12-17T21:00:33" status="SUCCESS"/>
+    <testcase id="Profile page (header profile icon)" name="Profile page (header profile icon)" classname="Profile page (header profile icon)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/acct.yaml" time="97.882" timestamp="2026-12-17T21:02:25" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

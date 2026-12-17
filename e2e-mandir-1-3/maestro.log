@@ -1,0 +1,15 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+
+Waiting for flows to complete...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.maestro/lib/protobuf-java-3.25.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+[Passed] वर्चुअल मंदिर (vd) (37s)
+[Passed] चैट इतिहास and chat view (39s)
+[Passed] Live AI chat (start, ask, end, rate) and chat history (1m 1s)
+[Failed] मंदिर दर्शन (directory page; desktop मंदिर tab) (51s) (Assertion is false: ".*काशी.*" is visible)
+
+1/4 Flow Failed
+

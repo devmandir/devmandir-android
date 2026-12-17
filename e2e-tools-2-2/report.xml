@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="5" failures="0" time="306.508" timestamp="2026-12-17T20:57:39">
+    <testcase id="Tools / path (हनुमान चालीसा)" name="Tools / path (हनुमान चालीसा)" classname="Tools / path (हनुमान चालीसा)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/path.yaml" time="23.695" timestamp="2026-12-17T20:57:39" status="SUCCESS"/>
+    <testcase id="Tools / compass (दिशा यंत्र)" name="Tools / compass (दिशा यंत्र)" classname="Tools / compass (दिशा यंत्र)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/compass.yaml" time="22.84" timestamp="2026-12-17T20:58:03" status="SUCCESS"/>
+    <testcase id="Tools / tools list (टूल्स)" name="Tools / tools list (टूल्स)" classname="Tools / tools list (टूल्स)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/tools.yaml" time="26.517" timestamp="2026-12-17T20:58:26" status="SUCCESS"/>
+    <testcase id="Tools / jaap (जाप माला)" name="Tools / jaap (जाप माला)" classname="Tools / jaap (जाप माला)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/jaap.yaml" time="197.481" timestamp="2026-12-17T20:58:52" status="SUCCESS"/>
+    <testcase id="Tools / sahitya (साहित्य)" name="Tools / sahitya (साहित्य)" classname="Tools / sahitya (साहित्य)" file="/home/runner/work/devmandir-android/devmandir-android/.maestro/_part/sahitya.yaml" time="35.923" timestamp="2026-12-17T21:02:10" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
