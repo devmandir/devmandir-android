@@ -45,7 +45,11 @@ name: पंचांग tab - all 12 top tabs, date nav, limb sheets
 - extendedWaitUntil: { visible: "अभी", timeout: 8000 }
 - takeScreenshot: panchang_muhurat_cho
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
-- assertVisible: "दोघटी मुहूर्त, दिन"
+# लग्न and दोघटी also scroll to the running row on open (Ami, 17 Dec)
+- extendedWaitUntil: { visible: "अभी", timeout: 8000 }
+- takeScreenshot: panchang_muhurat_lagna
+- swipe: { start: "85%, 60%", end: "15%, 60%" }
+- extendedWaitUntil: { visible: "अभी", timeout: 8000 }
 - takeScreenshot: panchang_muhurat_doghati
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "आज का राहुकाल"
@@ -65,9 +69,6 @@ name: पंचांग tab - all 12 top tabs, date nav, limb sheets
 - assertVisible: "विवाह मुहूर्त"
 - takeScreenshot: panchang_muhurat_muhurat
 - scrollUntilVisible: { element: "सर्वार्थ सिद्धि योग", direction: DOWN }
-- swipe: { start: "85%, 60%", end: "15%, 60%" }
-- assertVisible: "लग्न तालिका"
-- takeScreenshot: panchang_muhurat_lagna
 - swipe: { start: "85%, 60%", end: "15%, 60%" }
 - assertVisible: "वर्तमान गोचर"
 - assertVisible: "शनि"

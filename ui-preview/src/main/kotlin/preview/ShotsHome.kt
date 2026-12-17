@@ -9,7 +9,10 @@ import com.devmandir.app.ui.area.home.showExitDialog
 
 /** Screenshots of the home area (names start with "home_"). Render only these with SHOTS=home_ sh ui-preview/render.sh */
 fun homeShots(): List<Shot> = listOf(
-    Shot("home_fx_main_dark", dark = true, setup = { }),
+    Shot("home_fx_slide1_dark", dark = true, setup = { com.devmandir.app.ui.screens.heroStartPage = 1 }),
+    Shot("home_fx_slide2_dark", dark = true, setup = { com.devmandir.app.ui.screens.heroStartPage = 2 }),
+    Shot("home_fx_slide1_light", setup = { com.devmandir.app.ui.screens.heroStartPage = 1 }),
+    Shot("home_fx_main_dark", dark = true, setup = { com.devmandir.app.ui.screens.heroStartPage = 0 }),
     Shot("home_drawer_light", setup = { drawerOpen = true }),
     Shot("home_search_light", setup = { push(Route("search")) }),
     Shot("home_search_query_light", setup = { push(Route("search", "ganesh")) }),

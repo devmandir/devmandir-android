@@ -56,6 +56,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.panchang.CalendarEvent
 import com.devmandir.app.panchang.DayPanchang
@@ -134,15 +135,26 @@ fun HomeScreen(app: AppState) {
 }
 
 private val HERO_H = 184.dp
+/** hero1.jpg / hero2.jpg are 840 x 407. */
+private const val HERO_PIC_RATIO = 407f / 840f
+/** Preview only: which hero slide shows first. */
+var heroStartPage = 0
 
 /** Prototype .hcar: 3 slides (the panchang hero + two pictures), swipe, auto-advance every 9 s, dots. */
 @Composable
 private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
     val c = Dm.c
     val n = 3
-    var page by remember { mutableStateOf(0) }
+    var page by remember { mutableStateOf(heroStartPage) }
     var open by remember { mutableStateOf(false) }
     var widthPx by remember { mutableStateOf(1) }
+    // Ami, 17 Dec: the two picture slides were cut short at the bottom (the panchang slide is taller than they
+    // were). Every slide is now at least the pictures' own height at this width, and a picture slide is as
+    // tall as the panchang slide, so the picture always reaches the bottom of the card.
+    var heroPx by remember { mutableStateOf(0) }
+    val dens = LocalDensity.current
+    val picH = with(dens) { (widthPx * HERO_PIC_RATIO).toDp() }.coerceAtLeast(HERO_H)
+    val slideH = maxOf(picH, with(dens) { heroPx.toDp() })
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val pos by animateFloatAsState(page.toFloat(), tween(450), label = "hero")
@@ -170,9 +182,12 @@ private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
         for (i in 0 until n) {
             Box(Modifier.fillMaxWidth().offset { IntOffset(((i - pos) * widthPx + drag.value).roundToInt(), 0) }) {
                 when (i) {
-                    0 -> Hero(app, d, nowMin, open) { open = !open }
-                    else -> Box(Modifier.fillMaxWidth().height(HERO_H).testTag("home_slide$i").clickable { app.open("festivals") }) {
-                        DmImage(if (i == 1) "hero1.jpg" else "hero2.jpg", Modifier.fillMaxSize(), placeholder = c.soft)
+                    0 -> Box(Modifier.fillMaxWidth().onSizeChanged { heroPx = it.height }) { Hero(app, d, nowMin, open, picH) { open = !open } }
+                    else -> Box(Modifier.fillMaxWidth().height(slideH).testTag("home_slide$i").clickable { app.open("festivals") }) {
+                        // the whole picture, side to side and top to bottom: cropping cut the words at its edges, and the panchang
+                        // slide is only a little taller than the picture, so it is stretched that little (up to 15%), cropped beyond
+                        DmImage(if (i == 1) "hero1.jpg" else "hero2.jpg", Modifier.fillMaxSize(), placeholder = c.soft,
+                            scale = if (slideH <= picH * 1.15f) androidx.compose.ui.layout.ContentScale.FillBounds else androidx.compose.ui.layout.ContentScale.Crop)
                     }
                 }
             }
@@ -209,7 +224,7 @@ private fun vedic(d: DayPanchang, now: Int): String {
 
 /** The panchang hero: date, vedic time, tithi line, nakshatra line, karana pill (opens the "more" box). */
 @Composable
-private fun Hero(app: AppState, d: DayPanchang, nowMin: Int, open: Boolean, onToggle: () -> Unit) {
+private fun Hero(app: AppState, d: DayPanchang, nowMin: Int, open: Boolean, minH: Dp, onToggle: () -> Unit) {
     val c = Dm.c
     val t = Dm.t
     val now = nowMin.let { if (it < d.sunrise) it + 1440 else it }.coerceAtMost(d.nextSunrise - 1)
@@ -221,7 +236,7 @@ private fun Hero(app: AppState, d: DayPanchang, nowMin: Int, open: Boolean, onTo
     val next = d.karanas.getOrNull(karIdx + 1)
     val acc = c.heroAccent
     val style = t.s20
-    Box(Modifier.fillMaxWidth().heightIn(min = HERO_H).testTag("home_slide0").clickable { app.openPanchang(app.today()) }) {
+    Box(Modifier.fillMaxWidth().heightIn(min = minH).testTag("home_slide0").clickable { app.openPanchang(app.today()) }) {
         DmImage("hbg1.jpg", Modifier.matchParentSize(), placeholder = Color.Transparent)
         // Overlay as the prototype: a soft light ellipse (light) or a dark ellipse (dark) behind the text.
         Box(Modifier.matchParentSize().drawBehind {

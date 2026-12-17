@@ -113,7 +113,8 @@ fun ColumnScope.DoghatiBody(d: DayPanchang, now: Int?) {
             CardTitle(pair.first)
             pair.second.forEachIndexed { i, r ->
                 val isNow = curI >= 0 && all[curI] === r
-                SlotRow(r.first, "${t(r.second)} – ${t(r.third)}", zebra(i), now = isNow, tag = null, bad = false, testTag = "dg_${pi}_$i")
+                val row = @Composable { SlotRow(r.first, "${t(r.second)} – ${t(r.third)}", zebra(i), now = isNow, tag = null, bad = false, testTag = "dg_${pi}_$i") }
+                if (isNow) com.devmandir.app.ui.screens.ScrollHere("dg") { row() } else row()
             }
         }
     }

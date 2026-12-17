@@ -127,8 +127,9 @@ sealed class Sheet {
 
 /** Panchang top tabs, in S.panchangTabs order. */
 object PTab {
-    const val MONTH = 0; const val DAILY = 1; const val HORA = 2; const val CHOGHADIYA = 3; const val DOGHATI = 4
-    const val RAHU = 5; const val PANCHAK = 6; const val BHADRA = 7; const val MUHURAT = 8; const val LAGNA = 9
+    // Ami, 17 Dec: लग्न right after चौघड़िया, before दोघटी मुहूर्त
+    const val MONTH = 0; const val DAILY = 1; const val HORA = 2; const val CHOGHADIYA = 3; const val LAGNA = 4
+    const val DOGHATI = 5; const val RAHU = 6; const val PANCHAK = 7; const val BHADRA = 8; const val MUHURAT = 9
     const val GOCHAR = 10; const val ASK = 11
 }
 

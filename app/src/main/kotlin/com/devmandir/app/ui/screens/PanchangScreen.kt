@@ -489,12 +489,12 @@ private fun WrapRow(i: Int, label: String, value: String, bad: Boolean) {
 }
 
 /**
- * Ami, 15 Dec: when the hora / choghadiya page opens, scroll the running slot into view, with some rows
+ * Ami, 15 Dec: when the hora / choghadiya page opens (17 Dec: also लग्न and दोघटी), scroll the running slot into view, with some rows
  * above and below it, so the reader does not have to look for it. Once per page (key [key]).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ScrollHere(key: String, content: @Composable () -> Unit) {
+internal fun ScrollHere(key: String, content: @Composable () -> Unit) {
     val req = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
     var h by remember { mutableIntStateOf(0) }
@@ -539,8 +539,11 @@ private fun ColumnScope.LagnaBody(d: DayPanchang, now: Int?) {
     DmCard(Modifier.fillMaxWidth(), padding = PaddingValues(bottom = 6.dp)) {
         CardTitle(S.lagnaTable)
         d.lagnas.forEachIndexed { i, x ->
-            SlotRow(x.name, F.nspan(x), zebra(i), now = i == cur, tag = null, bad = false, labelWidth = 132.dp, testTag = "lag_$i",
-                lead = { LgIcon() })
+            val row = @Composable {
+                SlotRow(x.name, F.nspan(x), zebra(i), now = i == cur, tag = null, bad = false, labelWidth = 132.dp, testTag = "lag_$i",
+                    lead = { LgIcon() })
+            }
+            if (i == cur) ScrollHere("lag") { row() } else row()
         }
     }
     FootBox(listOf(P.lagnaFoot))
