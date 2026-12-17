@@ -4,6 +4,7 @@ package com.devmandir.app.ui.components
 // Keys are the data's exact Hindi event names. Files live in assets/ui/vrat/.
 internal object EventArtData {
     val EXACT: Map<String, String> = mapOf(
+        "विद्यारंभम" to "mu_vidya",
         "अंगारकी संकष्टी चतुर्थी" to "hi_6fc4332c",
         "अक्षय तृतीया" to "p72_akshaya_tritiya",
         "अजा एकादशी" to "hi_879c9e07",

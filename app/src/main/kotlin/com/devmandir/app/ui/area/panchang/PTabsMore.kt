@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -249,6 +250,9 @@ fun MuhuratTab(app: AppState) {
         else all.first.forEachIndexed { i, (name, days) ->
             DmCard(Modifier.fillMaxWidth().padding(top = 10.dp).tag("muh_$i"), shadow = 0.dp, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    muhuratArt(name)?.let { com.devmandir.app.ui.components.img(it) }?.let { pic ->
+                        androidx.compose.foundation.Image(pic, null, Modifier.padding(end = 10.dp).size(44.dp).tag("muh_art_$i"))
+                    }
                     Tx(name, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.weight(1f))
                     if (days.isNotEmpty() && days != listOf(-1)) Tx(P.nDays(days.size), Dm.t.s14, color = c.good, bold = true)
                 }
@@ -265,6 +269,10 @@ fun MuhuratTab(app: AppState) {
         Note(P2.muhuratNote)
     }
 }
+
+/** Ami's muhurat icons (assets/ui/muhurat, 192 px) by the card's Hindi name. */
+internal fun muhuratArt(name: String): String? = com.devmandir.app.panchang.Muhurat.kinds
+    .firstOrNull { it.nameHi == name }?.let { "muhurat/${it.id}.webp" }
 
 private val PLANETS = listOf("Su" to "सूर्य", "Ma" to "मंगल", "Me" to "बुध", "Ju" to "गुरु", "Ve" to "शुक्र", "Sa" to "शनि", "Ra" to "राहु", "Ke" to "केतु")
 
