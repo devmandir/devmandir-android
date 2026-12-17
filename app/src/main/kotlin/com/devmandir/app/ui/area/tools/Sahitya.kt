@@ -35,6 +35,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.Route
+import com.devmandir.app.ui.components.Murti
+import com.devmandir.app.ui.components.MurtiFace
+import com.devmandir.app.ui.components.img
+import androidx.compose.ui.draw.drawBehind
+import com.devmandir.app.ui.components.KathaCover
+import androidx.compose.foundation.layout.aspectRatio
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
@@ -138,7 +144,7 @@ private fun DeityTile(name: String, letter: String, on: Boolean, modifier: Modif
             .clickable(onClick = onClick).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Letter(letter)
+        if (!MurtiFace(name, 48.dp, ring = if (on) c.hl else c.bd)) Letter(letter)
         Spacer(Modifier.width(10.dp))
         Tx(name, Dm.t.s18, color = c.hl, bold = true, maxLines = 1)
     }
@@ -155,7 +161,10 @@ private fun SahRow(it: SahItem, modifier: Modifier, onClick: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Letter(it.title.take(1))
+        val cover = KathaCover.of(it.title)?.let { n -> img(n) }
+        if (cover != null) androidx.compose.foundation.Image(cover, null, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+            .border(1.dp, c.bd, RoundedCornerShape(12.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else if (!MurtiFace(it.deity, 48.dp)) Letter(it.title.take(1))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Tx(it.title, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
@@ -218,7 +227,7 @@ fun LitScreen(app: AppState, route: Route) {
     val z = remember { LitZoom.z = app.prefs.get("tools_lit_zoom")?.toFloatOrNull() ?: 1f; 0 }.let { LitZoom.z }
     PlayerPage(app) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Dm.s.page, end = Dm.s.page, bottom = 110.dp)) {
-            LitHead(title, sub)
+            LitHead(title, sub, if (KathaCover.of(title) != null) "" else deity, KathaCover.of(title))
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Fab(TS.listen, "lit_listen", Modifier.weight(1f), icon = Ic.Play, radius = 26.dp) {
                     val same = SAH.filter { it.kind == kind && it.page == "lit" }
@@ -260,13 +269,30 @@ fun LitScreen(app: AppState, route: Route) {
 }
 
 @Composable
-private fun LitHead(title: String, sub: String) {
-    Column(
+private fun LitHead(title: String, sub: String, deity: String = "", katha: String? = null) {
+    val murti = Murti.of(deity)?.let { img(it) }
+    val cover = katha?.let { img(it) }
+    // a katha: Ami's square cover across the top of the header, the title under it
+    if (cover != null) Column(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E)))).testTag("lit_katha_cover"),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.Image(cover, title, Modifier.fillMaxWidth().aspectRatio(1.25f),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        Tx(title, Dm.t.s24, color = Dm.c.gold.let { if (Dm.c.dark) it else Color(0xFFF2AA0C) }, bold = true, align = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp, start = 16.dp, end = 16.dp))
+        Tx(sub, Dm.t.s14, color = Color(0xFFFFF1D6), align = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
+    } else Column(
         Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF4B160A), Color(0xFF7D2A12), Color(0xFFB7410E))))
             .padding(horizontal = 16.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Ami's murti as the cover (PaintApp.zip), on a soft glow
+        if (murti != null) Box(Modifier.size(150.dp, 170.dp).drawBehind {
+            drawCircle(Brush.radialGradient(listOf(Color(0x66FFD27A), Color.Transparent), center, size.width * .55f), size.width * .55f)
+        }.testTag("lit_murti"), contentAlignment = Alignment.BottomCenter) {
+            androidx.compose.foundation.Image(murti, deity, Modifier.size(119.dp, 170.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        }
         Tx(title, Dm.t.s24, color = Dm.c.gold.let { if (Dm.c.dark) it else Color(0xFFF2AA0C) }, bold = true, align = TextAlign.Center)
         Tx(sub, Dm.t.s14, color = Color(0xFFFFF1D6), align = TextAlign.Center, maxLines = 1)
     }

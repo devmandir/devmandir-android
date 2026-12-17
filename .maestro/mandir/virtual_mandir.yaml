@@ -42,8 +42,9 @@ name: Virtual mandir (आज के दर्शन) - every button
 - tapOn: { id: vm_jyoti_calm_yes }
 - assertNotVisible: { id: darshan_jyoti_left }
 # temple chips row
-- tapOn: { id: darshan_chip_kashi_vishwanath }
-- takeScreenshot: mandir_vm_6_kashi
+- tapOn: { id: darshan_chip_durga }
+- assertVisible: { id: darshan_murti }
+- takeScreenshot: mandir_vm_6_durga
 # the last chip of the row: swipe the row itself to the left
 - repeat:
     while:

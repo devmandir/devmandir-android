@@ -69,56 +69,11 @@ private data class DarshanDeityOption(
     val imageResId: Int? = null
 )
 
-private val darshanDeities = listOf(
-    DarshanDeityOption(
-        id = "naina_devi",
-        nameHi = "श्री नैना देवी",
-        nameEn = "Shri Naina Devi",
-        mantraHi = "॥ ॐ जयंती मंगला काली भद्रकाली कपालिनी ॥",
-        aartiTitleHi = "श्री नैना देवी जी की आरती — जय नैना मैया",
-        accentColor = Color(0xFFFFB300)
-    ),
-    DarshanDeityOption(
-        id = "durga_maa",
-        nameHi = "दुर्गा माँ",
-        nameEn = "Maa Durga",
-        mantraHi = "॥ सर्वमंगल मांगल्ये शिवे सर्वार्थ साधिके ॥",
-        aartiTitleHi = "जय अम्बे गौरी, मैया जय श्यामा गौरी",
-        accentColor = Color(0xFFFF5722)
-    ),
-    DarshanDeityOption(
-        id = "divya_darshan",
-        nameHi = "दैनिक दिव्य दर्शन",
-        nameEn = "Daily Divya Darshan",
-        mantraHi = "॥ ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ॥",
-        aartiTitleHi = "ॐ जय जगदीश हरे, स्वामी जय जगदीश हरे",
-        accentColor = Color(0xFFE040FB)
-    ),
-    DarshanDeityOption(
-        id = "lakshmi_maa",
-        nameHi = "लक्ष्मी माँ",
-        nameEn = "Maa Lakshmi",
-        mantraHi = "॥ ॐ श्रीं ह्रीं श्रीं कमले कमलालये प्रसीद प्रसीद ॥",
-        aartiTitleHi = "ॐ जय लक्ष्मी माता, मैया जय लक्ष्मी माता",
-        accentColor = Color(0xFFFFD54F)
-    ),
-    DarshanDeityOption(
-        id = "kashi_vishwanath",
-        nameHi = "काशी विश्वनाथ",
-        nameEn = "Kashi Vishwanath",
-        mantraHi = "॥ ॐ नमः शिवाय • हर हर महादेव शम्भो ॥",
-        aartiTitleHi = "ॐ जय शिव ओंकारा, स्वामी जय शिव ओंकारा",
-        accentColor = Color(0xFFFFAB40)
-    ),
-    DarshanDeityOption(
-        id = "ayodhya_ram",
-        nameHi = "श्री राम मंदिर अयोध्या",
-        nameEn = "Shri Ram Mandir Ayodhya",
-        mantraHi = "॥ श्री राम जय राम जय जय राम ॥",
-        aartiTitleHi = "श्री रामचन्द्र कृपालु भजु मन हरण भवभय दारुणम्",
-        accentColor = Color(0xFFFF7043)
-    )
-)
+/** Ami's nine murtis (17 Dec, PaintApp.zip) in place of the old temple list, whose stage had no deity pictures. */
+private val darshanDeities = com.devmandir.app.ui.area.mandir.MandirDeities.ALL.map {
+    DarshanDeityOption(id = it.id, nameHi = it.name, nameEn = it.id.replaceFirstChar { c -> c.uppercase() }, mantraHi = it.mantra,
+        aartiTitleHi = it.aarti, accentColor = Color(0xFFFFB300))
+}
 
 @Composable
 fun AajKeDarshanScreen(
@@ -139,7 +94,11 @@ fun AajKeDarshanScreen(
     val lang = uiState.language
 
     // Interactive states
-    var selectedDeity by remember { mutableStateOf(darshanDeities.first()) }
+    // opens on the day's deity (Mon शिव, Tue हनुमान ...)
+    var selectedDeity by remember {
+        val d = com.devmandir.app.ui.area.mandir.MandirDeities.ofDay(uiState.selectedDate.dayOfWeek)
+        mutableStateOf(darshanDeities.first { it.id == d.id })
+    }
     var isAartiActive by remember { mutableStateOf(false) }
     var isFlowerShowerActive by remember { mutableStateOf(false) }
     var isShankhWaveActive by remember { mutableStateOf(false) }
@@ -257,32 +216,12 @@ fun AajKeDarshanScreen(
             val stageWPx = with(density) { stageW.toPx() }
             val stageHPx = with(density) { stageH.toPx() }
 
-            // 1. Base Stage Image (1080x1700 — starts directly with the Golden Temple Arch and ends cleanly above the Aarti strip with the small-icons row removed)
-            Image(
-                painter = painterResource(id = R.drawable.darshan_base_stage),
-                contentDescription = "Dev Mandir Sanctum Stage",
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            // 2. Central Sanctum Deity Image Area (Fix 14: image area itself stays clean and blank when no deity image is set; shloka sits BELOW the image area)
-            Box(
-                contentAlignment = Alignment.TopCenter,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = stageH * 0.145f)
-                    .size(width = stageW * 0.62f, height = stageH * 0.47f)
-                    .testTag("darshan_deity_image_area")
-            ) {
-                if (selectedDeity.imageResId != null) {
-                    Image(
-                        painter = painterResource(id = selectedDeity.imageResId!!),
-                        contentDescription = selectedDeity.nameHi,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
+            // 1-2. Ami's temple background with the chosen murti on its pedestal (17 Dec). The background keeps its shape on every
+            // screen; the bells and the murti use its own pixels (geo), the round buttons keep their places on the stage.
+            val geo = com.devmandir.app.ui.area.mandir.SceneGeo(stageW, stageH)
+            com.devmandir.app.ui.area.mandir.MandirScene(
+                com.devmandir.app.ui.area.mandir.MandirDeities.ALL.first { it.id == selectedDeity.id }.key, geo,
+                Modifier.testTag("darshan_deity_image_area"))
 
             // (2B. The shloka card under the image area was taken out: Ami, 16 Dec — the deity's full picture will fill that area.)
 
@@ -380,20 +319,12 @@ fun AajKeDarshanScreen(
                 }
             }
 
-            // 4. Left Hanging Brass Bell Sprite (`darshan_bell_left`) hanging cleanly BELOW the golden arch loops (y = 199 / 1700)
-            Image(
-                painter = painterResource(id = R.drawable.darshan_bell_left),
-                contentDescription = "Left Temple Bell",
-                contentScale = ContentScale.FillBounds,
+            // 4. Left bell (was a sprite; Ami's background has its own bells)
+            // the bell painted in Ami's background: a tap rings it (the picture itself cannot swing)
+            Box(
                 modifier = Modifier
-                    .offset(
-                        x = stageW * (38f / 1080f),
-                        y = stageH * (199f / 1700f)
-                    )
-                    .size(
-                        width = stageW * (148f / 1080f),
-                        height = stageH * (296f / 1700f)
-                    )
+                    .offset(x = geo.x(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_L_X), y = geo.y(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_Y))
+                    .size(width = geo.len(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_W), height = geo.len(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_H))
                     .graphicsLayer {
                         rotationZ = leftBellAngle.value
                         transformOrigin = TransformOrigin(0.5f, 0f)
@@ -408,20 +339,12 @@ fun AajKeDarshanScreen(
                     .testTag("darshan_left_bell")
             )
 
-            // 5. Right Hanging Brass Bell Sprite (`darshan_bell_right`) hanging cleanly BELOW the golden arch loops
-            Image(
-                painter = painterResource(id = R.drawable.darshan_bell_right),
-                contentDescription = "Right Temple Bell",
-                contentScale = ContentScale.FillBounds,
+            // 5. Right bell
+            // the bell painted in Ami's background: a tap rings it (the picture itself cannot swing)
+            Box(
                 modifier = Modifier
-                    .offset(
-                        x = stageW * (894f / 1080f),
-                        y = stageH * (199f / 1700f)
-                    )
-                    .size(
-                        width = stageW * (148f / 1080f),
-                        height = stageH * (296f / 1700f)
-                    )
+                    .offset(x = geo.x(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_R_X), y = geo.y(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_Y))
+                    .size(width = geo.len(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_W), height = geo.len(com.devmandir.app.ui.area.mandir.SceneGeo.BELL_H))
                     .graphicsLayer {
                         rotationZ = rightBellAngle.value
                         transformOrigin = TransformOrigin(0.5f, 0f)
@@ -515,82 +438,31 @@ fun AajKeDarshanScreen(
                 )
             }
 
-            // 7. Interactive Side Action Buttons on the Stage (exact coordinates on 1080x1700 darshan_base_stage.png)
-            // Left Column Button 1: "आरती" (y = 757..938)
-            Box(
-                modifier = Modifier
-                    .offset(x = stageW * (15f / 1080f), y = stageH * (745f / 1700f))
-                    .size(width = stageW * (195f / 1080f), height = stageH * (205f / 1700f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        isAartiActive = !isAartiActive
-                        SacredSoundEngine.playTempleBell(context)
-                    }
-                    .testTag("darshan_btn_aarti")
-            )
-
-            // Left Column Button 2: "फूल" (y = 999..1189)
-            Box(
-                modifier = Modifier
-                    .offset(x = stageW * (15f / 1080f), y = stageH * (985f / 1700f))
-                    .size(width = stageW * (195f / 1080f), height = stageH * (210f / 1700f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        isFlowerShowerActive = true
-                        SacredSoundEngine.playRudrakshaClick(context)
-                    }
-                    .testTag("darshan_btn_phool")
-            )
-
-            // Left Column Button 3: "शंख" (y = 1241..1423)
-            Box(
-                modifier = Modifier
-                    .offset(x = stageW * (15f / 1080f), y = stageH * (1230f / 1700f))
-                    .size(width = stageW * (195f / 1080f), height = stageH * (205f / 1700f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        isShankhWaveActive = true
-                        SacredSoundEngine.playShankhNaad(context)
-                    }
-                    .testTag("darshan_btn_shankh")
-            )
-
-            // Left Column Button 4: "पंचांग" (Fix 15b: exact y = 1483..1664 hit-box opens Quick Panchang popup immediately)
-            Box(
-                modifier = Modifier
-                    .offset(x = stageW * (10f / 1080f), y = stageH * (1465f / 1700f))
-                    .size(width = stageW * (210f / 1080f), height = stageH * (225f / 1700f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        SacredSoundEngine.playTempleBell(context)
-                        activeModal = DarshanModalSheet.PANCHANG_QUICK
-                    }
-                    .testTag("darshan_btn_panchang")
-            )
-
-            // Right Side Button: "भजन" (Fix 15a: music note drawn on medallion at x=877..1030, y=1464..1664)
-            Box(
-                modifier = Modifier
-                    .offset(x = stageW * (850f / 1080f), y = stageH * (1450f / 1700f))
-                    .size(width = stageW * (215f / 1080f), height = stageH * (235f / 1700f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        SacredSoundEngine.playTempleBell(context)
-                        viewModel.openBhajan(selectedDeity.id)
-                    }
-                    .testTag("darshan_btn_bhajan")
-            )
-
+            // 7. The stage's round buttons, now drawn over Ami's background (pictures cut from the old stage), at their old places.
+            val btn = stageW * (132f / 1080f)
+            fun leftBtn(cy: Float) = Modifier.offset(x = stageW * (109.5f / 1080f) - btn * 0.66f, y = stageH * (cy / 1700f) - btn / 2)
+            com.devmandir.app.ui.area.mandir.StageMedallion("aarti", "आरती", btn, "darshan_btn_aarti", leftBtn(822.5f)) {
+                isAartiActive = !isAartiActive
+                SacredSoundEngine.playTempleBell(context)
+            }
+            com.devmandir.app.ui.area.mandir.StageMedallion("phool", "फूल", btn, "darshan_btn_phool", leftBtn(1064.5f)) {
+                isFlowerShowerActive = true
+                SacredSoundEngine.playRudrakshaClick(context)
+            }
+            com.devmandir.app.ui.area.mandir.StageMedallion("shankh", "शंख", btn, "darshan_btn_shankh", leftBtn(1306.5f)) {
+                isShankhWaveActive = true
+                SacredSoundEngine.playShankhNaad(context)
+            }
+            com.devmandir.app.ui.area.mandir.StageMedallion("panchang", "पंचांग", btn, "darshan_btn_panchang", leftBtn(1548.5f)) {
+                SacredSoundEngine.playTempleBell(context)
+                activeModal = DarshanModalSheet.PANCHANG_QUICK
+            }
+            val bbtn = stageW * (172f / 1080f)
+            com.devmandir.app.ui.area.mandir.StageMedallion("bhajan", "भजन", bbtn, "darshan_btn_bhajan",
+                Modifier.offset(x = stageW * (954f / 1080f) - bbtn * 0.66f, y = stageH * (1538f / 1700f) - bbtn / 2)) {
+                SacredSoundEngine.playTempleBell(context)
+                viewModel.openBhajan(selectedDeity.id)
+            }
             // Right Side Button: "ज्योति" (अखंड ज्योति), drawn like the stage's own buttons, above भजन.
             // Once lit it stays lit (also after the app is closed) and counts its days.
             com.devmandir.app.ui.area.mandir.JyotiMedallion(
@@ -704,7 +576,7 @@ fun AajKeDarshanScreen(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = if (lang == AppLanguage.HINDI) "सभी मंदिर" else "All Temples",
+                            text = if (lang == AppLanguage.HINDI) "सभी देवता" else "All Deities",
                             color = Color(0xFFFFE082),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontSize = 11.5.sp,

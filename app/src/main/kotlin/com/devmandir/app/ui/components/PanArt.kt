@@ -1,10 +1,23 @@
 package com.devmandir.app.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.devmandir.app.ui.theme.Dm
 
 /**
  * Ami's full icon set (17 Dec, DevMandir-App.zip, packs 2 to 9), 192 px in assets/ui/<folder>/. Every lookup takes the
@@ -83,4 +96,45 @@ fun ArtIcon(name: String?, size: Dp, modifier: Modifier = Modifier): Boolean {
     val b = name?.let { img(it) } ?: return false
     Image(b, null, modifier.size(size))
     return true
+}
+
+/**
+ * Ami's 9 murtis (17 Dec, PaintApp.zip): 630 x 900 px, transparent, in assets/ui/murti/. Used in the virtual mandir and as covers
+ * for aarti, chalisa, bhajan and mantra. [of] takes a deity name as the screens show it ("हनुमान जी", "दुर्गा माँ", "श्री राम").
+ */
+object Murti {
+    private val IDS = listOf("गणेश" to "ganesh", "शिव" to "shiv", "हनुमान" to "hanuman", "लक्ष्मी" to "lakshmi", "दुर्गा" to "durga",
+        "राम" to "ram", "कृष्ण" to "krishna", "विष्णु" to "vishnu", "सत्यनारायण" to "vishnu", "शनि" to "shani")
+    fun of(name: String?): String? {
+        if (name.isNullOrBlank()) return null
+        return IDS.firstOrNull { name.contains(it.first) }?.let { "murti/${it.second}.webp" }
+    }
+}
+
+/**
+ * Round cover with the murti's face and shoulders: the full figure is drawn larger than the circle and moved so that the top
+ * part of the picture shows. Returns false when there is no murti for [deity] (the caller then draws its own fallback).
+ */
+@Composable
+fun MurtiFace(deity: String?, size: Dp, modifier: Modifier = Modifier, ring: Color = Dm.c.bd): Boolean {
+    val b = Murti.of(deity)?.let { img(it) } ?: return false
+    val w = size * 1.9f
+    val h = w / 0.7f
+    Box(modifier.size(size).clip(CircleShape)
+        .background(Brush.radialGradient(listOf(Color(0xFFFFE7B0), Color(0xFFE9A23B))))
+        .border(1.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
+        Image(b, null, Modifier.requiredSize(w, h).offset(y = h * 0.29f), contentScale = ContentScale.FillBounds)
+    }
+    return true
+}
+
+/** Ami's 3 katha covers (17 Dec, Katha-WebP.zip): 720 x 720, in assets/ui/katha/. [of] takes the katha's title. */
+object KathaCover {
+    fun of(title: String?): String? = when {
+        title == null -> null
+        title.contains("सत्यनारायण") -> "katha/satyanarayan.webp"
+        title.contains("एकादशी") -> "katha/ekadashi.webp"
+        title.contains("प्रेरक") -> "katha/prerak.webp"
+        else -> null
+    }
 }

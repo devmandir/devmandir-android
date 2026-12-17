@@ -43,6 +43,8 @@ import com.devmandir.app.ui.AppState
 import com.devmandir.app.ui.Prefs
 import com.devmandir.app.ui.Sheet
 import com.devmandir.app.ui.area.tools.SAH
+import com.devmandir.app.ui.components.MurtiFace
+import androidx.compose.foundation.layout.size
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.PillButton
@@ -237,7 +239,7 @@ fun openBhajanSheet(app: AppState, deity: String) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(c.soft, RoundedCornerShape(14.dp))
                     .border(1.dp, c.bd, RoundedCornerShape(14.dp)).clickable { a.sheet = null; a.open("lit", it.arg) }
                     .padding(horizontal = 14.dp, vertical = 10.dp).testTag("vm_bhajan_$i"), verticalAlignment = Alignment.CenterVertically) {
-                    DmIcon(if (it.kind == "आरती") Ic.Lamp else Ic.Music, tint = c.hl, size = 22.dp)
+                    if (!MurtiFace(it.deity, 40.dp)) DmIcon(if (it.kind == "आरती") Ic.Lamp else Ic.Music, tint = c.hl, size = 22.dp)
                     Spacer(Modifier.padding(start = 10.dp))
                     Column(Modifier.weight(1f)) {
                         Tx(it.title, Dm.t.s18, color = c.tx, bold = true, maxLines = 1)
@@ -259,5 +261,7 @@ fun vmDeityKey(idOrName: String): String = when {
     idOrName.contains("ganesh") || idOrName.contains("गणेश") -> "गणेश"
     idOrName.contains("hanuman") || idOrName.contains("हनुमान") -> "हनुमान"
     idOrName.contains("krishn") || idOrName.contains("कृष्ण") -> "कृष्ण"
+    idOrName.contains("vishnu") || idOrName.contains("विष्णु") -> "विष्णु"
+    idOrName.contains("shani") || idOrName.contains("शनि") -> "शनि"
     else -> ""
 }

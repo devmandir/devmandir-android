@@ -1,6 +1,7 @@
 package preview
 
 import com.devmandir.app.ui.*
+import androidx.compose.foundation.layout.height
 import com.devmandir.app.ui.area.mandir.*
 
 /** Screenshots of the mandir area (names start with "mandir_"). Render only these with SHOTS=mandir_ sh ui-preview/render.sh */
@@ -20,6 +21,19 @@ fun mandirShots(): List<Shot> = listOf(
     Shot("mandir_live_full", full = true, setup = { goTab(Tab.Mandir); open("live") }),
     Shot("mandir_live_dark", dark = true, setup = { goTab(Tab.Mandir); open("live") }),
     Shot("mandir_vd", setup = { goTab(Tab.Mandir); open("vd") }),
+    Shot("mandir_murti_vd_dark", true, setup = { goTab(Tab.Mandir); open("vd") }),
+    Shot("mandir_murti_vd_durga", setup = { goTab(Tab.Mandir); tp.vd = "दुर्गा"; open("vd") }),
+    Shot("mandir_murti_vd_krishna_dark", true, setup = { goTab(Tab.Mandir); tp.vd = "कृष्ण"; open("vd") }),
+    Shot("mandir_murti_vd_shani", setup = { goTab(Tab.Mandir); tp.vd = "शनि"; open("vd") }),
+    Shot("mandir_scene_light", setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "durga"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_dark", true, setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "hanuman"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_krishna", setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "krishna"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_shani_dark", true, setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "shani"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_shiv", setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "shiv"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_ganesh_dark", true, setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "ganesh"; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_short760", setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "durga"; PlatformPages.virtualMandir = { a -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.height(androidx.compose.ui.unit.Dp(760f))) { VmStage.Page(a) } }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_scene_short620", setup = { VmStage.withJyoti = true; VmStage.withShloka = false; VmStage.deity = "durga"; PlatformPages.virtualMandir = { a -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.height(androidx.compose.ui.unit.Dp(620f))) { VmStage.Page(a) } }; registerMandirArea(); goTab(Tab.Mandir) }),
+    Shot("mandir_murti_bhajan_dark", true, setup = { VmStage.withJyoti = true; VmStage.withShloka = false; PlatformPages.virtualMandir = { a -> VmStage.Page(a) }; registerMandirArea(); goTab(Tab.Mandir); openBhajanSheet(this, "हनुमान") }),
     Shot("mandir_profile", setup = { goTab(Tab.Mandir); open("profile", "0") }),
     Shot("mandir_profile_id", setup = { goTab(Tab.Mandir); open("profile", "ram_mandir") }),
     Shot("mandir_profile_full", full = true, setup = { goTab(Tab.Mandir); open("profile", "काशी विश्वनाथ") }),

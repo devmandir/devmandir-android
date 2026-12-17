@@ -49,11 +49,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devmandir.app.ui.AppState
+import com.devmandir.app.ui.components.img
 import com.devmandir.app.ui.components.DmIcon
 import com.devmandir.app.ui.components.Ic
 import com.devmandir.app.ui.components.Tx
 import com.devmandir.app.ui.components.Hon
 import com.devmandir.app.ui.components.softShadow
+import com.devmandir.app.ui.components.Murti
 import com.devmandir.app.ui.theme.Dm
 
 /* ------------------------------------------------------------------------------------------------
@@ -494,7 +496,12 @@ fun VdScreen(app: AppState) {
                 }
                 Box(Modifier.size(210.dp, 300.dp).clip(RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)).background(Color(0x2E000000))
                     .border(3.dp, gold, RoundedCornerShape(topStart = 105.dp, topEnd = 105.dp)), contentAlignment = Alignment.Center) {
-                    Tx("ॐ", Dm.t.px(96f, 1f, 1f), color = gtx)
+                    // Ami's murti for the chosen deity (PaintApp.zip, 630 x 900, same shape as the arch); ॐ when there is none
+                    val murti = Murti.of(s.vd)?.let { img(it) }
+                    if (murti != null) androidx.compose.foundation.Image(murti, Hon.deity(s.vd),
+                        Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 4.dp).testTag("vd_murti"),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.BottomCenter)
+                    else Tx("ॐ", Dm.t.px(96f, 1f, 1f), color = gtx)
                 }
                 if (lit) {
                     JyotiDiya(Modifier.align(Alignment.BottomStart).padding(start = 44.dp).size(56.dp, 70.dp).testTag("vd_diya_left"))
