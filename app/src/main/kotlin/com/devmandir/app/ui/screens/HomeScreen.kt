@@ -137,7 +137,7 @@ fun HomeScreen(app: AppState) {
 }
 
 private val HERO_H = 184.dp
-/** hero1.jpg / hero2.jpg are 840 x 407. */
+/** home/slide1.webp / slide2.webp are 1260 x 610 (same shape as the old 840 x 407 pictures). */
 private const val HERO_PIC_RATIO = 407f / 840f
 /** Preview only: which hero slide shows first. */
 var heroStartPage = 0
@@ -186,10 +186,10 @@ private fun HeroCarousel(app: AppState, d: DayPanchang, nowMin: Int) {
                 when (i) {
                     0 -> Box(Modifier.fillMaxWidth().onSizeChanged { heroPx = it.height }) { Hero(app, d, nowMin, open, picH) { open = !open } }
                     else -> Box(Modifier.fillMaxWidth().height(slideH).testTag("home_slide$i").clickable { app.open("festivals") }) {
-                        // the whole picture, side to side and top to bottom: cropping cut the words at its edges, and the panchang
-                        // slide is only a little taller than the picture, so it is stretched that little (up to 15%), cropped beyond
-                        DmImage(if (i == 1) "hero1.jpg" else "hero2.jpg", Modifier.fillMaxSize(), placeholder = c.soft,
-                            scale = if (slideH <= picH * 1.15f) androidx.compose.ui.layout.ContentScale.FillBounds else androidx.compose.ui.layout.ContentScale.Crop)
+                        // Ami's 2 home photos (17 Dec, Home-Natural.zip, 1260 x 610): no words in them, so they are cropped evenly
+                        // to the slide's height (a little off each side) and never stretched, which would bend people and bells
+                        DmImage(if (i == 1) "home/slide1.webp" else "home/slide2.webp", Modifier.fillMaxSize(), placeholder = c.soft,
+                            scale = androidx.compose.ui.layout.ContentScale.Crop)
                     }
                 }
             }
