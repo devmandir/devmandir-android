@@ -19,6 +19,20 @@ fun panchangShots(): List<Shot> {
         out += Shot("panchang_p_sankalp_$m", dark, setup = page("sankalp"))
     }
     out += listOf(
+        // 17 Dec fixes (Ami): header band, tab text, date pills, इस माह button, event card order, swipes
+        Shot("panchang_fx_daily_dark", true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_fx_daily_light", setup = ptab(PTab.DAILY)),
+        Shot("panchang_fx_hora_dark", true, setup = ptab(PTab.HORA)),
+        Shot("panchang_fx_month_full", full = true, setup = ptab(PTab.MONTH)),
+        Shot("panchang_fx_event_dark", true, setup = { r ->
+            openFestivals()
+            r.events(cityId, today(), today().plusDays(40), stateCode).firstOrNull { it.nameHi.contains("गीता") }?.let { sheet = Sheet.Event(it) }
+        }),
+        Shot("panchang_fx_event", setup = { r ->
+            openFestivals()
+            r.events(cityId, today(), today().plusDays(40), stateCode).firstOrNull { it.nameHi.contains("गीता") }?.let { sheet = Sheet.Event(it) }
+        }),
+        Shot("panchang_fx_fest_vrat_ek", prefs = listOf("panchang_vk" to "ek"), setup = { openFestivals(); festTab = 2 }),
         Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
         Shot("panchang_t_daily_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.DAILY)),
         Shot("panchang_t_lagna_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.LAGNA)),

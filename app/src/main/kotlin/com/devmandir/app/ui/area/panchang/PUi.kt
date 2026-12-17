@@ -107,7 +107,8 @@ fun PTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, prefix: S
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Tx(label, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = if (on) c.hl else c.mut,
+                    // Ami, 17 Dec: one step larger (15 -> 16.5)
+                    Tx(label, Dm.t.s18.copy(lineHeight = Dm.t.s18.fontSize * 1.3f), color = if (on) c.hl else c.mut,
                         weight = if (on) FontWeight.Medium else FontWeight.Normal, maxLines = 1, modifier = Modifier.offset(y = 2.dp))
                 }
             }
@@ -133,9 +134,10 @@ fun PDateNav(text: String, onPrev: (() -> Unit)?, onNext: (() -> Unit)?, onPick:
         ArrowBtn(Ic.Back, onPrev, "${p}_prev")
         Spacer(Modifier.width(4.dp))
         Box(
-            Modifier.weight(1f).heightIn(min = 54.dp).softShadow(RoundedCornerShape(26.dp), 4.dp)
-                .clip(RoundedCornerShape(26.dp)).background(c.peach).tag("${p}_date").clickable(onClick = onPick)
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+            // Ami, 17 Dec: slimmer (was 54 dp tall with room above and below the one-line date), near the month pill
+            Modifier.weight(1f).heightIn(min = 42.dp).softShadow(RoundedCornerShape(22.dp), 3.dp)
+                .clip(RoundedCornerShape(22.dp)).background(c.peach).tag("${p}_date").clickable(onClick = onPick)
+                .padding(horizontal = 10.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

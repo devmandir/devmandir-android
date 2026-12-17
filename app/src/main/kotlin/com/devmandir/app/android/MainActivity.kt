@@ -129,6 +129,8 @@ class MainActivity : ComponentActivity() {
         com.devmandir.app.ui.components.PlatformMods.popupRoot = Modifier.semantics { testTagsAsResourceId = true }
         PlatformPages.virtualMandir = { st -> VirtualMandirPage(st) }
 
+        // Keep a phone's own "dark mode for apps" from recolouring our colours (Ami, 17 Dec: dark yellow looked bluish).
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         setContent {
             val state = remember {
                 registerAllPages()
@@ -159,7 +161,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val topBg = Color(if (dark) 0xFF16100A else 0xFFFCF8EE)
-            val navBg = Color(if (dark) 0xFF20170F else 0xFFFFFFFF)
+            val navBg = Color(if (dark) 0xFF16100A else 0xFFFFFFFF) // dark: same as the header and bottom bar (Ami, 17 Dec)
             CompositionLocalProvider(LocalDmFont provides notoSans) {
                 Column(Modifier.fillMaxSize().background(if (onTemple) Color(0xFF211308) else topBg)) {
                     // On the virtual mandir the temple stage runs up under the status bar (to the camera);

@@ -258,7 +258,8 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
         @Composable fun row(label: String, value: String, sel: Boolean = false, time: String = "", tagIcon: Ic? = null, next: (() -> LimbNext?)? = null) {
             val k = i++
             Box(Modifier.fillMaxWidth().tag("pan_month_$k").clickable { openPg(app, d, label, value, time, next?.let { f -> try { f() } catch (e: Exception) { null } }) }) {
-                KvRow(label, zebra(k, sel), labelBold = sel, time = time) {
+                // the chosen माह system and विक्रम संवत: bold label only, no band (Ami, 17 Dec: the band is for the current hora etc.)
+                KvRow(label, zebra(k), labelBold = sel, time = time) {
                     if (tagIcon != null) Tag(value, tagIcon) else KvValue(value)
                 }
             }

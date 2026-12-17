@@ -153,7 +153,7 @@ object S {
     const val purnimaShort = "पू"
     const val amavasyaShort = "अ"
     const val festVrat = "त्यौहार / व्रत"
-    const val thisMonth = "इस माह"
+    const val thisMonth = "इस माह के व्रत एवं त्योहार"
     const val noneThisMonth = "इस माह में कोई नहीं"
 
     // Festivals

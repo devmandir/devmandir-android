@@ -88,6 +88,7 @@ val LightColors = DmColors(
 )
 
 val DarkColors = DmColors(
+    // Ami, 17 Dec: bottom bar the same near-black as the header; golden card borders at ~60% so they sit back
     dark = true,
     bg = Color(0xFF16100A), card = Color(0xFF20170F), soft = Color(0xFF291F15), pill = Color(0xFF33261A),
     peach = Color(0xFF3A2A18), bd = Color(0xFF3B2C1D), tx = Color(0xFFD6CAB2), mut = Color(0xFFA6957A),
@@ -98,11 +99,11 @@ val DarkColors = DmColors(
     danger = Color(0xFFC62828), tg = Color(0xFFB4BEDD),
     headerBg = Color(0xFF16100A), headerLine = Color(0xFF553A19), headerIcon = Color(0xFFD8CBB2),
     headerTitle = Color(0xFFD9A02A),
-    navBg = Color(0xFF2B1B09), navLine = Color(0xFF553A19),
-    secBd = Color(0xFF75532E), tileBd = Color(0xFF624424), itemBd = Color(0xFF624424),
+    navBg = Color(0xFF16100A), navLine = Color(0xFF553A19),
+    secBd = Color(0x9975532E), tileBd = Color(0x99624424), itemBd = Color(0x99624424),
     strip1 = Color(0xFF8A4A12), strip2 = Color(0xFF7A2E10), strip3 = Color(0xFF8A4A12),
     bannerTop = Color(0xFF8B4900), bannerBottom = Color(0xFF6A3700),
-    todayCard1 = Color(0xFF5A3426), todayCard2 = Color(0xFF4E2B1E), todayCardBd = Color(0xFF7A4A33),
+    todayCard1 = Color(0xFF5A3426), todayCard2 = Color(0xFF4E2B1E), todayCardBd = Color(0xB37A4A33),
     heroText = Color(0xFFFFF6E2), heroAccent = Color(0xFFD9A02A),
     scrim = Color(0x99000000), shadow = Color(0x66000000),
 )

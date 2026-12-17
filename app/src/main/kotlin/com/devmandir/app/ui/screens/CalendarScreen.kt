@@ -1,5 +1,7 @@
 package com.devmandir.app.ui.screens
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -253,7 +255,21 @@ fun FestivalsScreen(app: AppState) {
     }
     Column(Modifier.fillMaxSize()) {
         PTabs(S.festTabs, app.festTab, { app.festTab = it }, "fest_tab")
-        SwipeBox(app.festTab, S.festTabs.size, { app.festTab = it }, Modifier.weight(1f).fillMaxWidth()) {
+        // Ami, 17 Dec (as in the prototype): after हिंदू कैलेंडर → त्योहार → व्रत, a swipe goes on through the vrat
+        // chips (सभी व्रत, पूर्णिमा व्रत, एकादशी व्रत ...), and back the same way.
+        val chips = P.vratChips
+        val swipeAt = if (app.festTab < 2) app.festTab else 2 + chips.indexOfFirst { it.first == vk }.coerceAtLeast(0)
+        val chipScroll = rememberScrollState()
+        val chipX = remember { mutableMapOf<Int, Pair<Int, Int>>() }
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.LaunchedEffect(swipeAt) {
+            val p = chipX[swipeAt - 2] ?: return@LaunchedEffect
+            chipScroll.animateScrollTo((p.first + p.second / 2 - with(dens) { 180.dp.roundToPx() }).coerceIn(0, chipScroll.maxValue))
+        }
+        SwipeBox(swipeAt, 2 + chips.size, { k ->
+            if (k < 2) app.festTab = k
+            else { app.festTab = 2; vk = chips[k - 2].first; app.prefs.put("panchang_vk", vk) }
+        }, Modifier.weight(1f).fillMaxWidth()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(14.dp))
             val thisMonth = today.withDayOfMonth(1)
@@ -270,10 +286,12 @@ fun FestivalsScreen(app: AppState) {
                 p = "fest",
             )
             if (app.festTab == 2) {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dm.s.page, vertical = 6.dp),
+                Row(Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(horizontal = Dm.s.page, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     P.vratChips.forEachIndexed { i, (k, label) ->
-                        Chip(label, vk == k, { vk = k; app.prefs.put("panchang_vk", k) }, "fest_vk_$i")
+                        Box(Modifier.onGloballyPositioned { chipX[i] = it.positionInParent().x.toInt() to it.size.width }) {
+                            Chip(label, vk == k, { vk = k; app.prefs.put("panchang_vk", k) }, "fest_vk_$i")
+                        }
                     }
                 }
             }
