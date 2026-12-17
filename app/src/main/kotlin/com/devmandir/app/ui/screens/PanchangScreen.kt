@@ -193,12 +193,31 @@ fun openPg(app: AppState, d: DayPanchang, label: String, value: String, time: St
         S.vara, S.sunSign, S.ritu, S.ayana, P.sauraPravishte, S.sunrise, S.sunset -> Ic.Sun
         else -> Ic.Cal
     }
+    // Ami's Vedic panchang pictures (17 Dec) for the popup's head; a tithi shows its own moon (Chandra 30 tithi)
+    val art = when (label) {
+        S.tithi -> d.tithis.firstOrNull { F.tithiPlain(it.name) == value }?.index?.let { moonArt(it) }
+        S.paksha -> if (value.contains("शुक्ल")) "panchang_ic/shukla_paksha.webp" else "panchang_ic/krishna_paksha.webp"
+        S.nakshatra, P2.sunNak, P2.moonNak -> "panchang_ic/nakshatra.webp"
+        S.yoga -> "panchang_ic/yoga.webp"
+        S.karana -> "panchang_ic/karana.webp"
+        S.vara -> "panchang_ic/vaar.webp"
+        S.sunrise -> "panchang_ic/suryoday.webp"
+        S.sunset -> "panchang_ic/suryast.webp"
+        S.moonrise -> "panchang_ic/chandroday.webp"
+        S.moonset -> "panchang_ic/chandrast.webp"
+        S.moonSign, S.sunSign -> "panchang_ic/rashi_chakra.webp"
+        S.lagna -> "panchang_ic/lagna.webp"
+        S.masaAmanta, S.masaPurnimanta -> "panchang_ic/chandra_maas.webp"
+        P.sauraPravishte -> "panchang_ic/sankranti.webp"
+        else -> null
+    }
     // Ami, 15 Dec: the popup says when this one ends, which comes after it, and when it comes again.
     val ends = time.ifEmpty { next?.endsAt ?: "" }
     openInfoSheet(
         app, "pg", icon, title = value.ifEmpty { label }, badge = info?.first ?: label, bad = false,
         weekday = S.weekday(d.date), date = S.dateLong(d.date), time = if (ends.isNotEmpty()) "${P.ends}: $ends" else "",
         desc = info?.second ?: P.genericInfo, extra = next?.after ?: "", occ = next?.occ ?: emptyList(), calDate = d.date,
+        art = art,
     )
 }
 
@@ -214,7 +233,7 @@ private fun ColumnScope.DailyBody(app: AppState, d: DayPanchang, now: Int?) {
     DmCard(Modifier.fillMaxWidth().tag("pan_city"), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         onClick = { app.push(com.devmandir.app.ui.Route.CityPicker) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MoonPhase(t0.index ?: 15, 56.dp)
+            MoonArt(t0.index ?: 15, 56.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Tx("${d.city.nameHi}, ${S.india}", Dm.t.s18, color = c.tx, maxLines = 1)
@@ -625,5 +644,17 @@ fun openDisha(app: AppState, d: DayPanchang) {
     val ds = P.dishaShool[d.date.dayOfWeek.value % 7]
     openInfoSheet(app, "disha", Ic.Route, title = "${S.dishaShool}: ${ds.first}", badge = S.dishaShool, bad = true,
         weekday = S.weekday(d.date), date = S.dateLong(d.date), time = "",
-        desc = P.dishaShoolText(ds.first), extra = P.dishaShoolRemedy(ds.second), calDate = d.date)
+        desc = P.dishaShoolText(ds.first), extra = P.dishaShoolRemedy(ds.second), calDate = d.date,
+        art = "panchang_ic/disha_shool.webp")
+}
+
+/** Ami's moon picture for tithi 1..30 (1 = शुक्ल प्रतिपदा, 15 = पूर्णिमा, 30 = अमावस्या). */
+fun moonArt(tithi: Int): String = "moon/tithi_%02d.webp".format(tithi.coerceIn(1, 30))
+
+/** The moon for a tithi as Ami's picture, with the drawn moon as the fallback. */
+@Composable
+fun MoonArt(tithi: Int, size: androidx.compose.ui.unit.Dp) {
+    val pic = com.devmandir.app.ui.components.img(moonArt(tithi))
+    if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(size).tag("moon_art"))
+    else MoonPhase(tithi, size)
 }

@@ -195,6 +195,8 @@ class AssetPanchangRepository(
             parana = span(r["parana"]),
             noteHi = note,
             tithiHi = tithiHi,
+            masaHi = r["masa_purnimanta_hi"] as? String,
+            adhika = r["adhika"] == true,
         )
     }
 

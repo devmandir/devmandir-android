@@ -45,6 +45,26 @@ fun panchangShots(): List<Shot> {
             r.events(cityId, today(), today().plusDays(60), stateCode).firstOrNull { it.nameHi.contains("प्रदोष") }?.let { sheet = Sheet.Event(it) }
         }),
         Shot("panchang_art_month_full", full = true, setup = ptab(PTab.MONTH)),
+        // 17 Dec: Ami's icon packs (vrat-parv, Chandra 30 tithi, Vedic panchang)
+        Shot("panchang_ic_fest_full", full = true, setup = { openFestivals(); festTab = 0 }),
+        Shot("panchang_ic_fest_dark_full", true, full = true, setup = { openFestivals(); festTab = 0 }),
+        Shot("panchang_ic_vrat_full", full = true, setup = { openFestivals(); festTab = 2 }),
+        Shot("panchang_ic_daily", setup = ptab(PTab.DAILY)),
+        Shot("panchang_ic_oct27_full", full = true, setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 10, 1) }),
+        Shot("panchang_ic_mar27_full", full = true, setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 3, 1) }),
+        Shot("panchang_ic_jan27v_full", full = true, setup = { openFestivals(); festTab = 2; festPast = true; festMonth = java.time.LocalDate.of(2027, 1, 1) }),
+        Shot("panchang_ic_aug27_full", full = true, setup = { openFestivals(); festTab = 0; festPast = true; festMonth = java.time.LocalDate.of(2027, 8, 1) }),
+        Shot("panchang_ic_daily_dark", true, setup = ptab(PTab.DAILY)),
+        Shot("panchang_ic_nak", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode); val n = d.nakshatras.first()
+            com.devmandir.app.ui.screens.openPg(this, d, S.nakshatra, n.name, "")
+        }),
+        Shot("panchang_ic_tithi", setup = { r ->
+            tab = Tab.Panchang; panchangTab = PTab.DAILY
+            val d = r.day(cityId, today(), stateCode); val t = d.tithis.first()
+            com.devmandir.app.ui.screens.openPg(this, d, S.tithi, com.devmandir.app.ui.screens.F.tithiPlain(t.name), "")
+        }),
         Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
         Shot("panchang_t_daily_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.DAILY)),
         Shot("panchang_t_lagna_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.LAGNA)),

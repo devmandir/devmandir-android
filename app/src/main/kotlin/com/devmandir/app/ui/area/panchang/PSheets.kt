@@ -197,10 +197,11 @@ fun openInfoSheet(
     app: AppState, key: String, icon: Ic, title: String, badge: String, bad: Boolean,
     weekday: String, date: String, time: String, small: String = "", chip: String = "",
     desc: String, extra: String = "", occ: List<Occ> = emptyList(), calDate: LocalDate? = null,
+    art: String? = null,
     after: (@Composable () -> Unit)? = null,
 ) {
     app.sheet = Sheet.Custom(key, null) { a ->
-        InfoBody(a, key, icon, title, badge, bad, weekday, date, time, small, chip, desc, extra, occ, calDate, after = after)
+        InfoBody(a, key, icon, title, badge, bad, weekday, date, time, small, chip, desc, extra, occ, calDate, art = art, after = after)
     }
 }
 

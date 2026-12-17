@@ -144,6 +144,8 @@ data class CalendarEvent(
     val period: Span? = null,           // gand mool / panchak: start and end, minutes from `date` midnight
     val noteHi: String? = null,         // e.g. ekadashi display.note_hi, or alt date note
     val tithiHi: String? = null,        // e.g. "त्रयोदशी"
+    val masaHi: String? = null,         // purnimanta month, e.g. "माघ" (vrats that carry it)
+    val adhika: Boolean = false,        // falls in an adhik maas
 ) {
     /** Last calendar date this event touches (periods can run for days). */
     val endDate: LocalDate get() = period?.let { date.plusDays(Math.floorDiv(it.end - 1, 1440).toLong()) } ?: date
