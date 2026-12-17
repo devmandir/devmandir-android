@@ -33,6 +33,18 @@ fun panchangShots(): List<Shot> {
             r.events(cityId, today(), today().plusDays(40), stateCode).firstOrNull { it.nameHi.contains("गीता") }?.let { sheet = Sheet.Event(it) }
         }),
         Shot("panchang_fx_fest_vrat_ek", prefs = listOf("panchang_vk" to "ek"), setup = { openFestivals(); festTab = 2 }),
+        // 17 Dec: Ami's प्रदोष pictures
+        Shot("panchang_art_pr", prefs = listOf("panchang_vk" to "pr"), setup = { openFestivals(); festTab = 2 }),
+        Shot("panchang_art_pr_dark", true, prefs = listOf("panchang_vk" to "pr"), setup = { openFestivals(); festTab = 2 }),
+        Shot("panchang_art_sheet", setup = { r ->
+            openFestivals()
+            r.events(cityId, today(), today().plusDays(60), stateCode).firstOrNull { it.nameHi.contains("प्रदोष") }?.let { sheet = Sheet.Event(it) }
+        }),
+        Shot("panchang_art_sheet_dark", true, setup = { r ->
+            openFestivals()
+            r.events(cityId, today(), today().plusDays(60), stateCode).firstOrNull { it.nameHi.contains("प्रदोष") }?.let { sheet = Sheet.Event(it) }
+        }),
+        Shot("panchang_art_month_full", full = true, setup = ptab(PTab.MONTH)),
         Shot("panchang_t_daily_full", full = true, setup = ptab(PTab.DAILY)),
         Shot("panchang_t_daily_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.DAILY)),
         Shot("panchang_t_lagna_h12_full", full = true, prefs = listOf("tools_time_format" to "12"), setup = ptab(PTab.LAGNA)),

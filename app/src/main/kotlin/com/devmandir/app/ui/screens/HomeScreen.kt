@@ -58,6 +58,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.devmandir.app.ui.components.img
+import androidx.compose.foundation.Image
 import com.devmandir.app.panchang.CalendarEvent
 import com.devmandir.app.panchang.DayPanchang
 import com.devmandir.app.panchang.NakshatraPada
@@ -463,7 +465,9 @@ private fun HomeEventCard(app: AppState, e: CalendarEvent, modifier: Modifier, i
             .testTag("home_event_$i").clickable { app.sheet = Sheet.Event(e) }.padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        val art = com.devmandir.app.ui.components.EventArt.of(e)?.let { img(it) }
+        if (art != null) Image(art, null, Modifier.size(50.dp).testTag("home_event_art_$i"))
+        else Box(
             Modifier.offset(y = 10.dp).size(34.dp).clip(CircleShape).background(if (c.dark) Color(0xFF16100A) else Color.White),
             contentAlignment = Alignment.Center,
         ) { DmIcon(Ic.Lamp, tint = c.hl, size = 22.dp) }

@@ -344,6 +344,11 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
             FitTx(S.monthsHi[e.date.monthValue - 1], Dm.t.px(13f, 1.25f), color = c.mut, minScale = 0.6f)
         }
         Spacer(Modifier.width(12.dp))
+        // Ami's picture for this vrat (प्रदोष for now), in front of the name
+        com.devmandir.app.ui.components.EventArt.of(e)?.let { com.devmandir.app.ui.components.img(it) }?.let {
+            androidx.compose.foundation.Image(it, null, Modifier.size(48.dp).let { m -> if (tag != null) m.tag("${tag}_art") else m })
+            Spacer(Modifier.width(8.dp))
+        }
         Column(Modifier.weight(1f)) {
             Tx(e.nameHi, Dm.t.s18, color = c.tx, maxLines = 2, weight = androidx.compose.ui.text.font.FontWeight.Medium)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -399,7 +404,7 @@ fun ColumnScope.EventDetails(app: AppState, e: CalendarEvent) {
         chip = if (n >= 0) S.inDays(n) else "",
         desc = e.noteHi ?: if (e.kind == EventKind.EKADASHI) S.ekadashiNote else P.festDesc,
         occ = next.map { Occ(if (it.date.year != e.date.year) "${it.date.year}" else "", shortDate(it.date), S.wdShort(it.date), "") },
-        calDate = e.date,
+        calDate = e.date, art = com.devmandir.app.ui.components.EventArt.of(e),
     ) {
         Spacer(Modifier.height(16.dp))
         PillButton(S.openPanchang, { app.sheet = null; app.openPanchang(e.date) }, Modifier.fillMaxWidth().tag("ev_panchang"), icon = Ic.Panch)

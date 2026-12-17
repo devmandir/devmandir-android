@@ -200,7 +200,7 @@ fun openInfoSheet(
     after: (@Composable () -> Unit)? = null,
 ) {
     app.sheet = Sheet.Custom(key, null) { a ->
-        InfoBody(a, key, icon, title, badge, bad, weekday, date, time, small, chip, desc, extra, occ, calDate, after)
+        InfoBody(a, key, icon, title, badge, bad, weekday, date, time, small, chip, desc, extra, occ, calDate, after = after)
     }
 }
 
@@ -210,11 +210,15 @@ fun InfoBody(
     a: AppState, key: String, icon: Ic, title: String, badge: String, bad: Boolean,
     weekday: String, date: String, time: String, small: String = "", chip: String = "",
     desc: String, extra: String = "", occ: List<Occ> = emptyList(), calDate: LocalDate? = null,
+    art: String? = null,
     after: (@Composable () -> Unit)? = null,
 ) {
         val c = Dm.c
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(if (bad) c.badBg else c.soft), contentAlignment = Alignment.Center) {
+            // a vrat with its own picture (EventArt) shows it here, larger, in place of the small icon
+            val pic = art?.let { com.devmandir.app.ui.components.img(it) }
+            if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(72.dp).tag("${key}_art"))
+            else Box(Modifier.size(48.dp).clip(CircleShape).background(if (bad) c.badBg else c.soft), contentAlignment = Alignment.Center) {
                 DmIcon(icon, tint = if (bad) c.bad else c.good, size = 24.dp)
             }
             Spacer(Modifier.width(12.dp))
