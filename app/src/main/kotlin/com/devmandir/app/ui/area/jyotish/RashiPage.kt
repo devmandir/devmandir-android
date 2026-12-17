@@ -241,7 +241,6 @@ private fun RPeriod(app: AppState, b: RashiCalc.Basis, rt: Int, from: java.time.
     }
     val secs = remember(b.rashi, b.nak, b.lagna, from, to, g, stars) { RashiText.period(b, rt, from, to, g, stars) }
     secs.forEach { RSection(it) }
-    Tx("यह डेटा पारंपरिक पंचांग से लिया गया है।", Dm.t.s14, color = c.mut, modifier = Modifier.padding(top = 10.dp).testTag("rashi_src"))
 }
 
 @Composable private fun RWeek(app: AppState, b: RashiCalc.Basis) {
