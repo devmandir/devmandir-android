@@ -286,7 +286,14 @@ object S {
     fun monthYear(d: LocalDate) = "${monthsHi[d.monthValue - 1]} ${d.year}"
     /** "रवि 22 नव॰" */
     fun cardDate(d: LocalDate) = "${wdShort(d)} ${d.dayOfMonth} ${monthsShort[d.monthValue - 1]}"
-    fun inDays(n: Long) = when (n) { 0L -> today; 1L -> tomorrow; else -> "$n दिन में" }
+    /** Countdown under a festival (Ami, 18 Dec): आज, कल, "N दिन बाद" to 13, whole weeks to 29, then whole months. */
+    fun inDays(n: Long) = when {
+        n <= 0L -> today
+        n == 1L -> tomorrow
+        n < 14L -> "$n दिन बाद"
+        n < 30L -> "${n / 7} सप्ताह बाद"
+        else -> "${n / 30} माह बाद"
+    }
     fun hoursMins(m: Int) = if (m >= 60) "${m / 60} घं. ${m % 60} मि. में" else "$m मि. में"
     fun minutes(m: Int) = "$m मिनट"
     fun lengthHm(m: Int) = "%d घं. %02d मि.".format(m / 60, m % 60)
