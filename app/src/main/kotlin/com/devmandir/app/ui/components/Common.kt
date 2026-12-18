@@ -664,18 +664,14 @@ fun MoonPhase(tithi: Int, size: Dp, modifier: Modifier = Modifier, lit: Color = 
     })
 }
 
-/** Little round badge such as "आज" / "2 दिन में". */
+/**
+ * "आज" / "2 दिन में" as small plain words (Ami, 18 Dec: the filled pill was the loudest thing on the card).
+ * Today reads green, other days in the warm accent; no border, no background.
+ */
 @Composable
 fun CountBadge(text: String, today: Boolean, modifier: Modifier = Modifier) {
     val c = Dm.c
-    // Dark theme: a count reads as a green outline pill, as the prototype's dark home.
-    val darkCount = c.dark && !today
-    Box(
-        modifier.clip(RoundedCornerShape(10.dp)).background(if (today) c.green else if (darkCount) Color(0xFF1E3A24) else c.hlb)
-            .let { if (darkCount) it.border(1.dp, Color(0xFF3F8F55), RoundedCornerShape(10.dp)) else it }
-            .padding(horizontal = 10.dp, vertical = 1.dp),
-        contentAlignment = Alignment.Center,
-    ) { Tx(text, Dm.t.px(14.5f, 1.3f), color = if (today) Color.White else if (darkCount) Color(0xFF6CCB7A) else c.onHl, bold = true, maxLines = 1) }
+    Tx(text, Dm.t.s14, color = if (today) (if (c.dark) Color(0xFF6CCB7A) else c.green) else c.hl, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, modifier = modifier)
 }
 
 @Composable

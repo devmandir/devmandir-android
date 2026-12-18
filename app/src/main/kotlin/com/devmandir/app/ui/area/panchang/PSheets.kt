@@ -216,9 +216,9 @@ fun InfoBody(
 ) {
         val c = Dm.c
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // a vrat with its own picture (EventArt) shows it here, larger, in place of the small icon
+            // a vrat with its own picture (EventArt) shows it here, small, so the name is read first (Ami, 18 Dec)
             val pic = art?.let { com.devmandir.app.ui.components.img(it) }
-            if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(72.dp).tag("${key}_art"))
+            if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(40.dp).tag("${key}_art"))
             else Box(Modifier.size(48.dp).clip(CircleShape).background(if (bad) c.badBg else c.soft), contentAlignment = Alignment.Center) {
                 DmIcon(icon, tint = if (bad) c.bad else c.good, size = 24.dp)
             }
@@ -239,9 +239,8 @@ fun InfoBody(
         Column(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(c.soft).padding(14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Tx(weekday, Dm.t.s14, color = c.mut, modifier = Modifier.weight(1f))
-                if (chip.isNotEmpty()) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(c.peach).padding(horizontal = 10.dp)) {
-                    Tx(chip, Dm.t.s12, color = c.hl, maxLines = 1)
-                }
+                // "28 दिन में": plain small words, no pill (Ami, 18 Dec)
+                if (chip.isNotEmpty()) Tx(chip, Dm.t.s14, color = c.hl, maxLines = 1, weight = FontWeight.Medium)
             }
             Tx(date, Dm.t.s24, color = c.hl, weight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             if (time.isNotEmpty()) Tx(time, Dm.t.s18, color = c.hl)

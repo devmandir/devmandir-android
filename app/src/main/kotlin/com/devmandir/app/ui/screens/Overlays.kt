@@ -182,7 +182,7 @@ private fun Item(app: AppState, m: Mi, trailing: Ic? = null, onClick: (() -> Uni
     ) {
         // Ami's menu pictures (17 Dec icon set); the line icon stays as the fallback
         val pic = m.art?.let { com.devmandir.app.ui.components.img(it) }
-        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(40.dp))
+        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(30.dp))
         else DmIcon(m.icon, tint = if (c.dark) Color(0xFFEFE4CE) else c.tx, size = 24.dp)
         Spacer(Modifier.width(if (pic != null) 12.dp else 16.dp))
         Column(Modifier.weight(1f)) {

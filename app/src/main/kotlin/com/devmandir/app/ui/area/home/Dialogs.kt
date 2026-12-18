@@ -91,7 +91,7 @@ private fun NotifBody(app: AppState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val pic = n.art?.let { com.devmandir.app.ui.components.img(it) }
-                if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(36.dp)) else DmIcon(n.icon, tint = c.hl, size = 24.dp)
+                if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(28.dp)) else DmIcon(n.icon, tint = c.hl, size = 24.dp)
                 Spacer(Modifier.width(if (pic != null) 10.dp else 14.dp))
                 Column(Modifier.weight(1f)) {
                     Tx(n.title, Dm.t.s18, color = c.hl, weight = FontWeight.Medium, maxLines = 1)

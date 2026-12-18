@@ -466,16 +466,17 @@ private fun HomeEventCard(app: AppState, e: CalendarEvent, modifier: Modifier, i
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val art = com.devmandir.app.ui.components.EventArt.of(e)?.let { img(it) }
-        if (art != null) Image(art, null, Modifier.size(50.dp).testTag("home_event_art_$i"))
+        // the picture is small and the same size on every card, so the name is read first (Ami, 18 Dec)
+        if (art != null) Image(art, null, Modifier.size(34.dp).testTag("home_event_art_$i"))
         else Box(
-            Modifier.offset(y = 10.dp).size(34.dp).clip(CircleShape).background(if (c.dark) Color(0xFF16100A) else Color.White),
+            Modifier.size(34.dp).clip(CircleShape).background(if (c.dark) Color(0xFF16100A) else Color.White),
             contentAlignment = Alignment.Center,
-        ) { DmIcon(Ic.Lamp, tint = c.hl, size = 22.dp) }
+        ) { DmIcon(Ic.Lamp, tint = c.hl, size = 18.dp) }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             FitTx(e.nameHi, Dm.t.s16.copy(lineHeight = Dm.t.s16.fontSize * 1.3f), color = c.hl, bold = true, minScale = 0.62f)
             Tx(S.cardDate(e.date), Dm.t.s14, color = c.tx, maxLines = 1)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             CountBadge(S.inDays(n), isToday)
         }
     }

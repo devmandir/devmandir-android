@@ -156,7 +156,7 @@ fun PanditPage(app: AppState) {
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         // Ami's topic pictures (17 Dec icon set); the line icon stays as the fallback
                         val pic = PC_ART[cat]?.let { com.devmandir.app.ui.components.img(it) }
-                        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(48.dp))
+                        if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.size(36.dp))
                         else Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.card), contentAlignment = Alignment.Center) { DmIcon(ic, tint = c.hl, size = 22.dp) }
                         Spacer(Modifier.height(5.dp))
                         Tx(cat, Dm.t.s14, color = c.tx, weight = FontWeight.Medium, maxLines = 1)

@@ -347,24 +347,21 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
         Spacer(Modifier.width(12.dp))
         // Ami's picture for this vrat in front of the name (17 Dec: on the left, the same 48 dp slot on every row so
         // all names line up; a small lamp holds the place until a vrat/festival has its own picture)
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        // Ami, 18 Dec: the pictures pulled the eye before the names; now small (32 dp) on every row
+        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
             val pic = com.devmandir.app.ui.components.EventArt.of(e)?.let { com.devmandir.app.ui.components.img(it) }
             if (pic != null) androidx.compose.foundation.Image(pic, null, Modifier.fillMaxSize().let { m -> if (tag != null) m.tag("${tag}_art") else m })
-            else Box(Modifier.size(36.dp).clip(CircleShape).background(c.soft), contentAlignment = Alignment.Center) {
-                DmIcon(Ic.Lamp, tint = c.hl, size = 20.dp)
+            else Box(Modifier.size(28.dp).clip(CircleShape).background(c.soft), contentAlignment = Alignment.Center) {
+                DmIcon(Ic.Lamp, tint = c.hl, size = 16.dp)
             }
         }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Tx(e.nameHi, Dm.t.s18, color = c.tx, maxLines = 2, weight = androidx.compose.ui.text.font.FontWeight.Medium)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // A vrat can share its name with the festival of the same day (कार्तिक पूर्णिमा), so name the kind.
-                val sub = when {
-                    e.tithiHi == null -> F.kind(e.kind)
-                    e.kind == EventKind.VRAT && !e.nameHi.contains(S.kindVrat) -> "${F.kind(e.kind)} · ${e.tithiHi}"
-                    else -> e.tithiHi!!
-                }
-                Tx("${S.wdShort(e.date)} · $sub", Dm.t.s14, color = c.mut, maxLines = 1)
+                // Ami, 18 Dec: "रवि · त्रयोदशी" was unclear; the line under the name is only its kind ("त्योहार", "व्रत").
+                // The kind also tells apart a vrat and a festival of the same name (कार्तिक पूर्णिमा).
+                Tx(F.kind(e.kind), Dm.t.s14, color = c.mut, maxLines = 1)
                 val st = e.states
                 if (e.kind == EventKind.REGIONAL && !st.isNullOrEmpty()) {
                     val names = rememberLoad(app, "states") { app.repo.states() }.get().orEmpty()
@@ -382,9 +379,7 @@ fun EvCard(app: AppState, e: CalendarEvent, badge: Boolean = true, tag: String? 
         if (badge) {
             Spacer(Modifier.width(8.dp))
             if (n < 0) Tx(when (n) { -1L -> P.yesterdayWas; -2L -> P.dayBeforeWas; else -> S.gone }, Dm.t.s14, color = c.mut, maxLines = 1)
-            else Box(
-                Modifier.clip(RoundedCornerShape(10.dp)).background(if (n == 0L) c.green else c.hlb).padding(horizontal = 10.dp, vertical = 1.dp),
-            ) { Tx(S.inDays(n), Dm.t.px(14.5f, 1.3f), color = if (n == 0L) Color.White else c.onHl, bold = true, maxLines = 1) }
+            else com.devmandir.app.ui.components.CountBadge(S.inDays(n), n == 0L)
         }
     }
 }

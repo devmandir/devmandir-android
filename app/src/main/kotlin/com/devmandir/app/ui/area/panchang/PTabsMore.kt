@@ -251,7 +251,7 @@ fun MuhuratTab(app: AppState) {
             DmCard(Modifier.fillMaxWidth().padding(top = 10.dp).tag("muh_$i"), shadow = 0.dp, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     muhuratArt(name)?.let { com.devmandir.app.ui.components.img(it) }?.let { pic ->
-                        androidx.compose.foundation.Image(pic, null, Modifier.padding(end = 10.dp).size(44.dp).tag("muh_art_$i"))
+                        androidx.compose.foundation.Image(pic, null, Modifier.padding(end = 10.dp).size(32.dp).tag("muh_art_$i"))
                     }
                     Tx(name, Dm.t.s18, color = c.hl, bold = true, modifier = Modifier.weight(1f))
                     if (days.isNotEmpty() && days != listOf(-1)) Tx(P.nDays(days.size), Dm.t.s14, color = c.good, bold = true)
